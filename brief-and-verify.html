@@ -2,187 +2,173 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
 <title>Stop steering Claude: brief it, check it, and add only what it gets wrong</title>
 <meta name="description" content="Most Claude Code advice from a year ago — plan first, think hard, write long rules, install skill packs — patched models that no longer ship. The current pattern inverts it: say what done looks like, give Claude a way to prove it, and only add infrastructure where it actually fails.">
 <style>
+@font-face{font-family:Bricolage; src:url(assets/fonts/bricolage.woff2) format("woff2");
+  font-weight:400 800; font-stretch:75% 100%; font-display:swap}
+@font-face{font-family:Literata; src:url(assets/fonts/literata.woff2) format("woff2");
+  font-weight:400 700; font-display:swap}
+@font-face{font-family:Literata; src:url(assets/fonts/literata-italic.woff2) format("woff2");
+  font-weight:400 700; font-style:italic; font-display:swap}
 *,*::before,*::after{box-sizing:border-box}
+/* --g --on --a --b --c --onc are the lesson's colourway, set inline on <body> (or on a cover) by
+   art.py. The tokens below are the calm half: paper, ink, and the two fixed diagram meanings.
+   --tint is how the paper picks up the lesson's hue without any page repeating the mix. */
 :root{
-  --void:#0B0E14; --surface:#121824; --surface-2:#1B2333; --line:#2A3446;
-  --ink:#E7EAF0; --muted:#8A94A8;
-  --signal:#5EEAD4; --interference:#E879A6; --sand:#F2D9A7;
+  --paper:#FFFFFF; --mix:7%; --ink:#15151C; --muted:#55555F;
+  --signal:#1F45C4; --interference:#C2301A; --sand:#8A5200;
+  --display:Bricolage,"Avenir Next Condensed","Helvetica Neue",Arial,sans-serif;
+  --serif:Literata,"Iowan Old Style",Georgia,serif;
   --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
-  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
-  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-  /* Prose stays near a comfortable line length; boxes/plates/lists are free to use much
-     more of a wide screen, since they don't suffer the way a long paragraph does. */
-  --measure:clamp(560px, 44vw, 900px);
-  --wide:clamp(680px, 66vw, 1360px);
+  --measure:clamp(560px,44vw,820px);
+  --wide:clamp(680px,72vw,1360px);
 }
-@media (prefers-color-scheme:light){
-  :root{
-    --void:#F5F7FA; --surface:#FFFFFF; --surface-2:#EDF1F6; --line:#D3DBE6;
-    --ink:#131A26; --muted:#5C6779;
-    --signal:#0B786B; --interference:#BA3A71; --sand:#856621;
-  }
+@media (prefers-color-scheme:dark){
+  :root{--paper:#121217; --mix:9%; --ink:#F4F4F8; --muted:#B0B0BD;
+        --signal:#8FB0FF; --interference:#FF9478; --sand:#FFCB57}
 }
 /* Explicit override for the deck's D-key toggle: wins over the media query either way
    because it's set after it and matches on attribute rather than system preference. */
-:root[data-theme="dark"]{
-  --void:#0B0E14; --surface:#121824; --surface-2:#1B2333; --line:#2A3446;
-  --ink:#E7EAF0; --muted:#8A94A8;
-  --signal:#5EEAD4; --interference:#E879A6; --sand:#F2D9A7;
-}
-:root[data-theme="light"]{
-  --void:#F5F7FA; --surface:#FFFFFF; --surface-2:#EDF1F6; --line:#D3DBE6;
-  --ink:#131A26; --muted:#5C6779;
-  --signal:#0B786B; --interference:#BA3A71; --sand:#856621;
-}
-html{-webkit-text-size-adjust:100%}
+:root[data-theme="dark"]{--paper:#121217; --mix:9%; --ink:#F4F4F8; --muted:#B0B0BD;
+  --signal:#8FB0FF; --interference:#FF9478; --sand:#FFCB57}
+:root[data-theme="light"]{--paper:#FFFFFF; --mix:7%; --ink:#15151C; --muted:#55555F;
+  --signal:#1F45C4; --interference:#C2301A; --sand:#8A5200}
 body{
+  --void:color-mix(in oklab,var(--g) var(--mix),var(--paper));
+  --surface:var(--void);
+  --surface-2:color-mix(in oklab,var(--g) 9%,color-mix(in oklab,var(--ink) 5%,var(--paper)));
+  --line:color-mix(in oklab,var(--ink) 34%,var(--void));
   margin:0; background:var(--void); color:var(--ink);
-  font-family:var(--serif); font-size:clamp(19px,1.05vw + 14px,22px); line-height:1.62;
+  font-family:var(--serif); font-size:clamp(18px,.55vw + 14px,22px); line-height:1.6;
   -webkit-font-smoothing:antialiased;
 }
+html{-webkit-text-size-adjust:100%}
+::selection{background:var(--g); color:var(--on)}
 .wrap{max-width:var(--measure); margin:0 auto; padding:0 22px}
-.wide{max-width:var(--wide); margin:0 auto; padding:0 22px}
+h1,h2,h3{font-family:var(--display); font-weight:800; font-stretch:82%; letter-spacing:-.022em;
+  line-height:1; margin:0; text-wrap:balance}
+p{margin:0 0 1.35em}
+a{color:inherit; text-underline-offset:.18em; text-decoration-thickness:.07em}
+a:focus-visible,button:focus-visible{outline:3px solid currentColor; outline-offset:4px}
+code{font-family:var(--mono); font-size:.84em; background:color-mix(in oklab,currentColor 11%,transparent);
+  padding:.08em .32em; border-radius:4px; overflow-wrap:anywhere}
+.art{display:block; width:100%; height:100%}
 
-/* ---- signature: the context rail ---- */
-.rail{position:fixed; left:0; top:0; bottom:0; width:3px; background:var(--line); z-index:50}
-.rail i{display:block; width:100%; height:0; background:var(--signal); transition:height .12s linear}
+/* ---- masthead: the cover ---- */
+.cover{background:var(--g); color:var(--on); display:grid; grid-template-columns:1.1fr .9fr; min-height:min(86vh,900px)}
+.cover>div{padding:clamp(28px,5vw,84px); display:flex; flex-direction:column; justify-content:center; gap:26px}
+.cover h1{font-size:clamp(40px,5.2vw,88px)}
+.cover p{margin:0; max-width:38em}
+.cover .standfirst{font-size:1.12em; line-height:1.5}
+.cover .audience{font-size:.88em}
+.home{display:inline-flex; align-items:center; gap:10px; font:700 17px/1 var(--display); text-decoration:none; margin-bottom:auto}
+.home img{display:block; width:30px; height:30px; border-radius:7px}
+.cover .meta{font:600 16px/1.3 var(--display); margin-top:auto}
+
+/* ---- progress rail ---- */
+.rail{position:fixed; left:0; top:0; bottom:0; width:6px; z-index:50}
+.rail i{display:block; width:100%; height:0; background:var(--g)}
 .rail.deep i{background:var(--interference)}
-.rail b{
-  position:absolute; left:12px; top:0; font:500 10px/1 var(--mono);
-  letter-spacing:.14em; text-transform:uppercase; color:var(--muted);
-  white-space:nowrap; transform:translateY(-50%); opacity:0; transition:opacity .2s
-}
+.rail b{position:absolute; left:16px; font:600 13px/1 var(--display); color:var(--muted);
+  white-space:nowrap; transform:translateY(-50%); opacity:0; transition:opacity .2s}
 .rail.on b{opacity:1}
-@media (max-width:820px){ .rail{display:none} }
-
-/* ---- masthead ---- */
-header{padding:16vh 0 9vh; border-bottom:1px solid var(--line)}
-.eyebrow{
-  font:500 11px/1 var(--mono); letter-spacing:.2em; text-transform:uppercase;
-  color:var(--signal); margin:0 0 26px
-}
-h1{
-  font-family:var(--mono); font-size:clamp(30px,5.6vw,52px); line-height:1.06;
-  letter-spacing:-.035em; font-weight:600; margin:0 0 26px; text-wrap:balance
-}
-.standfirst{font-size:21px; color:var(--ink); margin:0 0 22px}
-.audience{
-  font-family:var(--sans); font-size:13px; color:var(--muted);
-  border-left:2px solid var(--interference); padding-left:12px; margin:0
-}
+@media (max-width:1100px){.rail{display:none}}
 
 /* ---- concept sections ---- */
-section{padding:8vh 0 2vh; border-bottom:1px solid var(--line)}
-section:last-of-type{border-bottom:0}
-.bridge{
-  font-size:19px; color:var(--muted); font-style:italic;
-  max-width:var(--measure); margin:0 auto -3vh; padding:6vh 22px 0
-}
-.chead{margin-bottom:34px}
-.cnum{
-  font:500 11px/1 var(--mono); letter-spacing:.18em; text-transform:uppercase;
-  color:var(--muted); display:block; margin-bottom:12px
-}
-.cnum s{text-decoration:none; color:var(--interference)}
-/* A prerequisite taught by another lesson links there instead of being dragged in here. */
-.cnum a.out{color:var(--signal); text-decoration:none; border-bottom:1px solid var(--line)}
-.cnum a.out:hover{border-color:var(--signal)}
-h2{
-  font-family:var(--mono); font-size:clamp(23px,3.4vw,33px); line-height:1.14;
-  letter-spacing:-.03em; font-weight:600; margin:0 0 16px
-}
-.oneline{font-size:20px; color:var(--ink); margin:0}
-p{margin:0 0 30px}
+section{padding:clamp(64px,10vh,120px) 0 0}
+.bridge{font-size:1.1em; line-height:1.5; color:var(--muted); font-style:italic;
+  max-width:var(--measure); margin:clamp(64px,10vh,120px) auto 0; padding:0 22px}
+.bridge + section{padding-top:30px}
+.chead{margin-bottom:36px}
+.chead h2{font-size:clamp(34px,4.2vw,64px); margin-bottom:20px}
+.oneline{font-size:1.18em; line-height:1.45; margin:0 0 14px}
+.chain{font:500 16px/1.4 var(--display); color:var(--muted); margin:0}
+.chain a{color:var(--ink)}
 
 /* ---- numbers ---- */
-.figs{
-  display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
-  gap:1px; background:var(--line); border:1px solid var(--line);
-  border-radius:6px; overflow:hidden; margin:34px auto; max-width:var(--wide)
-}
-.fig{background:var(--surface); padding:18px 16px}
-.fig b{display:block; font:600 25px/1 var(--mono); letter-spacing:-.03em; color:var(--sand)}
-.fig i{display:block; font:400 11px/1 var(--mono); color:var(--muted); margin:6px 0 9px; font-style:normal}
-.fig span{font-family:var(--sans); font-size:12.5px; line-height:1.4; color:var(--muted)}
+.figs{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:10px;
+  margin:44px auto; padding:0 22px; max-width:var(--wide)}
+.fig{background:var(--surface-2); padding:22px 22px 24px; border-radius:12px}
+.fig:first-child{background:var(--g); color:var(--on)}
+.fig b{display:block; font:800 clamp(30px,2.9vw,46px)/1 var(--display); font-stretch:80%; letter-spacing:-.02em}
+.fig i{display:block; font:700 16px/1.2 var(--display); margin-top:4px; font-style:normal}
+.fig i:empty{display:none}
+.fig span{display:block; font:500 16px/1.4 var(--display); margin-top:12px}
 
 /* ---- diagrams ---- */
-figure{margin:44px auto; max-width:var(--wide); padding:0 22px}
-.plate{background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:26px 24px 20px; overflow-x:auto}
-/* Below ~470px the diagrams would shrink until their labels overflow their own boxes,
-   so they scroll inside the plate instead of becoming illegible. SVG text scales with
-   the plate (vector, not raster), so the cap is set high to fill the wide-page plate
-   and keep labels legible rather than near-1:1 with their viewBox. */
-.plate svg{display:block; width:100%; min-width:420px; max-width:820px; margin:0 auto; height:auto; overflow:visible}
-/* A source chart is a citation, not a themed diagram — it keeps its own baked-in
-   background, so it gets a thin frame instead of the SVG plate's padding. */
-.plate.photo{padding:0}
-.plate.photo img{display:block; width:100%; height:auto; border-radius:7px}
-.d-label{font:400 10px var(--mono); fill:var(--muted); letter-spacing:.08em}
-.d-num{font:600 11px var(--mono); fill:var(--sand); letter-spacing:.04em}
-.d-node{font:500 12px var(--mono); fill:var(--ink)}
-.d-fix{font:600 12px var(--mono); fill:var(--signal)}
-figcaption{margin-top:16px}
-figcaption b{display:block; font-family:var(--mono); font-size:14px; font-weight:600; margin-bottom:6px}
-figcaption span{display:block; font-family:var(--sans); font-size:13.5px; line-height:1.5; color:var(--muted)}
+figure{margin:56px auto; max-width:var(--wide); padding:0 22px}
+figcaption{margin-bottom:20px; max-width:46em}
+figcaption b{display:block; font:800 clamp(22px,2vw,30px)/1.1 var(--display); font-stretch:84%; letter-spacing:-.015em; margin-bottom:8px}
+figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--muted)}
+.plate{border-top:3px solid var(--ink); border-bottom:1px solid var(--line); padding:34px 0 30px; overflow-x:auto}
+/* Below ~470px the diagrams would shrink until their labels overflow their own boxes, so they
+   scroll inside the plate instead. SVG text scales with the plate, so the cap is set high. */
+.plate svg{display:block; width:100%; min-width:420px; max-width:940px; margin:0 auto; height:auto; overflow:visible}
+/* A source chart is a citation, not a themed diagram: it keeps its own baked-in background. */
+.plate.photo{padding:0; border:0}
+.plate.photo img{display:block; width:100%; height:auto; border-radius:12px}
+.d-label{font:500 11px var(--display); fill:color-mix(in oklab,var(--ink) 82%,var(--void)); letter-spacing:.01em}
+.d-num{font:700 12px var(--display); fill:var(--sand)}
+.d-node{font:600 12.5px var(--display); fill:var(--ink)}
+.d-fix{font:700 12.5px var(--display); fill:var(--signal)}
 
 /* ---- analogy ---- */
-.analogy{max-width:var(--wide); margin:38px auto; padding:0 22px}
-.analogy q{
-  display:block; font-size:23px; line-height:1.4; quotes:none;
-  border-left:2px solid var(--signal); padding-left:20px
-}
-.analogy p{font-family:var(--sans); font-size:14px; color:var(--muted); margin:14px 0 0 22px}
+.analogy{background:var(--c); color:var(--onc); margin:64px 0; padding:clamp(44px,8vh,90px) 22px}
+.analogy>*{max-width:var(--wide); margin:0 auto; display:block}
+.analogy q{quotes:none; font:700 clamp(27px,3.3vw,52px)/1.12 var(--display); font-stretch:86%; letter-spacing:-.018em; text-wrap:balance}
+.analogy p{margin-top:24px; font-size:1em}
 
 /* ---- practice ---- */
-.do{max-width:var(--wide); margin:40px auto 0; padding:24px; background:var(--surface-2); border-radius:8px}
-.do h3{font:500 11px/1 var(--mono); letter-spacing:.2em; text-transform:uppercase; color:var(--signal); margin:0 0 16px}
-.do ul{margin:0; padding:0; list-style:none}
-.do li{font-family:var(--sans); font-size:15px; line-height:1.5; padding:0 0 0 22px; margin-bottom:12px; position:relative}
-.do li:last-child{margin-bottom:0}
-.do li::before{content:"\2192"; position:absolute; left:0; color:var(--interference); font-family:var(--mono)}
-
-code{font-family:var(--mono); font-size:.86em; background:var(--surface-2); padding:.1em .35em; border-radius:4px}
-a.ref{color:inherit; text-decoration:none; border-bottom:1px solid var(--signal)}
-a.ref:hover{color:var(--signal)}
+.do{max-width:var(--wide); margin:56px auto 0; padding:0 22px}
+.do>div{background:var(--g); color:var(--on); padding:clamp(26px,3.4vw,52px); border-radius:16px}
+.do h3{font-size:clamp(28px,2.8vw,42px); margin-bottom:24px}
+.do ul{margin:0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr)); gap:0 48px}
+.do li{font:500 18px/1.42 var(--display); padding:16px 0 16px 38px; position:relative;
+  border-top:1px solid color-mix(in oklab,var(--on) 40%,var(--g))}
+.tickbox{position:absolute; left:0; top:17px; width:22px; height:22px}
 
 /* ---- source ---- */
-.src{max-width:var(--wide); margin:26px auto 0; padding:0 22px}
-.src a{
-  font:400 12px var(--mono); color:var(--muted); text-decoration:none;
-  border-bottom:1px solid var(--line)
-}
-.src a:hover{color:var(--signal); border-color:var(--signal)}
-.src a + a{display:table; margin-top:8px}
-.src a + a::before{content:"+ "}
+.src{max-width:var(--wide); margin:26px auto 0; padding:0 22px; display:grid; gap:6px; justify-items:start}
+.src a{font:500 15px/1.4 var(--display); color:var(--muted)}
+.src a:hover{color:var(--ink)}
 
 /* ---- closing ---- */
-.close{padding:10vh 0 14vh}
-.close h2{color:var(--signal)}
-footer{border-top:1px solid var(--line); padding:34px 0; font:400 12px var(--mono); color:var(--muted)}
-footer a{color:var(--muted)}
-
-a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-offset:3px}
+.close{background:var(--g); color:var(--on); margin-top:clamp(80px,12vh,140px); display:grid; grid-template-columns:.8fr 1.2fr}
+.close>div{padding:clamp(48px,8vw,120px) clamp(28px,5vw,84px)}
+.close h2{font-size:clamp(36px,4.6vw,76px); margin-bottom:24px}
+.close p{font-size:1.12em; max-width:36em; margin:0 0 30px}
+.close .art{max-height:640px}
+.go{display:inline-flex; align-items:center; gap:9px; font:700 17px/1 var(--display); text-decoration:none;
+  padding:14px 20px; border-radius:999px; border:2px solid currentColor; transition:background .2s,color .2s}
+.go svg{width:15px; height:15px}
+.go-read{background:var(--on); color:var(--g); border-color:var(--on)}
+.go-read:hover{background:transparent; color:var(--on)}
+.go-deck:hover{background:var(--on); color:var(--g)}
+.goes{display:flex; flex-wrap:wrap; gap:10px}
+@media (max-width:820px){
+  .cover,.close{grid-template-columns:1fr; min-height:0}
+  .cover .art{height:74vw; order:-1}
+  .close .art{display:none}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important; scroll-behavior:auto!important}}
 </style>
 </head>
-<body>
-<div class="rail" id="rail"><i></i><b></b></div>
-<header><div class='wrap'>
-<p class="eyebrow">Claude Code setup</p>
-<h1>Stop steering Claude: brief it, check it, and add only what it gets wrong</h1>
-<p class="standfirst">Most Claude Code advice from a year ago — plan first, think hard, write long rules, install skill packs — patched models that no longer ship. The current pattern inverts it: say what done looks like, give Claude a way to prove it, and only add infrastructure where it actually fails.</p>
-<p class="audience">You've used Claude Code for months and your setup has grown by accretion — plan-mode habits, a long CLAUDE.md, a folder of skills — and you're not sure which of it still earns its tokens.</p>
-</div></header>
+<body style="--g:#0C7350;--on:#FFFFFF;--a:#FFB3D1;--b:#FFCB3F;--c:#04301F;--onc:#DDF7EA">
+<div class="rail" id="rail"><i></i></div>
+<header class="cover"><div><a class="home" href="index.html"><img src="assets/favicon.svg" alt="">Lessons</a>
+<h1>Stop steering Claude: brief it, check it, and add only what it gets wrong</h1><p class="standfirst">Most Claude Code advice from a year ago — plan first, think hard, write long rules, install skill packs — patched models that no longer ship. The current pattern inverts it: say what done looks like, give Claude a way to prove it, and only add infrastructure where it actually fails.</p>
+<p class="audience"><strong>For you if:</strong> You've used Claude Code for months and your setup has grown by accretion — plan-mode habits, a long CLAUDE.md, a folder of skills — and you're not sure which of it still earns its tokens.</p>
+<p class="meta">Claude Code setup, 8 concepts</p>
+</div><svg class="art" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><circle cx="400" cy="400" r="370" fill="var(--c)"/></g><g class="sh" style="--i:1"><circle cx="400" cy="400" r="280" fill="var(--b)"/></g><g class="sh" style="--i:2"><circle cx="400" cy="400" r="190" fill="var(--a)"/></g><g class="sh" style="--i:3"><circle cx="400" cy="400" r="96" fill="var(--c)"/></g><g class="sh" style="--i:4"><path d="M170 420 L350 600 L760 120" fill="none" stroke="var(--g)" stroke-width="104" stroke-linecap="butt" stroke-linejoin="round"/></g></svg></header>
 <section id="ticket-scoping">
 <div class="wrap"><div class="chead">
-<span class="cnum">1 / 8 &middot; start here</span>
 <h2>The ticket needs a visible finish line</h2>
 <p class="oneline">A vague prompt makes the agent guess what matters, and once it's guessing you're no longer managing the work, you're cleaning it up — a real ticket names the scope and the finish line.</p>
+<p class="chain">Concept 1 of 8. Start here, nothing needed first.</p>
 </div></div>
 <div class="wrap">
 <p>The failure mode isn't the agent's competence, it's the size and shape of what it was given. 'Make this pop' has no finish line, so the agent supplies one — its own guess at what matters — and a guess you didn't make is a guess you now have to check line by line. A ticket like 'add a waitlist form with name, email, company, and a success state, matching the current brand' has a scope an agent can actually finish and a reviewer can actually check against.</p>
@@ -191,7 +177,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
 <p>The definition of done is the part that compounds. It is the finish line the agent works toward, the thing you check the output against, and — written precisely enough — the check the agent can run on itself (<a class="ref" href="#checkable-oracle">Give it a way to check its work</a>).</p>
 <p>Ticket size is also what makes review possible. A tightly scoped ticket produces a diff you can actually read; a vague one produces a pile of changes that might look impressive but is hard to trust, because nothing bounded what got touched.</p>
 </div>
-<figure><div class="plate"><svg viewBox="0 0 460 170" role="img"
+<figure><figcaption><b>What the agent does with the gap</b><span>A vague prompt leaves a gap the agent has to fill on its own — with its guess, not yours.</span></figcaption><div class="plate"><svg viewBox="0 0 460 170" role="img"
   aria-label="Two prompts. Vague prompt: make this pop, leads to the agent guessing what matters, producing a large unreviewable diff. Specific ticket: add a waitlist form with name, email, company and a success state, leads directly to a small reviewable diff.">
   <text x="0" y="14" class="d-label">VAGUE</text>
   <rect x="0" y="24" width="150" height="30" rx="4" fill="var(--surface-2)" stroke="var(--muted)" stroke-dasharray="3 3"/>
@@ -210,22 +196,22 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
   <text x="350" y="102" class="d-fix" text-anchor="middle">agent builds to spec</text>
   <rect x="270" y="110" width="160" height="30" rx="4" fill="var(--signal)" opacity="0.4"/>
   <text x="350" y="129" class="d-label" text-anchor="middle">small, reviewable diff</text>
-</svg></div><figcaption><b>What the agent does with the gap</b><span>A vague prompt leaves a gap the agent has to fill on its own — with its guess, not yours.</span></figcaption></figure>
-<div class="do"><h3>What to do</h3><ul>
-<li>Write the ticket the way you'd brief a new hire: job, scope, expected experience, and what's off-limits — not "make it better."</li>
-<li>Brief in three lines — task: this week's report from the CRM export; guardrails: don't amend the template, don't email anyone; done: every figure matches the export.</li>
-<li>Reach for plan mode only when the model starts building before it understands the job.</li>
-<li>When it finishes, ask for a one-page visual of what it did and what it assumed.</li>
-<li>If a ticket is big enough that you can't review the diff in one sitting, it's not one ticket.</li>
-</ul></div>
+</svg></div></figure>
+<div class="do"><div><h3>What to do</h3><ul>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Write the ticket the way you'd brief a new hire: job, scope, expected experience, and what's off-limits — not "make it better."</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Brief in three lines — task: this week's report from the CRM export; guardrails: don't amend the template, don't email anyone; done: every figure matches the export.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Reach for plan mode only when the model starts building before it understands the job.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>When it finishes, ask for a one-page visual of what it did and what it assumed.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>If a ticket is big enough that you can't review the diff in one sitting, it's not one ticket.</li>
+</ul></div></div>
 <div class="src"><a href="https://www.youtube.com/watch?v=SkY-tR9kf-k" target="_blank" rel="noopener">Greg Isenberg &middot; Claude Code New Features, Explained &middot; 48:10 &#8599;</a><a href="https://www.youtube.com/watch?v=J9NQTYUP6k0" target="_blank" rel="noopener">Simon Scrapes &middot; How the Top 1% Use Claude Code Differently &middot; 18:09 &#8599;</a></div>
 </section>
 <p class="bridge">Once the brief carries the task, the guardrails and the finish line, the next old habit to drop is steering how hard Claude thinks about it.</p>
 <section id="effort-levels">
 <div class="wrap"><div class="chead">
-<span class="cnum">2 / 8 &middot; builds on <a class="out" href="llm-fundamentals.html#tokens">tokens</a></span>
 <h2>Your effort level is too high</h2>
 <p class="oneline">Effort is thinking tokens spent per task, and the benchmarks that justify cranking it up hold the task fixed — but you can rewrite the task, and a better-specified task needs less effort.</p>
+<p class="chain">Concept 2 of 8. Builds on <a href="llm-fundamentals.html#tokens">Tokens, encoding and decoding</a>.</p>
 </div></div>
 <div class="wrap">
 <p>Effort level controls how many reasoning tokens the agent spends. Crank it up and it thinks harder about the same work — including the parts that do not reward thinking. Exploring a codebase is the clearest case: it is a task you do not really need effort for, so extra effort mostly buys you a slower, more expensive traversal and an agent pushing hard on things that did not need pushing.</p>
@@ -239,22 +225,22 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
 <div class="fig"><b>medium</b><i></i><span>Opus 5.5's recommended effort — which Anthropic says matches or beats Opus 5 on high for coding and knowledge work</span></div>
 </div>
 <div class="analogy"><q>The more high-quality information you give it, the lower effort you actually need to complete the task.</q><p>It turns effort from a quality dial into a symptom: if you need max effort for routine work, the specification is doing too little.</p></div>
-<div class="do"><h3>What to do</h3><ul>
-<li>Start at the lowest effort level available and raise it only when output actually suffers.</li>
-<li>Don't spend effort on exploration — spend it on the reasoning-heavy step, if any.</li>
-<li>Improve the spec before raising the dial; information substitutes for thinking tokens.</li>
-<li>Keep some thinking tokens — chain of thought is worth its cost.</li>
-<li>Drop "think hard" / "ultrathink" from prompts — set effort in the setting instead.</li>
-<li>If you don't want to tune it, leave it on the model's recommended level, never above.</li>
-</ul></div>
+<div class="do"><div><h3>What to do</h3><ul>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Start at the lowest effort level available and raise it only when output actually suffers.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Don't spend effort on exploration — spend it on the reasoning-heavy step, if any.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Improve the spec before raising the dial; information substitutes for thinking tokens.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Keep some thinking tokens — chain of thought is worth its cost.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Drop "think hard" / "ultrathink" from prompts — set effort in the setting instead.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>If you don't want to tune it, leave it on the model's recommended level, never above.</li>
+</ul></div></div>
 <div class="src"><a href="https://www.youtube.com/shorts/iQb3F9UzBR4" target="_blank" rel="noopener">Matt Pocock &middot; Your effort level is TOO DAMN HIGH &middot; 1:17 &#8599;</a><a href="https://www.youtube.com/watch?v=J9NQTYUP6k0" target="_blank" rel="noopener">Simon Scrapes &middot; How the Top 1% Use Claude Code Differently &middot; 18:09 &#8599;</a><a href="https://www.youtube.com/watch?v=YafF4wKPeJ0" target="_blank" rel="noopener">Better Stack &middot; Anthropic: "Your CLAUDE.md Is Making Claude Worse" &middot; 11:27 &#8599;</a></div>
 </section>
 <p class="bridge">Checking after instead of planning before only works if the check is something Claude can run itself — so the definition of done has to become one.</p>
 <section id="checkable-oracle">
 <div class="wrap"><div class="chead">
-<span class="cnum">3 / 8 &middot; start here</span>
 <h2>Give it a way to check its work</h2>
 <p class="oneline">Hand the agent something that can objectively score its own output — a test suite, a screenshot, a simulator — and it stops needing you between attempts, because it can tell for itself whether the last one was closer.</p>
+<p class="chain">Concept 3 of 8. Start here, nothing needed first.</p>
 </div></div>
 <div class="wrap">
 <p>Boris, who built Claude Code, describes this as the workflow that separates a good result from a nearly correct one. Give the agent a mock and ask for the web UI and it gets close on the first attempt. The gap between close and right is not more instruction — it is more attempts, and attempts are only worth anything if something tells the agent which direction it moved in.</p>
@@ -268,7 +254,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
 <div class="fig"><b>2-3</b><i>iterations</i><span>from "pretty good" to "almost perfect", given a check</span></div>
 <div class="fig"><b>2-3x</b><i>quality</i><span>Boris's January 2026 claim for what a way to verify adds to the final result</span></div>
 </div>
-<figure><div class="plate"><svg viewBox="0 0 460 230" role="img"
+<figure><figcaption><b>Why one shot plateaus</b><span>Without a check, every extra attempt is another sample of the same guess. With one, each attempt starts from evidence about the last.</span></figcaption><div class="plate"><svg viewBox="0 0 460 230" role="img"
   aria-label="A chart with attempts on the horizontal axis (1, 2, 3) and closeness to the target on the vertical axis. Without a check, the curve rises to pretty good on the first attempt and stays flat across attempts two and three. With a check, it starts at the same point and climbs on each attempt, reaching almost perfect by the third.">
   <line x1="46" y1="26" x2="46" y2="170" stroke="var(--line)" stroke-width="1.5"/>
   <line x1="46" y1="170" x2="420" y2="170" stroke="var(--line)" stroke-width="1.5"/>
@@ -291,24 +277,24 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
   <text x="250" y="34" class="d-num">tests / screenshots</text>
 
   <text x="46" y="216" class="d-fix">the check is what turns a second attempt into progress</text>
-</svg></div><figcaption><b>Why one shot plateaus</b><span>Without a check, every extra attempt is another sample of the same guess. With one, each attempt starts from evidence about the last.</span></figcaption></figure>
-<div class="do"><h3>What to do</h3><ul>
-<li>Before prompting, ask what would tell the agent it got this wrong — then wire it up.</li>
-<li>Give UI work a screenshot tool (browser or simulator), not a written description.</li>
-<li>Give logic work a test command it can run itself, not a request to be careful.</li>
-<li>Say explicitly to iterate until the check passes, not to make one attempt.</li>
-<li>Turn the brief's definition of done into the check — a script, or a doc the draft is graded against.</li>
-<li>Don't write "double-check your work" — give it criteria it can pass or fail.</li>
-<li>Check in the tooling — an MCP server or script in the repo — so the loop is shared.</li>
-</ul></div>
+</svg></div></figure>
+<div class="do"><div><h3>What to do</h3><ul>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Before prompting, ask what would tell the agent it got this wrong — then wire it up.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Give UI work a screenshot tool (browser or simulator), not a written description.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Give logic work a test command it can run itself, not a request to be careful.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Say explicitly to iterate until the check passes, not to make one attempt.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Turn the brief's definition of done into the check — a script, or a doc the draft is graded against.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Don't write "double-check your work" — give it criteria it can pass or fail.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Check in the tooling — an MCP server or script in the repo — so the loop is shared.</li>
+</ul></div></div>
 <div class="src"><a href="https://www.youtube.com/watch?v=pQ6G9TQfGIA" target="_blank" rel="noopener">frugle &middot; Anthropic's FREE 24-Min Prompt Engineering Workshop (Beats Every $500 Course) &middot; 27:55 &#8599;</a><a href="https://www.youtube.com/watch?v=J9NQTYUP6k0" target="_blank" rel="noopener">Simon Scrapes &middot; How the Top 1% Use Claude Code Differently &middot; 18:09 &#8599;</a><a href="https://www.youtube.com/watch?v=YafF4wKPeJ0" target="_blank" rel="noopener">Better Stack &middot; Anthropic: "Your CLAUDE.md Is Making Claude Worse" &middot; 11:27 &#8599;</a></div>
 </section>
 <p class="bridge">A check Claude can run still needs something to keep it going until the check passes, and /goal's judge can only rule on what the check prints into the chat.</p>
 <section id="goal-judge">
 <div class="wrap"><div class="chead">
-<span class="cnum">4 / 8 &middot; builds on <s>checkable-oracle</s></span>
 <h2>The /goal judge only reads the chat</h2>
 <p class="oneline">/goal keeps Claude taking turns until a separate small model rules the goal met — but that judge sees only the conversation, never your files or commands, so a goal it can't verify from the transcript ends the loop early.</p>
+<p class="chain">Concept 4 of 8. Builds on <a href="#checkable-oracle">Give it a way to check its work</a>.</p>
 </div></div>
 <div class="wrap">
 <p>A check Claude can run is only half of an unattended loop. The other half is something that keeps Claude going until the check passes — otherwise you sit there typing "continue" to get it to fix its own evidence. /goal is that half: after every turn, a separate small model reads the goal you set and decides whether the condition is met. If not, Claude takes another turn.</p>
@@ -319,7 +305,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
 <div class="figs">
 <div class="fig"><b>15</b><i>turns</i><span>the turn cap in the example goal — a stop condition, not a target</span></div>
 </div>
-<figure><div class="plate"><svg viewBox="0 0 500 236" role="img"
+<figure><figcaption><b>What the judge can see</b><span>The judge rules on the transcript alone. Anything that only exists on disk — a test result, a file diff — counts only once Claude prints it.</span></figcaption><div class="plate"><svg viewBox="0 0 500 236" role="img"
   aria-label="A loop. Claude works, its turn lands in the transcript, which holds your goal, Claude's reply and any printed output. A small judge model reads only the transcript. If the goal is met the loop stops; if not, Claude takes another turn. Files, commands and disk sit outside the loop with a dashed line to the judge marked never read.">
   <path d="M410 46 V18 H60 V46" fill="none" stroke="var(--interference)" stroke-width="1.4"/>
   <text x="235" y="12" class="d-label" text-anchor="middle">not met &#8594; another turn</text>
@@ -349,21 +335,21 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
   <text x="370" y="148" class="d-label" text-anchor="end">never read</text>
 
   <text x="0" y="226" class="d-fix">a goal it can't verify from the chat ends on Claude's word</text>
-</svg></div><figcaption><b>What the judge can see</b><span>The judge rules on the transcript alone. Anything that only exists on disk — a test result, a file diff — counts only once Claude prints it.</span></figcaption></figure>
-<div class="do"><h3>What to do</h3><ul>
-<li>Write the goal as: end state, how to prove it, what mustn't change, turn cap.</li>
-<li>Make the proof something printed into the chat — "show me the output" — not a file the judge will never open.</li>
-<li>Point the goal at the check you already wrote, not at a description of being done.</li>
-<li>Example: /goal check_report passes and you show me the output; the template is unchanged; stop after 15 turns.</li>
-</ul></div>
+</svg></div></figure>
+<div class="do"><div><h3>What to do</h3><ul>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Write the goal as: end state, how to prove it, what mustn't change, turn cap.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Make the proof something printed into the chat — "show me the output" — not a file the judge will never open.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Point the goal at the check you already wrote, not at a description of being done.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Example: /goal check_report passes and you show me the output; the template is unchanged; stop after 15 turns.</li>
+</ul></div></div>
 <div class="src"><a href="https://www.youtube.com/watch?v=J9NQTYUP6k0" target="_blank" rel="noopener">Simon Scrapes &middot; How the Top 1% Use Claude Code Differently &middot; 18:09 &#8599;</a></div>
 </section>
 <p class="bridge">With the loop running unattended, what it reads before every turn matters more — and most of an old CLAUDE.md was written for a model you no longer use.</p>
 <section id="claude-md-as-index">
 <div class="wrap"><div class="chead">
-<span class="cnum">5 / 8 &middot; builds on <a class="out" href="claude-code-in-practice.html#context-hierarchy">context-hierarchy</a></span>
 <h2>CLAUDE.md is a contents page</h2>
 <p class="oneline">CLAUDE.md should hold only what's always true and Claude can't work out — everything else becomes a pointer to a file Claude opens when it needs it.</p>
+<p class="chain">Concept 5 of 8. Builds on <a href="claude-code-in-practice.html#context-hierarchy">The context hierarchy</a>.</p>
 </div></div>
 <div class="wrap">
 <p>Most instructions in an old CLAUDE.md were written to correct a model that no longer ships. Per the video, when Opus 5 shipped Anthropic deleted over 80% of Claude Code's own instructions for exactly that reason. The same audit applies to yours: a line that tells Claude to do what it already does is paid for on every request and makes the lines that matter easier to miss. Anthropic's docs, as the speaker cites them, already say to keep the file under 200 lines, because longer files cost more and get followed less.</p>
@@ -376,7 +362,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
 <div class="fig"><b>100</b><i>lines</i><span>previewed from a file reached only through another file — and the length past which a file gets a contents list</span></div>
 <div class="fig"><b>4</b><i>kinds of line</i><span>that still belong in CLAUDE.md itself</span></div>
 </div>
-<figure><div class="plate"><svg viewBox="0 0 500 236" role="img"
+<figure><figcaption><b>Three ways to point, three different reads</b><span>An @-import is paid for every session; a nested pointer is read only in part. A direct path, opened when needed, is the only one that gets the whole file at the right time.</span></figcaption><div class="plate"><svg viewBox="0 0 500 236" role="img"
   aria-label="CLAUDE.md as an index with three pointers. An at-import loads the whole file into every session. A backticked path with when to open it is opened on demand and read in full. A file reached only through another file gets only its first 100 lines previewed.">
   <rect x="0" y="86" width="120" height="48" rx="5" fill="var(--surface-2)" stroke="var(--signal)"/>
   <text x="60" y="108" class="d-fix" text-anchor="middle">CLAUDE.md</text>
@@ -404,24 +390,24 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
   <text x="332" y="197" class="d-label">previewed only</text>
 
   <text x="0" y="230" class="d-fix">every arrow starts at the index</text>
-</svg></div><figcaption><b>Three ways to point, three different reads</b><span>An @-import is paid for every session; a nested pointer is read only in part. A direct path, opened when needed, is the only one that gets the whole file at the right time.</span></figcaption></figure>
+</svg></div></figure>
 <div class="analogy"><q>Claude.md to me now is the contents page for your workspace. It's the same job that skill.md does inside a skill folder.</q><p>It turns "what should CLAUDE.md say?" into "where does this live, and when should Claude go and get it?" — a placement question instead of a writing one.</p></div>
-<div class="do"><h3>What to do</h3><ul>
-<li>Delete every line Claude follows without being told.</li>
-<li>Keep: commands it can't guess, your deviations, repeat gotchas, boundaries.</li>
-<li>Write pointers as a backticked path plus when to open it — never an @-import.</li>
-<li>Link every reference file straight from CLAUDE.md, not through another file.</li>
-<li>Put a contents list at the top of any referenced file over 100 lines.</li>
-<li>Run a prompt audit for stale-model instructions, dead paths and contradictions, and approve its cuts before it changes anything.</li>
-</ul></div>
+<div class="do"><div><h3>What to do</h3><ul>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Delete every line Claude follows without being told.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Keep: commands it can't guess, your deviations, repeat gotchas, boundaries.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Write pointers as a backticked path plus when to open it — never an @-import.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Link every reference file straight from CLAUDE.md, not through another file.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Put a contents list at the top of any referenced file over 100 lines.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Run a prompt audit for stale-model instructions, dead paths and contradictions, and approve its cuts before it changes anything.</li>
+</ul></div></div>
 <div class="src"><a href="https://www.youtube.com/watch?v=J9NQTYUP6k0" target="_blank" rel="noopener">Simon Scrapes &middot; How the Top 1% Use Claude Code Differently &middot; 18:09 &#8599;</a></div>
 </section>
 <p class="bridge">CLAUDE.md holds what's always true about the workspace; a skill holds what's true about one process — and, like the index, only the part Claude can't do on its own.</p>
 <section id="skill-from-corrections">
 <div class="wrap"><div class="chead">
-<span class="cnum">6 / 8 &middot; start here</span>
 <h2>A skill is the corrections, not the process</h2>
 <p class="oneline">Run the job without a skill first and write down only where Claude went wrong — those corrections are the skill, because anything Claude already does right costs tokens without changing the output.</p>
+<p class="chain">Concept 6 of 8. Start here, nothing needed first.</p>
 </div></div>
 <div class="wrap">
 <p>A skill changes the output only where it tells Claude something it wouldn't have done on its own. Write a skill from the process in your head and most of it describes steps Claude already gets right — each one paid for in tokens, none of them moving the result. Anthropic's skill guide, as the speaker relays it, runs it the other way round: complete the task without a skill, run it on real tasks, and write down where it actually went wrong. The skill is then reverse-engineered from real failures rather than imagined ones, and Anthropic's team say most of their own best skills started as a few lines and a single gotcha.</p>
@@ -432,7 +418,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
 <div class="fig"><b>2 of 9</b><i>skill packs</i><span>that beat a same-length dummy file in one developer's test</span></div>
 <div class="fig"><b>450</b><i>runs</i><span>in that test, on Opus 5.5</span></div>
 </div>
-<figure><div class="plate"><svg viewBox="0 0 460 246" role="img"
+<figure><figcaption><b>Where a skill's tokens go</b><span>Written from the process, most of a skill restates what Claude does anyway. Written from the corrections, it is only the part that changes the output.</span></figcaption><div class="plate"><svg viewBox="0 0 460 246" role="img"
   aria-label="Two skills compared as stacked columns. A skill written from the process is a tall column, mostly steps Claude already does right, with a thin slice of corrections at the top. A skill written from corrections is only that thin slice. Only the corrections change the output; the rest costs tokens.">
   <text x="70" y="14" class="d-label" text-anchor="middle">FROM THE PROCESS</text>
   <rect x="20" y="24" width="100" height="22" rx="3" fill="var(--signal)" opacity="0.55"/>
@@ -452,23 +438,23 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
   <text x="336" y="60" class="d-fix">changes the output</text>
 
   <text x="0" y="240" class="d-fix">same score with and without it = decoration</text>
-</svg></div><figcaption><b>Where a skill's tokens go</b><span>Written from the process, most of a skill restates what Claude does anyway. Written from the corrections, it is only the part that changes the output.</span></figcaption></figure>
-<div class="do"><h3>What to do</h3><ul>
-<li>Do the job with Claude and no skill first; log every correction you make.</li>
-<li>Write the skill from the corrections only — not from the process.</li>
-<li>Build and test it on the model you'll actually run it on.</li>
-<li>Run <code>claude plugin eval</code> with and without the skill; delete it if the scores match.</li>
-<li>Run /skill-doctor to see what each skill costs and how often it fires; cut the unused ones first, then eval the rest.</li>
-<li>Treat an installed skill pack as unproven until it beats no skill on your task.</li>
-</ul></div>
+</svg></div></figure>
+<div class="do"><div><h3>What to do</h3><ul>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Do the job with Claude and no skill first; log every correction you make.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Write the skill from the corrections only — not from the process.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Build and test it on the model you'll actually run it on.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Run <code>claude plugin eval</code> with and without the skill; delete it if the scores match.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Run /skill-doctor to see what each skill costs and how often it fires; cut the unused ones first, then eval the rest.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Treat an installed skill pack as unproven until it beats no skill on your task.</li>
+</ul></div></div>
 <div class="src"><a href="https://www.youtube.com/watch?v=J9NQTYUP6k0" target="_blank" rel="noopener">Simon Scrapes &middot; How the Top 1% Use Claude Code Differently &middot; 18:09 &#8599;</a></div>
 </section>
 <p class="bridge">Corrections in a skill are still text the model can drop. For anything that must never happen, text is the wrong tool.</p>
 <section id="deterministic-gauntlet">
 <div class="wrap"><div class="chead">
-<span class="cnum">7 / 8 &middot; builds on <a class="out" href="context-engineering.html#context-window">context-window</a></span>
 <h2>The deterministic gauntlet</h2>
 <p class="oneline">A long list of written rules loses its power, because the model forgets rules in the middle of the text. A tool that checks the code does not forget. Use a tool, not a long list of rules.</p>
+<p class="chain">Concept 7 of 8. Builds on <a href="context-engineering.html#context-window">The context window</a>.</p>
 </div></div>
 <div class="wrap">
 <p>Uncle Bob's first method with agents was simple: write down the rules. His prompts grew into documents of five to ten pages. They covered test-driven development, clean code, and style. He wanted the agents to follow all of it. The agents read the rules. Then they did not follow the rules. His own words for this: the agents treat the rules "in the Pirates of the Caribbean sense — they're more like guidelines."</p>
@@ -482,7 +468,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
 <div class="fig"><b>5-10</b><i>pages</i><span>length his early instruction documents grew to before he abandoned steering</span></div>
 <div class="fig"><b>2-4x</b><i>productivity</i><span>his estimated margin over doing the work himself, even slowed by the check loop</span></div>
 </div>
-<figure><div class="plate"><svg viewBox="0 0 480 210" role="img"
+<figure><figcaption><b>A rule you write versus a rule you enforce</b><span>A prompted rule fades once it's buried mid-document. A tool sits outside the context window entirely, so the agent can't lose track of it — it just loops until the tool says pass.</span></figcaption><div class="plate"><svg viewBox="0 0 480 210" role="img"
   aria-label="Diagram contrasting a prompted rule, which fades as it is buried in a long document, with a deterministic tool loop, where the agent edits code and re-checks until the tool passes.">
   <defs>
     <marker id="dg-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
@@ -511,23 +497,23 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
 
   <text x="0" y="150" class="d-label">A tool never lives in the middle of the prompt, so it never fades.</text>
   <text x="0" y="170" class="d-label">The agent loops on it directly until the check itself says stop.</text>
-</svg></div><figcaption><b>A rule you write versus a rule you enforce</b><span>A prompted rule fades once it's buried mid-document. A tool sits outside the context window entirely, so the agent can't lose track of it — it just loops until the tool says pass.</span></figcaption></figure>
+</svg></div></figure>
 <div class="analogy"><q>They treat those rules in the Pirates of the Caribbean sense — they're more like guidelines.</q><p>This shows why long written rules lose strength. The model does not disobey on purpose. It has lost the rule somewhere in the middle of its own context.</p></div>
-<div class="do"><h3>What to do</h3><ul>
-<li>Keep the system prompt short. Use only the few sentences the agent must obey.</li>
-<li>Put every other rule into a tool the agent must pass, not into a paragraph it might read.</li>
-<li>Run the tool in a loop. Change the code until the tool passes, not until the agent says it is done.</li>
-<li>Bring back checks you once rejected as too slow for a human. An agent does not mind the wait.</li>
-<li>Search CLAUDE.md for anything in capitals. Delete it if Claude does it anyway; turn it into a hook if it must never happen.</li>
-</ul></div>
+<div class="do"><div><h3>What to do</h3><ul>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Keep the system prompt short. Use only the few sentences the agent must obey.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Put every other rule into a tool the agent must pass, not into a paragraph it might read.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Run the tool in a loop. Change the code until the tool passes, not until the agent says it is done.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Bring back checks you once rejected as too slow for a human. An agent does not mind the wait.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Search CLAUDE.md for anything in capitals. Delete it if Claude does it anyway; turn it into a hook if it must never happen.</li>
+</ul></div></div>
 <div class="src"><a href="https://www.youtube.com/watch?v=zcLPGC-tvgk" target="_blank" rel="noopener">Matt Pocock &middot; LIVE: Uncle Bob on Software Fundamentals in the Age of AI &middot; 56:39 &#8599;</a><a href="https://www.youtube.com/watch?v=J9NQTYUP6k0" target="_blank" rel="noopener">Simon Scrapes &middot; How the Top 1% Use Claude Code Differently &middot; 18:09 &#8599;</a><a href="https://www.youtube.com/watch?v=YafF4wKPeJ0" target="_blank" rel="noopener">Better Stack &middot; Anthropic: "Your CLAUDE.md Is Making Claude Worse" &middot; 11:27 &#8599;</a></div>
 </section>
 <p class="bridge">Brief, check, goal, a lean index, corrective skills, hooks for the hard lines — that's a package that can run without you starting it.</p>
 <section id="scheduled-routines">
 <div class="wrap"><div class="chead">
-<span class="cnum">8 / 8 &middot; start here</span>
 <h2>Scheduled routines</h2>
 <p class="oneline">Give an agent recurring, low-stakes responsibilities on a schedule — a morning brief, a weekly review — before ever letting it ship unsupervised, so the boring-but-essential work happens without you remembering to ask for it.</p>
+<p class="chain">Concept 8 of 8. Start here, nothing needed first.</p>
 </div></div>
 <div class="wrap">
 <p>The instinct once an agent can run on a schedule is to reach for the most dramatic version — shipping code while you sleep. The safer and more useful starting point is the opposite: hand it the kind of recurring work that's low-stakes precisely because it doesn't touch production, but that a business quietly depends on someone doing — reading customer notes, noticing which issues keep coming up, deciding what's worth working on next.</p>
@@ -540,7 +526,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
 <div class="fig"><b>500</b><i>words</i><span>morning brief length cap</span></div>
 <div class="fig"><b>Fridays 3:00pm</b><i></i><span>weekly ops review schedule</span></div>
 </div>
-<figure><div class="plate"><svg viewBox="0 0 460 160" role="img"
+<figure><figcaption><b>Two routines, same shape</b><span>Read, summarize, write to a file — never touch code. The safety is in what the routine is <em>not</em> allowed to do.</span></figcaption><div class="plate"><svg viewBox="0 0 460 160" role="img"
   aria-label="Two scheduled routines. Morning brief, every weekday 7am, reads customer notes and issues, writes context slash morning-brief.md, under 500 words, no code edits. Weekly ops review, every Friday 3pm, groups issues and notes, writes context slash weekly-ops.md, no code edits.">
   <text x="0" y="14" class="d-label">MON&#8211;FRI 7AM</text>
   <rect x="0" y="22" width="200" height="80" rx="4" fill="var(--surface-2)" stroke="var(--signal)"/>
@@ -557,18 +543,17 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
   <text x="260" y="90" class="d-fix">no code, no PR</text>
 
   <text x="0" y="134" class="d-label">Both write to a file. Neither touches production.</text>
-</svg></div><figcaption><b>Two routines, same shape</b><span>Read, summarize, write to a file — never touch code. The safety is in what the routine is <em>not</em> allowed to do.</span></figcaption></figure>
-<div class="do"><h3>What to do</h3><ul>
-<li>Start scheduled work with a read-only routine — no code edits, no pull requests — before trusting an agent with anything that ships.</li>
-<li>Give every routine an explicit word or scope cap so it stays a brief, not a report.</li>
-<li>Point routines at the same context folders the rest of the system already reads and writes to, so their output compounds instead of living in isolation.</li>
-<li>Trigger routines on events (a new lead, a new to-do), not only on a schedule.</li>
-<li>Keep your part to approving the output — that's the step that stays human.</li>
-</ul></div>
+</svg></div></figure>
+<div class="do"><div><h3>What to do</h3><ul>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Start scheduled work with a read-only routine — no code edits, no pull requests — before trusting an agent with anything that ships.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Give every routine an explicit word or scope cap so it stays a brief, not a report.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Point routines at the same context folders the rest of the system already reads and writes to, so their output compounds instead of living in isolation.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Trigger routines on events (a new lead, a new to-do), not only on a schedule.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Keep your part to approving the output — that's the step that stays human.</li>
+</ul></div></div>
 <div class="src"><a href="https://www.youtube.com/watch?v=SkY-tR9kf-k" target="_blank" rel="noopener">Greg Isenberg &middot; Claude Code New Features, Explained &middot; 48:10 &#8599;</a><a href="https://www.youtube.com/watch?v=J9NQTYUP6k0" target="_blank" rel="noopener">Simon Scrapes &middot; How the Top 1% Use Claude Code Differently &middot; 18:09 &#8599;</a></div>
 </section>
-<div class="close"><div class="wrap"><h2>Leave it alone until it fails</h2><p>Every move here is the same move: give Claude the outcome and a way to prove it, watch where it actually goes wrong, and add infrastructure — a line in CLAUDE.md, a correction in a skill, a hook — only there. Re-run that audit each time the model changes, because the failures are a property of the model, not of your process.</p></div></div>
-<footer><div class="wrap">Built from short-form video. <a href="index.html">All lessons</a></div></footer>
+<div class="close"><svg class="art" viewBox="380 360 420 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><circle cx="400" cy="400" r="370" fill="var(--c)"/></g><g class="sh" style="--i:1"><circle cx="400" cy="400" r="280" fill="var(--b)"/></g><g class="sh" style="--i:2"><circle cx="400" cy="400" r="190" fill="var(--a)"/></g><g class="sh" style="--i:3"><circle cx="400" cy="400" r="96" fill="var(--c)"/></g><g class="sh" style="--i:4"><path d="M170 420 L350 600 L760 120" fill="none" stroke="var(--g)" stroke-width="104" stroke-linecap="butt" stroke-linejoin="round"/></g></svg><div><h2>Leave it alone until it fails</h2><p>Every move here is the same move: give Claude the outcome and a way to prove it, watch where it actually goes wrong, and add infrastructure — a line in CLAUDE.md, a correction in a skill, a hook — only there. Re-run that audit each time the model changes, because the failures are a property of the model, not of your process.</p><div class="goes"><a class="go go-read" href="brief-and-verify-deck.html">Present it <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2 14 8 3.5 14z" fill="currentColor"/></svg></a><a class="go go-deck" href="index.html">All lessons <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a></div></div></div>
 <script>
 (function(){
   var r=document.getElementById('rail'),f=r.firstElementChild,t=r.lastElementChild;
@@ -577,9 +562,11 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
         m=(h.scrollHeight-h.clientHeight)||1,
         p=Math.min(1,Math.max(0,(h.scrollTop||document.body.scrollTop)/m));
     f.style.height=(p*100)+'%';
-    t.style.top=(4+p*92)+'%';
-    t.textContent=p<0.72?'smart zone':'dumb zone';
-    r.classList.toggle('deep',p>=0.72);
+    if(t!==f){
+      t.style.top=(4+p*92)+'%';
+      t.textContent=p<0.72?'smart zone':'dumb zone';
+      r.classList.toggle('deep',p>=0.72);
+    }
     r.classList.toggle('on',p>0.02);
   }
   addEventListener('scroll',u,{passive:true}); addEventListener('resize',u); u();

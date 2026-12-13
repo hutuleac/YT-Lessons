@@ -63,13 +63,9 @@ teaches becomes a link to that lesson, so a lesson only has to carry its own arg
 
 ## Design
 
-Dark-first, light supported. Monospace display and serif body — the machine speaks in mono, the
-teaching speaks in serif. The palette is a signal-degradation axis (teal signal, magenta
-interference) rather than green-good/red-bad, because the subject is quality decaying across a
-gradient rather than a pass/fail.
-
-The signature element is the context rail down the left edge: it fills as you scroll and crosses
-into the dumb zone near the end, so the page enacts the thing it explains.
+Illustrated editorial. Every lesson has its own colour scheme and a geometric cover (`art.py`), and
+its chapter slides zoom into parts of that cover. Diagrams and reading text stay on calm paper in
+light and dark. Fonts and the favicon are in `assets/`, which must be served beside the HTML.
 
 ## Gotcha
 

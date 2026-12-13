@@ -2,194 +2,180 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
 <title>How to design a skill an agent actually follows</title>
 <meta name="description" content="Seven small techniques for turning a fuzzy request into working code, and for keeping the skills and codebase that get you there lean instead of bloated.">
 <style>
+@font-face{font-family:Bricolage; src:url(assets/fonts/bricolage.woff2) format("woff2");
+  font-weight:400 800; font-stretch:75% 100%; font-display:swap}
+@font-face{font-family:Literata; src:url(assets/fonts/literata.woff2) format("woff2");
+  font-weight:400 700; font-display:swap}
+@font-face{font-family:Literata; src:url(assets/fonts/literata-italic.woff2) format("woff2");
+  font-weight:400 700; font-style:italic; font-display:swap}
 *,*::before,*::after{box-sizing:border-box}
+/* --g --on --a --b --c --onc are the lesson's colourway, set inline on <body> (or on a cover) by
+   art.py. The tokens below are the calm half: paper, ink, and the two fixed diagram meanings.
+   --tint is how the paper picks up the lesson's hue without any page repeating the mix. */
 :root{
-  --void:#0B0E14; --surface:#121824; --surface-2:#1B2333; --line:#2A3446;
-  --ink:#E7EAF0; --muted:#8A94A8;
-  --signal:#5EEAD4; --interference:#E879A6; --sand:#F2D9A7;
+  --paper:#FFFFFF; --mix:7%; --ink:#15151C; --muted:#55555F;
+  --signal:#1F45C4; --interference:#C2301A; --sand:#8A5200;
+  --display:Bricolage,"Avenir Next Condensed","Helvetica Neue",Arial,sans-serif;
+  --serif:Literata,"Iowan Old Style",Georgia,serif;
   --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
-  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
-  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-  /* Prose stays near a comfortable line length; boxes/plates/lists are free to use much
-     more of a wide screen, since they don't suffer the way a long paragraph does. */
-  --measure:clamp(560px, 44vw, 900px);
-  --wide:clamp(680px, 66vw, 1360px);
+  --measure:clamp(560px,44vw,820px);
+  --wide:clamp(680px,72vw,1360px);
 }
-@media (prefers-color-scheme:light){
-  :root{
-    --void:#F5F7FA; --surface:#FFFFFF; --surface-2:#EDF1F6; --line:#D3DBE6;
-    --ink:#131A26; --muted:#5C6779;
-    --signal:#0B786B; --interference:#BA3A71; --sand:#856621;
-  }
+@media (prefers-color-scheme:dark){
+  :root{--paper:#121217; --mix:9%; --ink:#F4F4F8; --muted:#B0B0BD;
+        --signal:#8FB0FF; --interference:#FF9478; --sand:#FFCB57}
 }
 /* Explicit override for the deck's D-key toggle: wins over the media query either way
    because it's set after it and matches on attribute rather than system preference. */
-:root[data-theme="dark"]{
-  --void:#0B0E14; --surface:#121824; --surface-2:#1B2333; --line:#2A3446;
-  --ink:#E7EAF0; --muted:#8A94A8;
-  --signal:#5EEAD4; --interference:#E879A6; --sand:#F2D9A7;
-}
-:root[data-theme="light"]{
-  --void:#F5F7FA; --surface:#FFFFFF; --surface-2:#EDF1F6; --line:#D3DBE6;
-  --ink:#131A26; --muted:#5C6779;
-  --signal:#0B786B; --interference:#BA3A71; --sand:#856621;
-}
-html{-webkit-text-size-adjust:100%}
+:root[data-theme="dark"]{--paper:#121217; --mix:9%; --ink:#F4F4F8; --muted:#B0B0BD;
+  --signal:#8FB0FF; --interference:#FF9478; --sand:#FFCB57}
+:root[data-theme="light"]{--paper:#FFFFFF; --mix:7%; --ink:#15151C; --muted:#55555F;
+  --signal:#1F45C4; --interference:#C2301A; --sand:#8A5200}
 body{
+  --void:color-mix(in oklab,var(--g) var(--mix),var(--paper));
+  --surface:var(--void);
+  --surface-2:color-mix(in oklab,var(--g) 9%,color-mix(in oklab,var(--ink) 5%,var(--paper)));
+  --line:color-mix(in oklab,var(--ink) 34%,var(--void));
   margin:0; background:var(--void); color:var(--ink);
-  font-family:var(--serif); font-size:clamp(19px,1.05vw + 14px,22px); line-height:1.62;
+  font-family:var(--serif); font-size:clamp(18px,.55vw + 14px,22px); line-height:1.6;
   -webkit-font-smoothing:antialiased;
 }
+html{-webkit-text-size-adjust:100%}
+::selection{background:var(--g); color:var(--on)}
 .wrap{max-width:var(--measure); margin:0 auto; padding:0 22px}
-.wide{max-width:var(--wide); margin:0 auto; padding:0 22px}
+h1,h2,h3{font-family:var(--display); font-weight:800; font-stretch:82%; letter-spacing:-.022em;
+  line-height:1; margin:0; text-wrap:balance}
+p{margin:0 0 1.35em}
+a{color:inherit; text-underline-offset:.18em; text-decoration-thickness:.07em}
+a:focus-visible,button:focus-visible{outline:3px solid currentColor; outline-offset:4px}
+code{font-family:var(--mono); font-size:.84em; background:color-mix(in oklab,currentColor 11%,transparent);
+  padding:.08em .32em; border-radius:4px; overflow-wrap:anywhere}
+.art{display:block; width:100%; height:100%}
 
-/* ---- signature: the context rail ---- */
-.rail{position:fixed; left:0; top:0; bottom:0; width:3px; background:var(--line); z-index:50}
-.rail i{display:block; width:100%; height:0; background:var(--signal); transition:height .12s linear}
+/* ---- masthead: the cover ---- */
+.cover{background:var(--g); color:var(--on); display:grid; grid-template-columns:1.1fr .9fr; min-height:min(86vh,900px)}
+.cover>div{padding:clamp(28px,5vw,84px); display:flex; flex-direction:column; justify-content:center; gap:26px}
+.cover h1{font-size:clamp(40px,5.2vw,88px)}
+.cover p{margin:0; max-width:38em}
+.cover .standfirst{font-size:1.12em; line-height:1.5}
+.cover .audience{font-size:.88em}
+.home{display:inline-flex; align-items:center; gap:10px; font:700 17px/1 var(--display); text-decoration:none; margin-bottom:auto}
+.home img{display:block; width:30px; height:30px; border-radius:7px}
+.cover .meta{font:600 16px/1.3 var(--display); margin-top:auto}
+
+/* ---- progress rail ---- */
+.rail{position:fixed; left:0; top:0; bottom:0; width:6px; z-index:50}
+.rail i{display:block; width:100%; height:0; background:var(--g)}
 .rail.deep i{background:var(--interference)}
-.rail b{
-  position:absolute; left:12px; top:0; font:500 10px/1 var(--mono);
-  letter-spacing:.14em; text-transform:uppercase; color:var(--muted);
-  white-space:nowrap; transform:translateY(-50%); opacity:0; transition:opacity .2s
-}
+.rail b{position:absolute; left:16px; font:600 13px/1 var(--display); color:var(--muted);
+  white-space:nowrap; transform:translateY(-50%); opacity:0; transition:opacity .2s}
 .rail.on b{opacity:1}
-@media (max-width:820px){ .rail{display:none} }
-
-/* ---- masthead ---- */
-header{padding:16vh 0 9vh; border-bottom:1px solid var(--line)}
-.eyebrow{
-  font:500 11px/1 var(--mono); letter-spacing:.2em; text-transform:uppercase;
-  color:var(--signal); margin:0 0 26px
-}
-h1{
-  font-family:var(--mono); font-size:clamp(30px,5.6vw,52px); line-height:1.06;
-  letter-spacing:-.035em; font-weight:600; margin:0 0 26px; text-wrap:balance
-}
-.standfirst{font-size:21px; color:var(--ink); margin:0 0 22px}
-.audience{
-  font-family:var(--sans); font-size:13px; color:var(--muted);
-  border-left:2px solid var(--interference); padding-left:12px; margin:0
-}
+@media (max-width:1100px){.rail{display:none}}
 
 /* ---- concept sections ---- */
-section{padding:8vh 0 2vh; border-bottom:1px solid var(--line)}
-section:last-of-type{border-bottom:0}
-.bridge{
-  font-size:19px; color:var(--muted); font-style:italic;
-  max-width:var(--measure); margin:0 auto -3vh; padding:6vh 22px 0
-}
-.chead{margin-bottom:34px}
-.cnum{
-  font:500 11px/1 var(--mono); letter-spacing:.18em; text-transform:uppercase;
-  color:var(--muted); display:block; margin-bottom:12px
-}
-.cnum s{text-decoration:none; color:var(--interference)}
-/* A prerequisite taught by another lesson links there instead of being dragged in here. */
-.cnum a.out{color:var(--signal); text-decoration:none; border-bottom:1px solid var(--line)}
-.cnum a.out:hover{border-color:var(--signal)}
-h2{
-  font-family:var(--mono); font-size:clamp(23px,3.4vw,33px); line-height:1.14;
-  letter-spacing:-.03em; font-weight:600; margin:0 0 16px
-}
-.oneline{font-size:20px; color:var(--ink); margin:0}
-p{margin:0 0 30px}
+section{padding:clamp(64px,10vh,120px) 0 0}
+.bridge{font-size:1.1em; line-height:1.5; color:var(--muted); font-style:italic;
+  max-width:var(--measure); margin:clamp(64px,10vh,120px) auto 0; padding:0 22px}
+.bridge + section{padding-top:30px}
+.chead{margin-bottom:36px}
+.chead h2{font-size:clamp(34px,4.2vw,64px); margin-bottom:20px}
+.oneline{font-size:1.18em; line-height:1.45; margin:0 0 14px}
+.chain{font:500 16px/1.4 var(--display); color:var(--muted); margin:0}
+.chain a{color:var(--ink)}
 
 /* ---- numbers ---- */
-.figs{
-  display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
-  gap:1px; background:var(--line); border:1px solid var(--line);
-  border-radius:6px; overflow:hidden; margin:34px auto; max-width:var(--wide)
-}
-.fig{background:var(--surface); padding:18px 16px}
-.fig b{display:block; font:600 25px/1 var(--mono); letter-spacing:-.03em; color:var(--sand)}
-.fig i{display:block; font:400 11px/1 var(--mono); color:var(--muted); margin:6px 0 9px; font-style:normal}
-.fig span{font-family:var(--sans); font-size:12.5px; line-height:1.4; color:var(--muted)}
+.figs{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:10px;
+  margin:44px auto; padding:0 22px; max-width:var(--wide)}
+.fig{background:var(--surface-2); padding:22px 22px 24px; border-radius:12px}
+.fig:first-child{background:var(--g); color:var(--on)}
+.fig b{display:block; font:800 clamp(30px,2.9vw,46px)/1 var(--display); font-stretch:80%; letter-spacing:-.02em}
+.fig i{display:block; font:700 16px/1.2 var(--display); margin-top:4px; font-style:normal}
+.fig i:empty{display:none}
+.fig span{display:block; font:500 16px/1.4 var(--display); margin-top:12px}
 
 /* ---- diagrams ---- */
-figure{margin:44px auto; max-width:var(--wide); padding:0 22px}
-.plate{background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:26px 24px 20px; overflow-x:auto}
-/* Below ~470px the diagrams would shrink until their labels overflow their own boxes,
-   so they scroll inside the plate instead of becoming illegible. SVG text scales with
-   the plate (vector, not raster), so the cap is set high to fill the wide-page plate
-   and keep labels legible rather than near-1:1 with their viewBox. */
-.plate svg{display:block; width:100%; min-width:420px; max-width:820px; margin:0 auto; height:auto; overflow:visible}
-/* A source chart is a citation, not a themed diagram — it keeps its own baked-in
-   background, so it gets a thin frame instead of the SVG plate's padding. */
-.plate.photo{padding:0}
-.plate.photo img{display:block; width:100%; height:auto; border-radius:7px}
-.d-label{font:400 10px var(--mono); fill:var(--muted); letter-spacing:.08em}
-.d-num{font:600 11px var(--mono); fill:var(--sand); letter-spacing:.04em}
-.d-node{font:500 12px var(--mono); fill:var(--ink)}
-.d-fix{font:600 12px var(--mono); fill:var(--signal)}
-figcaption{margin-top:16px}
-figcaption b{display:block; font-family:var(--mono); font-size:14px; font-weight:600; margin-bottom:6px}
-figcaption span{display:block; font-family:var(--sans); font-size:13.5px; line-height:1.5; color:var(--muted)}
+figure{margin:56px auto; max-width:var(--wide); padding:0 22px}
+figcaption{margin-bottom:20px; max-width:46em}
+figcaption b{display:block; font:800 clamp(22px,2vw,30px)/1.1 var(--display); font-stretch:84%; letter-spacing:-.015em; margin-bottom:8px}
+figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--muted)}
+.plate{border-top:3px solid var(--ink); border-bottom:1px solid var(--line); padding:34px 0 30px; overflow-x:auto}
+/* Below ~470px the diagrams would shrink until their labels overflow their own boxes, so they
+   scroll inside the plate instead. SVG text scales with the plate, so the cap is set high. */
+.plate svg{display:block; width:100%; min-width:420px; max-width:940px; margin:0 auto; height:auto; overflow:visible}
+/* A source chart is a citation, not a themed diagram: it keeps its own baked-in background. */
+.plate.photo{padding:0; border:0}
+.plate.photo img{display:block; width:100%; height:auto; border-radius:12px}
+.d-label{font:500 11px var(--display); fill:color-mix(in oklab,var(--ink) 82%,var(--void)); letter-spacing:.01em}
+.d-num{font:700 12px var(--display); fill:var(--sand)}
+.d-node{font:600 12.5px var(--display); fill:var(--ink)}
+.d-fix{font:700 12.5px var(--display); fill:var(--signal)}
 
 /* ---- analogy ---- */
-.analogy{max-width:var(--wide); margin:38px auto; padding:0 22px}
-.analogy q{
-  display:block; font-size:23px; line-height:1.4; quotes:none;
-  border-left:2px solid var(--signal); padding-left:20px
-}
-.analogy p{font-family:var(--sans); font-size:14px; color:var(--muted); margin:14px 0 0 22px}
+.analogy{background:var(--c); color:var(--onc); margin:64px 0; padding:clamp(44px,8vh,90px) 22px}
+.analogy>*{max-width:var(--wide); margin:0 auto; display:block}
+.analogy q{quotes:none; font:700 clamp(27px,3.3vw,52px)/1.12 var(--display); font-stretch:86%; letter-spacing:-.018em; text-wrap:balance}
+.analogy p{margin-top:24px; font-size:1em}
 
 /* ---- practice ---- */
-.do{max-width:var(--wide); margin:40px auto 0; padding:24px; background:var(--surface-2); border-radius:8px}
-.do h3{font:500 11px/1 var(--mono); letter-spacing:.2em; text-transform:uppercase; color:var(--signal); margin:0 0 16px}
-.do ul{margin:0; padding:0; list-style:none}
-.do li{font-family:var(--sans); font-size:15px; line-height:1.5; padding:0 0 0 22px; margin-bottom:12px; position:relative}
-.do li:last-child{margin-bottom:0}
-.do li::before{content:"\2192"; position:absolute; left:0; color:var(--interference); font-family:var(--mono)}
-
-code{font-family:var(--mono); font-size:.86em; background:var(--surface-2); padding:.1em .35em; border-radius:4px}
-a.ref{color:inherit; text-decoration:none; border-bottom:1px solid var(--signal)}
-a.ref:hover{color:var(--signal)}
+.do{max-width:var(--wide); margin:56px auto 0; padding:0 22px}
+.do>div{background:var(--g); color:var(--on); padding:clamp(26px,3.4vw,52px); border-radius:16px}
+.do h3{font-size:clamp(28px,2.8vw,42px); margin-bottom:24px}
+.do ul{margin:0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr)); gap:0 48px}
+.do li{font:500 18px/1.42 var(--display); padding:16px 0 16px 38px; position:relative;
+  border-top:1px solid color-mix(in oklab,var(--on) 40%,var(--g))}
+.tickbox{position:absolute; left:0; top:17px; width:22px; height:22px}
 
 /* ---- source ---- */
-.src{max-width:var(--wide); margin:26px auto 0; padding:0 22px}
-.src a{
-  font:400 12px var(--mono); color:var(--muted); text-decoration:none;
-  border-bottom:1px solid var(--line)
-}
-.src a:hover{color:var(--signal); border-color:var(--signal)}
-.src a + a{display:table; margin-top:8px}
-.src a + a::before{content:"+ "}
+.src{max-width:var(--wide); margin:26px auto 0; padding:0 22px; display:grid; gap:6px; justify-items:start}
+.src a{font:500 15px/1.4 var(--display); color:var(--muted)}
+.src a:hover{color:var(--ink)}
 
 /* ---- closing ---- */
-.close{padding:10vh 0 14vh}
-.close h2{color:var(--signal)}
-footer{border-top:1px solid var(--line); padding:34px 0; font:400 12px var(--mono); color:var(--muted)}
-footer a{color:var(--muted)}
-
-a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-offset:3px}
+.close{background:var(--g); color:var(--on); margin-top:clamp(80px,12vh,140px); display:grid; grid-template-columns:.8fr 1.2fr}
+.close>div{padding:clamp(48px,8vw,120px) clamp(28px,5vw,84px)}
+.close h2{font-size:clamp(36px,4.6vw,76px); margin-bottom:24px}
+.close p{font-size:1.12em; max-width:36em; margin:0 0 30px}
+.close .art{max-height:640px}
+.go{display:inline-flex; align-items:center; gap:9px; font:700 17px/1 var(--display); text-decoration:none;
+  padding:14px 20px; border-radius:999px; border:2px solid currentColor; transition:background .2s,color .2s}
+.go svg{width:15px; height:15px}
+.go-read{background:var(--on); color:var(--g); border-color:var(--on)}
+.go-read:hover{background:transparent; color:var(--on)}
+.go-deck:hover{background:var(--on); color:var(--g)}
+.goes{display:flex; flex-wrap:wrap; gap:10px}
+@media (max-width:820px){
+  .cover,.close{grid-template-columns:1fr; min-height:0}
+  .cover .art{height:74vw; order:-1}
+  .close .art{display:none}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important; scroll-behavior:auto!important}}
 </style>
 </head>
-<body>
-<div class="rail" id="rail"><i></i><b></b></div>
-<header><div class='wrap'>
-<p class="eyebrow">Skill design</p>
-<h1>How to design a skill an agent actually follows</h1>
-<p class="standfirst">Seven small techniques for turning a fuzzy request into working code, and for keeping the skills and codebase that get you there lean instead of bloated.</p>
-<p class="audience">You write skills or specs for a coding agent, or maintain a codebase agents work in, and want fewer rewrites and less wasted context per request.</p>
-</div></header>
+<body style="--g:#86C8FF;--on:#06182E;--a:#FF5B38;--b:#FFFFFF;--c:#0C2F66;--onc:#E2F1FF">
+<div class="rail" id="rail"><i></i></div>
+<header class="cover"><div><a class="home" href="index.html"><img src="assets/favicon.svg" alt="">Lessons</a>
+<h1>How to design a skill an agent actually follows</h1><p class="standfirst">Seven small techniques for turning a fuzzy request into working code, and for keeping the skills and codebase that get you there lean instead of bloated.</p>
+<p class="audience"><strong>For you if:</strong> You write skills or specs for a coding agent, or maintain a codebase agents work in, and want fewer rewrites and less wasted context per request.</p>
+<p class="meta">Skill design, 8 concepts</p>
+</div><svg class="art" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><rect x="0" y="0" width="268" height="400" rx="0" fill="var(--c)"/></g><g class="sh" style="--i:1"><rect x="267" y="0" width="268" height="400" rx="0" fill="var(--a)"/></g><g class="sh" style="--i:2"><rect x="534" y="0" width="268" height="400" rx="0" fill="var(--b)"/></g><g class="sh" style="--i:3"><rect x="534" y="400" width="268" height="400" rx="0" fill="var(--c)"/></g><g class="sh" style="--i:4"><rect x="267" y="400" width="268" height="400" rx="0" fill="var(--a)"/></g><g class="sh" style="--i:5"><rect x="0" y="400" width="268" height="400" rx="0" fill="var(--b)"/></g><g class="sh" style="--i:6"><path d="M-20 200 H560 A200 200 0 0 1 560 600 H-20" fill="none" stroke="var(--g)" stroke-width="92" stroke-linecap="butt" stroke-linejoin="round"/></g><g class="sh" style="--i:7"><circle cx="134" cy="200" r="30" fill="var(--b)"/></g><g class="sh" style="--i:8"><circle cx="400" cy="200" r="30" fill="var(--b)"/></g><g class="sh" style="--i:9"><circle cx="400" cy="600" r="30" fill="var(--b)"/></g><g class="sh" style="--i:10"><circle cx="134" cy="600" r="30" fill="var(--a)"/></g></svg></header>
 <section id="skill-description-routing">
 <div class="wrap"><div class="chead">
-<span class="cnum">1 / 8 &middot; start here</span>
 <h2>The skill description is the router</h2>
 <p class="oneline">Claude picks which skill to load off the description field alone, before reading the skill itself — so two similar descriptions mean the wrong one fires, or none does.</p>
+<p class="chain">Concept 1 of 8. Start here, nothing needed first.</p>
 </div></div>
 <div class="wrap">
 <p>Claude never reads a skill's full body to decide whether to use it — it matches the request against the short description every skill exposes, and loads the body only after that match picks a winner. That makes the description the entire routing layer: a skill with a vague or overlapping description can be perfectly built and still never fire, or fire when it shouldn't, because the router never gets far enough to see the good part.</p>
 <p>The fix is a three-part description instead of a one-line label. State what the skill does in a single sentence — 'extracts or builds a brand voice, so every skill writes in their style.' State the triggers — the phrases and situations that should activate it, like 'writing style,' 'make this sound like me,' 'tone of voice.' Then state the anti-triggers explicitly: what this skill is not for, even though it sounds adjacent — 'does not trigger for positioning, audience research, or keyword work.'</p>
 <p>The anti-trigger line is the part people skip, and it's the one doing the disambiguation. Without it, two skills that both mention 'brand' or 'voice' compete for the same requests, and the router either guesses wrong or, worse, declines to activate either one because neither description stands out as the clear match.</p>
 </div>
-<figure><div class="plate"><svg viewBox="0 0 500 210" role="img"
+<figure><figcaption><b>Routing happens before the body is ever read</b><span>Only the description is matched against the request. The skill's own content never gets a vote unless the description already won.</span></figcaption><div class="plate"><svg viewBox="0 0 500 210" role="img"
   aria-label="A request is matched against three skill descriptions. Skill A has a vague description that overlaps skill B, so the router picks the wrong one or neither. Skill C has a three-part description (does, triggers, anti-triggers) and wins cleanly, only then loading its full body.">
   <rect x="0" y="10" width="130" height="36" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
   <text x="65" y="33" class="d-node" text-anchor="middle">request</text>
@@ -216,20 +202,20 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
   <defs>
     <marker id="sdr-a" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="var(--signal)"/></marker>
   </defs>
-</svg></div><figcaption><b>Routing happens before the body is ever read</b><span>Only the description is matched against the request. The skill's own content never gets a vote unless the description already won.</span></figcaption></figure>
-<div class="do"><h3>What to do</h3><ul>
-<li>Write the description as three lines: what it does, when it fires, when it doesn't.</li>
-<li>Before adding a new skill, check its description against existing ones for overlap.</li>
-<li>If two skills keep firing on the same requests, fix the anti-triggers first — not the body.</li>
-</ul></div>
+</svg></div></figure>
+<div class="do"><div><h3>What to do</h3><ul>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Write the description as three lines: what it does, when it fires, when it doesn't.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Before adding a new skill, check its description against existing ones for overlap.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>If two skills keep firing on the same requests, fix the anti-triggers first — not the body.</li>
+</ul></div></div>
 <div class="src"><a href="https://youtu.be/RDeofKimDxo" target="_blank" rel="noopener">Simon Scrapes &middot; 37 Cheat Codes to Level Up In Claude Code in 19 Minutes &middot; 20:06 &#8599;</a></div>
 </section>
 <p class="bridge">None of that works if the skill never activates in the first place — the interview only starts once the router picks it.</p>
 <section id="grooming-skill">
 <div class="wrap"><div class="chead">
-<span class="cnum">2 / 8 &middot; start here</span>
 <h2>The grooming skill</h2>
 <p class="oneline">A skill that turns a vague request into a shared understanding by interviewing you one branch, one question at a time — never acting until you confirm.</p>
+<p class="chain">Concept 2 of 8. Start here, nothing needed first.</p>
 </div></div>
 <div class="wrap">
 <p>The problem it answers is that an agent given everything at once — colours, copy, functionality — has no way to build any of it with real accuracy, and asking the user to dump all of that context up front does not work because the user does not know what context the agent needs. The grooming skill inverts the direction: the agent interviews the user instead of the user briefing the agent.</p>
@@ -237,7 +223,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
 <p>The result is closer to a decision machine than a chat: the model supplies options, the user picks, and each pick stacks onto the last until the tree runs out of branches. That is also why it pairs with a spec — see <a class="ref" href="agent-native-engineering.html#spec-driven-trap">The spec-driven development trap</a> and the sibling note on writing the result down before the conversation is lost.</p>
 <p>You don't need a packaged skill to get this behaviour — Claude Code's plan mode ships with a built-in tool for exactly this, called the ask user question tool, and naming it directly in a prompt ("interview me in detail using the ask user question tool about technical implementation, UI/UX concerns, and tradeoffs") gets a plan mode that would otherwise ask two generic questions to instead run several rounds of increasingly specific ones — workflow shape, cost handling, storage approach, visual style. Ross Mike's framing for why this is worth the extra friction: a vague plan lets the agent make the assumptions instead of you, and every wrong assumption costs a redo once the feature is already built — so the tokens spent being interviewed are cheaper than the tokens spent unwinding a wrong build.</p>
 </div>
-<figure><div class="plate"><svg viewBox="0 0 480 210" role="img"
+<figure><figcaption><b>One branch, fully cleared, before the next</b><span>The interview walks one path of the decision tree to its end — checkout, then about page — instead of hopping between branches mid-question.</span></figcaption><div class="plate"><svg viewBox="0 0 480 210" role="img"
   aria-label="A decision tree with two branches, checkout page and about page. The checkout branch is fully walked through three questions before the about page branch begins, shown greyed out and untouched until the checkout branch completes.">
   <text x="0" y="14" class="d-label">REQUEST</text>
   <rect x="0" y="24" width="120" height="34" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
@@ -259,48 +245,48 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
 
   <text x="230" y="147" class="d-fix">answered, one at a time</text>
   <text x="0" y="205" class="d-label">about page waits, untouched, until checkout is fully cleared</text>
-</svg></div><figcaption><b>One branch, fully cleared, before the next</b><span>The interview walks one path of the decision tree to its end — checkout, then about page — instead of hopping between branches mid-question.</span></figcaption></figure>
-<div class="do"><h3>What to do</h3><ul>
-<li>Let the agent ask before it builds — resist the urge to front-load every requirement.</li>
-<li>Answer one branch fully before letting the conversation jump to the next.</li>
-<li>Take the recommended default when you have no strong opinion; it keeps the interview moving.</li>
-<li>Don't let the agent act on an answer you haven't actually confirmed.</li>
-<li>No custom skill installed? Just name the tool: ask plan mode to interview you with the ask user question tool before it writes the plan.</li>
-</ul></div>
+</svg></div></figure>
+<div class="do"><div><h3>What to do</h3><ul>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Let the agent ask before it builds — resist the urge to front-load every requirement.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Answer one branch fully before letting the conversation jump to the next.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Take the recommended default when you have no strong opinion; it keeps the interview moving.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Don't let the agent act on an answer you haven't actually confirmed.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>No custom skill installed? Just name the tool: ask plan mode to interview you with the ask user question tool before it writes the plan.</li>
+</ul></div></div>
 <div class="src"><a href="https://www.youtube.com/watch?v=8D8ewFBJfFM" target="_blank" rel="noopener">Eric Tech &middot; Matt Pocock's Claude Code Skills Beat Superpowers Now &middot; 24:17 &#8599;</a></div>
 </section>
 <p class="bridge">The grooming interview ends in a shared understanding that lives only in the conversation — the spec is what makes it survive.</p>
 <section id="spec-without-code">
 <div class="wrap"><div class="chead">
-<span class="cnum">3 / 8 &middot; start here</span>
 <h2>No code blocks in the spec</h2>
 <p class="oneline">A spec should point at the code, not paste it — a pasted snippet goes stale the moment implementation starts, and an agent will follow stale code over the live codebase in front of it.</p>
+<p class="chain">Concept 3 of 8. Start here, nothing needed first.</p>
 </div></div>
 <div class="wrap">
 <p>Once a grooming interview reaches a shared understanding, that understanding only exists in the conversation — close it without writing it down and every question, every answer, every decision is gone. The spec is that write-down: a design plan converted from the conversation into a document the next step can build from.</p>
 <p>The rule that makes this spec different from a typical design doc is what it leaves out. No code block goes in the file, even when the content is highly technical. The reasoning is about staleness, not style: if a spec contains code, the agent treats that code as instruction and follows it — but code written during a planning conversation is a snapshot, and by the time implementation starts the real codebase has usually moved. An agent following stale pasted code over the live file in front of it produces exactly the kind of bug that looks like it followed instructions correctly.</p>
 <p>Dropping code from the spec forces the alternative: the agent has to look at the actual code and cross-reference it to decide what is right, rather than trusting a fossil. The spec stays cleaner as a description of intent, and the codebase — not the document — stays the source of truth for how anything is actually implemented.</p>
 </div>
-<div class="do"><h3>What to do</h3><ul>
-<li>Write specs as prose and intent, never as pasted implementation code.</li>
-<li>If a decision feels like it needs a code sample to be clear, point at the file and line instead of copying it in.</li>
-<li>Treat the codebase, not the spec, as the source of truth once implementation starts.</li>
-</ul></div>
+<div class="do"><div><h3>What to do</h3><ul>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Write specs as prose and intent, never as pasted implementation code.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>If a decision feels like it needs a code sample to be clear, point at the file and line instead of copying it in.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Treat the codebase, not the spec, as the source of truth once implementation starts.</li>
+</ul></div></div>
 <div class="src"><a href="https://www.youtube.com/watch?v=8D8ewFBJfFM" target="_blank" rel="noopener">Eric Tech &middot; Matt Pocock's Claude Code Skills Beat Superpowers Now &middot; 24:17 &#8599;</a></div>
 </section>
 <p class="bridge">A spec is only useful once it's broken into tickets an agent can pick up one at a time — how you slice them decides what's testable after the first one ships.</p>
 <section id="slice-by-feature">
 <div class="wrap"><div class="chead">
-<span class="cnum">4 / 8 &middot; start here</span>
 <h2>Slice tickets by feature, not by layer</h2>
 <p class="oneline">Group tickets by feature — login, checkout — instead of by layer — database, API, UI — so each ticket lands as something you can actually test end to end.</p>
+<p class="chain">Concept 4 of 8. Start here, nothing needed first.</p>
 </div></div>
 <div class="wrap">
 <p>Once a spec exists, it has to be broken into tickets an agent can pick up one at a time. The default most spec-driven frameworks use is to slice by layer: one ticket for the database schema, one for the API, one for the UI. That grouping mirrors how a team is often organised, but it has a specific cost for agent-driven work — after the database ticket ships, the only thing that exists is a database. There is nothing to run, click, or test until the API and UI tickets land too.</p>
 <p>Slicing by feature instead means ticket one is the login page end to end: its schema, its endpoint, its UI, all in one ticket. The payoff is that each ticket is a fully functional slice the moment it merges — it can be tested for real, not just reviewed as a diff. That also keeps the application modular: a later change to how login works touches one feature's ticket, not a layer shared by every feature in the app.</p>
 <p>This is the same shift in checkpoint placement as <a class="ref" href="lead-developer.html#review-checkpoints">Shift the checkpoint left or right</a> applied to how work gets divided rather than when it gets reviewed — smaller, self-contained units are easier to verify and easier to change without touching everything else.</p>
 </div>
-<figure><div class="plate"><svg viewBox="0 0 480 200" role="img"
+<figure><figcaption><b>What exists after ticket one ships</b><span>By layer, one ticket in, you have a database and nothing to click. By feature, one ticket in, you have a working login page.</span></figcaption><div class="plate"><svg viewBox="0 0 480 200" role="img"
   aria-label="Two ways of slicing three tickets. By layer: ticket one is database, ticket two is API, ticket three is UI — after ticket one, only a database exists, nothing testable. By feature: ticket one is the full login feature end to end, immediately testable; ticket two and three are the next features.">
   <text x="0" y="14" class="d-label">BY LAYER</text>
   <rect x="0" y="24" width="90" height="34" rx="4" fill="var(--interference)" opacity="0.45"/>
@@ -319,20 +305,20 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
 
   <rect x="0" y="164" width="188" height="26" rx="4" fill="var(--surface-2)" stroke="var(--muted)" stroke-dasharray="3 3"/>
   <text x="94" y="181" class="d-label" text-anchor="middle">next feature: ticket 2</text>
-</svg></div><figcaption><b>What exists after ticket one ships</b><span>By layer, one ticket in, you have a database and nothing to click. By feature, one ticket in, you have a working login page.</span></figcaption></figure>
-<div class="do"><h3>What to do</h3><ul>
-<li>When breaking a spec into tickets, ask "can I test this alone once it's done?" — if not, it's a layer slice, not a feature slice.</li>
-<li>Keep a feature's schema, endpoint, and UI in the same ticket rather than splitting them across a database ticket and a UI ticket.</li>
-<li>Expect each finished ticket to be runnable, not just reviewable.</li>
-</ul></div>
+</svg></div></figure>
+<div class="do"><div><h3>What to do</h3><ul>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>When breaking a spec into tickets, ask "can I test this alone once it's done?" — if not, it's a layer slice, not a feature slice.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Keep a feature's schema, endpoint, and UI in the same ticket rather than splitting them across a database ticket and a UI ticket.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Expect each finished ticket to be runnable, not just reviewable.</li>
+</ul></div></div>
 <div class="src"><a href="https://www.youtube.com/watch?v=8D8ewFBJfFM" target="_blank" rel="noopener">Eric Tech &middot; Matt Pocock's Claude Code Skills Beat Superpowers Now &middot; 24:17 &#8599;</a></div>
 </section>
 <p class="bridge">Slicing gives you tickets small enough to hand off unattended — but unattended only works once each ticket is gated on its own test, and only once you've done enough tickets by hand to trust the gate.</p>
 <section id="ralph-loop">
 <div class="wrap"><div class="chead">
-<span class="cnum">5 / 8 &middot; builds on <s>grooming-skill</s></span>
 <h2>The Ralph loop</h2>
 <p class="oneline">An unattended loop that works a plan feature by feature, testing each one before moving to the next — but it only amplifies the plan you feed it, so running it before you can build a feature by hand just burns tokens faster.</p>
+<p class="chain">Concept 5 of 8. Builds on <a href="#grooming-skill">The grooming skill</a>.</p>
 </div></div>
 <div class="wrap">
 <p>A Ralph loop takes a PRD or task list and works through it without a human in the middle of each step: the agent picks up the next task, builds it, writes and runs a test for it, records progress to a file, and moves to the next task — repeating until the list is empty. Left running, it can finish a small plan in minutes while you do something else. The name comes from the community's own joke about how unsophisticated the technique actually is — a dumb loop, not a clever agent.</p>
@@ -340,7 +326,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
 <p>But the loop has no opinion of its own — it only executes what the plan says, faster and without supervision. A great plan run through the loop produces a working product in minutes. A vague plan run through the same loop produces vague software just as fast, because every gap in the plan becomes an assumption the agent fills in without asking. Ross Mike's summary: if your plan is bad, running Ralph is just donating tokens.</p>
 <p>The stronger claim in the source is about sequencing, not the loop itself: don't reach for it until you've built features by hand first. Doing the plan-build-test cycle yourself, one feature at a time, is what builds the judgement to tell whether an agent's output is actually right — what he calls developing a sense for 'vibe QA.' Turning on full automation before you have that sense means you can't evaluate what the loop hands back, so mistakes compound for however long you left it running instead of getting caught on the first feature.</p>
 </div>
-<figure><div class="plate"><svg viewBox="0 0 460 200" role="img"
+<figure><figcaption><b>Gated on the test, not on the agent's word</b><span>Each feature must pass its own test before the loop advances — a failure sends it back to the same feature instead of compounding forward.</span></figcaption><div class="plate"><svg viewBox="0 0 460 200" role="img"
   aria-label="A loop diagram: build feature, run test, on pass advance to the next feature, on fail return to building the same feature.">
   <defs>
     <marker id="rl-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
@@ -367,22 +353,22 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
 
   <text x="0" y="140" class="d-label">no test failure passes silently forward</text>
   <text x="0" y="160" class="d-label">the loop repeats one feature until its own test says stop</text>
-</svg></div><figcaption><b>Gated on the test, not on the agent's word</b><span>Each feature must pass its own test before the loop advances — a failure sends it back to the same feature instead of compounding forward.</span></figcaption></figure>
+</svg></div></figure>
 <div class="analogy"><q>Imagine not knowing how to drive, but then buying a Tesla for the self-driving stuff.</q><p>Full automation before you've done the manual version means you can't tell when it's steering you wrong.</p></div>
-<div class="do"><h3>What to do</h3><ul>
-<li>Build and test features one at a time by hand before turning on an autonomous loop.</li>
-<li>Only automate once you have something built and deployed you can actually point to.</li>
-<li>Feed the loop a plan that's been interviewed out — see <a class="ref" href="#grooming-skill">The grooming skill</a> — since the loop cannot fix a bad plan, only execute it faster.</li>
-<li>Have every feature write and pass its own test before the loop is allowed to move on.</li>
-</ul></div>
+<div class="do"><div><h3>What to do</h3><ul>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Build and test features one at a time by hand before turning on an autonomous loop.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Only automate once you have something built and deployed you can actually point to.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Feed the loop a plan that's been interviewed out — see <a class="ref" href="#grooming-skill">The grooming skill</a> — since the loop cannot fix a bad plan, only execute it faster.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Have every feature write and pass its own test before the loop is allowed to move on.</li>
+</ul></div></div>
 <div class="src"><a href="https://www.youtube.com/watch?v=zxMjOqM7DFs" target="_blank" rel="noopener">Greg Isenberg &middot; Claude Code Clearly Explained (and how to use it) &middot; 31:28 &#8599;</a></div>
 </section>
 <p class="bridge">Once code exists, it needs review — and a review checklist is just another set of instructions with the same bloat risk as a spec or a skill.</p>
 <section id="code-smell-vocabulary">
 <div class="wrap"><div class="chead">
-<span class="cnum">6 / 8 &middot; start here</span>
 <h2>Named vocabulary instead of instructions</h2>
 <p class="oneline">A code review checklist built from named smells — shotgun surgery, feature envy, data clumps — packs a whole diagnostic step into one word the model already knows, instead of a paragraph explaining what to look for.</p>
+<p class="chain">Concept 6 of 8. Start here, nothing needed first.</p>
 </div></div>
 <div class="wrap">
 <p>A skill that spells out every review step in plain instructions grows long, and every extra word in a skill is something that can distract the model rather than help it. The fix demonstrated here is to replace instructions with names: instead of writing out what counts as a review problem, the skill points at twelve terms lifted from Martin Fowler's Refactoring — shotgun surgery, feature envy, data clumps, and others — and tells the model to check for them.</p>
@@ -392,7 +378,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
 <div class="figs">
 <div class="fig"><b>12</b><i>words</i><span>the entire review checklist</span></div>
 </div>
-<figure><div class="plate"><svg viewBox="0 0 480 150" role="img"
+<figure><figcaption><b>One word instead of one paragraph</b><span>The model already knows what the term means from the book — the skill only has to name it.</span></figcaption><div class="plate"><svg viewBox="0 0 480 150" role="img"
   aria-label="A paragraph of review instructions compresses down to a single named term, shotgun surgery, because the model already knows the term's meaning from having read Fowler's Refactoring.">
   <rect x="0" y="10" width="230" height="80" rx="4" fill="var(--surface-2)" stroke="var(--muted)" stroke-dasharray="3 3"/>
   <text x="10" y="28" class="d-label">"check whether a single</text>
@@ -408,20 +394,20 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
   <text x="383" y="55" class="d-node" text-anchor="middle">shotgun surgery</text>
 
   <text x="0" y="118" class="d-label">the term already means this &#8212; from the book, not the skill</text>
-</svg></div><figcaption><b>One word instead of one paragraph</b><span>The model already knows what the term means from the book — the skill only has to name it.</span></figcaption></figure>
-<div class="do"><h3>What to do</h3><ul>
-<li>When writing a review or audit skill, reach for an established vocabulary the model already knows before writing new instructions from scratch.</li>
-<li>Run code review in a fresh context window, not the session that wrote the code.</li>
-<li>Learn the term, not just the fix — 'feature envy' catches more than the one instance you first spotted it in.</li>
-</ul></div>
+</svg></div></figure>
+<div class="do"><div><h3>What to do</h3><ul>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>When writing a review or audit skill, reach for an established vocabulary the model already knows before writing new instructions from scratch.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Run code review in a fresh context window, not the session that wrote the code.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Learn the term, not just the fix — 'feature envy' catches more than the one instance you first spotted it in.</li>
+</ul></div></div>
 <div class="src"><a href="https://www.youtube.com/watch?v=8D8ewFBJfFM" target="_blank" rel="noopener">Eric Tech &middot; Matt Pocock's Claude Code Skills Beat Superpowers Now &middot; 24:17 &#8599;</a></div>
 </section>
 <p class="bridge">The same instinct that shrinks a review checklist to twelve words applies to the codebase itself: fewer things to read is fewer things to get wrong.</p>
 <section id="one-door">
 <div class="wrap"><div class="chead">
-<span class="cnum">7 / 8 &middot; builds on <a class="out" href="context-engineering.html#tool-overload">tool-overload</a></span>
 <h2>One door instead of many</h2>
 <p class="oneline">Encapsulate a function's fan-out behind a single entry point so an agent learns what it does by reading one function instead of jumping through every function it calls.</p>
+<p class="chain">Concept 7 of 8. Builds on <a href="context-engineering.html#tool-overload">Tool definitions are context</a>.</p>
 </div></div>
 <div class="wrap">
 <p>Picture a payment-processing function that calls calculate discounts, validate cards, and several other small functions. To understand what the main function does, an agent has to open every one of those doors — read each called function, and often what those call in turn — before it has learned how the whole thing behaves. That is a real benefit for unit testing, since each small function is independently testable, but it is a token cost for comprehension: understanding the main function this way might spend on the order of ten thousand tokens working through every door.</p>
@@ -432,7 +418,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
 <div class="fig"><b>~10,000</b><i>tokens</i><span>estimated cost of learning via many doors</span></div>
 <div class="fig"><b>~1,000</b><i>tokens</i><span>estimated cost of learning via one door</span></div>
 </div>
-<figure><div class="plate"><svg viewBox="0 0 480 210" role="img"
+<figure><figcaption><b>Many doors vs. one door</b><span>Same functions, same files — the difference is how many hops it takes to learn what the whole thing does.</span></figcaption><div class="plate"><svg viewBox="0 0 480 210" role="img"
   aria-label="Left: a main function connected directly to five small functions, each a separate door the agent must open, costing about ten thousand tokens to understand. Right: the same five functions behind one shared entry point, so the agent opens a single door, costing about one thousand tokens.">
   <text x="0" y="14" class="d-label">MANY DOORS</text>
   <rect x="60" y="24" width="90" height="30" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
@@ -462,27 +448,27 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
   <rect x="420" y="118" width="30" height="20" rx="3" fill="var(--surface-2)" stroke="var(--line)"/>
   <text x="385" y="164" class="d-fix" text-anchor="middle">1 door to open</text>
   <text x="385" y="180" class="d-num" text-anchor="middle">~1,000 tokens</text>
-</svg></div><figcaption><b>Many doors vs. one door</b><span>Same functions, same files — the difference is how many hops it takes to learn what the whole thing does.</span></figcaption></figure>
-<div class="do"><h3>What to do</h3><ul>
-<li>Give a cluster of small, related functions one shared entry point instead of exposing each one directly.</li>
-<li>Keep each function in its own file — the fix is one door, not one giant file.</li>
-<li>Before adding an entry point, check it actually reduces hops rather than just adding one.</li>
-</ul></div>
+</svg></div></figure>
+<div class="do"><div><h3>What to do</h3><ul>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Give a cluster of small, related functions one shared entry point instead of exposing each one directly.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Keep each function in its own file — the fix is one door, not one giant file.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Before adding an entry point, check it actually reduces hops rather than just adding one.</li>
+</ul></div></div>
 <div class="src"><a href="https://www.youtube.com/watch?v=8D8ewFBJfFM" target="_blank" rel="noopener">Eric Tech &middot; Matt Pocock's Claude Code Skills Beat Superpowers Now &middot; 24:17 &#8599;</a></div>
 </section>
 <p class="bridge">Encapsulating behind one door only helps if what's behind it still earns its place — the deletion test is how you find out.</p>
 <section id="deletion-test">
 <div class="wrap"><div class="chead">
-<span class="cnum">8 / 8 &middot; start here</span>
 <h2>The deletion test</h2>
 <p class="oneline">To find out if a function still earns its place, delete it and run the tests — if nothing breaks, it wasn't load-bearing.</p>
+<p class="chain">Concept 8 of 8. Start here, nothing needed first.</p>
 </div></div>
 <div class="wrap">
 <p>A codebase accumulates functions that stop being called anywhere except by a chain that no longer matters, and no amount of reading the code tells you for certain whether one of them is safe to remove — a reference could be hiding somewhere unglamorous. The deletion test turns that uncertainty into a fact by running an experiment instead of reasoning about it: delete the function, run every test, and see what happens.</p>
 <p>If the test suite fails, the function was a real dependency of the main program and goes back in — the failure itself is the proof it was doing work. If every test still passes with the function gone, that is proof in the other direction: nothing in the program's observable behaviour needed it, so it is dead weight kept alive only by its presence in the file, and it should be deleted for real, not just deleted in the experiment.</p>
 <p>This is the mechanical core of the architecture-review skill described alongside it: it walks a project's hot files, runs this test against candidate functions, and surfaces what to cut or unify — including duplicate functions that turned out to do the same thing and can be merged into one. It only works with a test suite that actually exercises the behaviour in question; a deletion test against thin or missing tests just proves the tests were incomplete, not that the function was unused.</p>
 </div>
-<figure><div class="plate"><svg viewBox="0 0 520 170" role="img"
+<figure><figcaption><b>Delete, then let the tests answer</b><span>The experiment settles what reading the code can't.</span></figcaption><div class="plate"><svg viewBox="0 0 520 170" role="img"
   aria-label="Flow: delete the function, run the test suite. If tests fail, keep the function because it was a real dependency. If tests still pass, delete it for real because nothing needed it.">
   <rect x="30" y="10" width="140" height="34" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
   <text x="100" y="32" class="d-node" text-anchor="middle">delete function</text>
@@ -501,16 +487,15 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
   <rect x="350" y="84" width="150" height="36" rx="4" fill="var(--signal)" opacity="0.4"/>
   <text x="425" y="103" class="d-label" text-anchor="middle">tests pass</text>
   <text x="425" y="134" class="d-fix" text-anchor="middle">delete it &#8212; unused</text>
-</svg></div><figcaption><b>Delete, then let the tests answer</b><span>The experiment settles what reading the code can't.</span></figcaption></figure>
-<div class="do"><h3>What to do</h3><ul>
-<li>Before deleting a function you suspect is dead, delete it and run the full suite rather than trusting a manual read of call sites.</li>
-<li>Treat a passing suite after deletion as the actual proof, not a hunch confirmed.</li>
-<li>If the deletion test doesn't feel trustworthy, that's a signal your test coverage has a gap, not that the function is safe.</li>
-</ul></div>
+</svg></div></figure>
+<div class="do"><div><h3>What to do</h3><ul>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Before deleting a function you suspect is dead, delete it and run the full suite rather than trusting a manual read of call sites.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Treat a passing suite after deletion as the actual proof, not a hunch confirmed.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>If the deletion test doesn't feel trustworthy, that's a signal your test coverage has a gap, not that the function is safe.</li>
+</ul></div></div>
 <div class="src"><a href="https://www.youtube.com/watch?v=8D8ewFBJfFM" target="_blank" rel="noopener">Eric Tech &middot; Matt Pocock's Claude Code Skills Beat Superpowers Now &middot; 24:17 &#8599;</a></div>
 </section>
-<div class="close"><div class="wrap"><h2>The pattern under all six</h2><p>Every technique here trades a bigger, vaguer thing for a smaller, sharper one: one question instead of a brief, one word instead of a paragraph, one door instead of five. None of it is about the agent getting smarter — it's about giving it less to wade through before it can do the part only it can do.</p></div></div>
-<footer><div class="wrap">Built from short-form video. <a href="index.html">All lessons</a></div></footer>
+<div class="close"><svg class="art" viewBox="380 360 420 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><rect x="0" y="0" width="268" height="400" rx="0" fill="var(--c)"/></g><g class="sh" style="--i:1"><rect x="267" y="0" width="268" height="400" rx="0" fill="var(--a)"/></g><g class="sh" style="--i:2"><rect x="534" y="0" width="268" height="400" rx="0" fill="var(--b)"/></g><g class="sh" style="--i:3"><rect x="534" y="400" width="268" height="400" rx="0" fill="var(--c)"/></g><g class="sh" style="--i:4"><rect x="267" y="400" width="268" height="400" rx="0" fill="var(--a)"/></g><g class="sh" style="--i:5"><rect x="0" y="400" width="268" height="400" rx="0" fill="var(--b)"/></g><g class="sh" style="--i:6"><path d="M-20 200 H560 A200 200 0 0 1 560 600 H-20" fill="none" stroke="var(--g)" stroke-width="92" stroke-linecap="butt" stroke-linejoin="round"/></g><g class="sh" style="--i:7"><circle cx="134" cy="200" r="30" fill="var(--b)"/></g><g class="sh" style="--i:8"><circle cx="400" cy="200" r="30" fill="var(--b)"/></g><g class="sh" style="--i:9"><circle cx="400" cy="600" r="30" fill="var(--b)"/></g><g class="sh" style="--i:10"><circle cx="134" cy="600" r="30" fill="var(--a)"/></g></svg><div><h2>The pattern under all six</h2><p>Every technique here trades a bigger, vaguer thing for a smaller, sharper one: one question instead of a brief, one word instead of a paragraph, one door instead of five. None of it is about the agent getting smarter — it's about giving it less to wade through before it can do the part only it can do.</p><div class="goes"><a class="go go-read" href="skill-design-principles-deck.html">Present it <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2 14 8 3.5 14z" fill="currentColor"/></svg></a><a class="go go-deck" href="index.html">All lessons <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a></div></div></div>
 <script>
 (function(){
   var r=document.getElementById('rail'),f=r.firstElementChild,t=r.lastElementChild;
@@ -519,9 +504,11 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
         m=(h.scrollHeight-h.clientHeight)||1,
         p=Math.min(1,Math.max(0,(h.scrollTop||document.body.scrollTop)/m));
     f.style.height=(p*100)+'%';
-    t.style.top=(4+p*92)+'%';
-    t.textContent=p<0.72?'smart zone':'dumb zone';
-    r.classList.toggle('deep',p>=0.72);
+    if(t!==f){
+      t.style.top=(4+p*92)+'%';
+      t.textContent=p<0.72?'smart zone':'dumb zone';
+      r.classList.toggle('deep',p>=0.72);
+    }
     r.classList.toggle('on',p>0.02);
   }
   addEventListener('scroll',u,{passive:true}); addEventListener('resize',u); u();

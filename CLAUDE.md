@@ -12,7 +12,7 @@ through the brief's theme structure.
 - **Remote:** https://github.com/hutuleac/YT-Lessons.git (`main`, no other branches)
 - **Pages:** live at https://hutuleac.github.io/YT-Lessons/, serving off `main`.
 - Repo root should only ever gain built `<lesson-id>.html`, `<lesson-id>-deck.html` and the
-  refreshed `index.html`.
+  refreshed `index.html`. `art.py` and `assets/` sit beside `build.py`.
   Transcripts live in `source-data/<lesson-id>/`.
 
 ## Creating notes and lessons
@@ -66,19 +66,17 @@ same argument out of the same notes.
   same byte size within the same second. Symptom: you edit a note, rebuild, nothing changes. If
   output ever looks stale: `find . -name __pycache__ -exec rm -rf {} +`.
 - **SVG text scales with the plate.** Text is sized in user units, so a 340-wide viewBox stretched
-  to 800px renders 10px text at 24px. `.plate svg` is capped at 820px (page) / a `clamp()` up to
-  ~1400px (deck) for this reason — since it's vector, pushing the cap higher only makes labels
-  more readable, never blurry. If diagram text looks wrong, check the viewBox, not the CSS.
-- **Every size in `DECK_CSS` must be `clamp()`-based, no bare px.** `.slide h1`/`.bul li`/etc. all
-  scale with `vw`; a plain `max-width:1040px` (as `.slide .plate svg` once had) freezes the moment
-  the window passes that width while everything around it keeps growing. Symptom: diagrams look
-  fine at 1440px but stay a fixed size past that while headings keep scaling — check windows
-  2000px+, not just 1440px, when touching deck sizing.
+  to 800px renders 10px text at 24px. `.plate svg` is capped at 940px (page); on the deck it fills the slide. If diagram text looks wrong, check the viewBox, not the CSS.
+- **Every size in `DECK_CSS` is a multiple of `--u`, never bare px or vw.** `--u` is one hundredth
+  of the slide's own width (container units). That is why overview can show real miniature slides:
+  the type shrinks with the box. A px or vw size looks right full-screen and breaks in overview.
+- **Long lists and figures size themselves.** `list_size()` and `number_blocks()` in `build.py`
+  estimate the largest type that fits. After adding a note with 7+ actions or 7+ numbers, look at it.
 - **Diagrams scroll, they don't shrink.** Below ~470px they'd compress until labels overflow their
   boxes, so `.plate` scrolls horizontally with `svg{min-width:420px}`. Page-level horizontal
   overflow must stay false.
 - **Page width is `clamp()`-based, not a fixed max-width.** `--measure` (prose) and `--wide`
-  (boxes/plates/lists) both scale with `vw` up to a cap (900px / 1360px), so the page keeps using
+  (boxes/plates/lists) both scale with `vw` up to a cap (820px / 1360px), so the page keeps using
   more of a wide monitor instead of stranding content in a narrow column on anything past a
   laptop. A regression here only shows up at 1920px+ — checking 390px and 1440px won't catch it.
 - **The deck (`<id>-deck.html`) has F/D/O/←→ controls, built once in `DECK_JS`/`DECK_CSS` in
@@ -87,35 +85,14 @@ same argument out of the same notes.
   space) step through the slide's reveal before moving on. If a feature request wants any of this
   changed, it's a `build.py` edit, not a note edit — same rule as `sys.dont_write_bytecode`,
   rebuild `--all` and re-verify with `/browse` before trusting it.
-- **→ steps, it doesn't page.** Every `.bul li`, `.acts li` and `.nums div` is a `.step`: the
-  arrow reveals them one at a time, marking the newest `.now` (full ink + teal rule) and letting
-  the rest recede to muted, and only advances the slide once they're spent. Two rules keep a
-  slide from ever showing up blank: arriving *backward* reveals everything, and a slide reached
-  by scrolling or by an overview click reveals everything — only the arrows present. All of it is
-  gated on `html.reveal`, added by `DECK_JS` at load, so a deck whose script never runs shows
-  every step instead of a stack of empty slides. Step dots in the top bar are built by the same
-  script, so the renderer never has to know they exist.
+- **→ steps, it doesn't page.** Every `.bul li`, `.acts li` and `.nums div` is a `.step`: the arrow
+  (or a clicker's PageDown) reveals them one at a time, highlighting the newest, and only advances
+  once they're spent. Arriving backward, by scrolling, or by an overview click reveals everything.
+  All gated on `html.reveal`, added by `DECK_JS`, so a deck without script shows every step.
 - **Arrival animations are keyed to `.seen`, added by an IntersectionObserver at 55% visibility.**
-  Rise, connector path-draw and number pop are adapted from `lewislulu/html-ppt-skill`'s
-  `animations.css`; the heading signal-sweep and the quote resolve are this repo's own, built on
-  the signal/interference axis. Three things this cost an hour to learn: the draw effect must
-  hit only `path`/`line`/`polyline` (running it over `rect`/`circle` dismantles every box into
-  corner stubs for a second, which reads as a broken render); the heading sweep paints text with
-  `background-clip`, so **overview and print must reset `background`, `color` *and*
-  `-webkit-text-fill-color` with `!important`** or headings render teal-tinted, or invisible if
-  only the fill is reset; and `html.overview *{animation:none}` freezes a gradient mid-sweep
-  rather than removing it. Verify a deck-motion change in the overview grid too, not just on a
-  slide.
-- **`.k-section`'s two-column layout (`grid-column`/`grid-row`, ≥1000px media query) corrupts
-  flex siblings in overview mode — a real Chromium bug, not a spec violation.** Overview forces
-  `display:flex` on `.slide` (via `html.overview .slide`) to override `.k-section`'s
-  `display:grid`, which should make the leftover `grid-column`/`grid-row` on its children inert.
-  Instead a preceding sibling collapses the next element's box to 0 height. Confirmed by isolating
-  it to exactly `.k-section` + any 2+ children + `display:flex` — none of grid-column, grid-row,
-  align-items, or align-content individually fixed it; only forcing `display:block` on
-  `.k-section` in overview (`html.overview .k-section{display:block}`) did. If overview ever
-  looks broken again (blank/overlapping cards) for section-divider slides specifically, this is
-  the first thing to check — don't assume the new CSS is wrong before checking whether it's this.
+  The cover's shapes land one after another; diagram connectors draw themselves. Draw only
+  `path`/`line`/`polyline`, never `rect`/`circle` (boxes fall apart into corner stubs), and never an
+  element that already has `stroke-dasharray` (it turns solid for good). Check overview too.
 - **A multi-segment `<path>` fills solid black unless you set `fill="none"`.** SVG fills an open
   path by implicitly closing it, so any hand-drawn connector with a bend (`M... H... V... H...`,
   e.g. a fan-out from one box to three) renders as a filled wedge, not a line — a straight
@@ -125,12 +102,22 @@ same argument out of the same notes.
   shape, needs `fill="none"` explicitly.
 
 ## Design
-Dark-first, light is a media-query override. Monospace display / serif body — the machine speaks
-in mono, the teaching speaks in serif. Palette is a signal-degradation axis (teal signal, magenta
-interference), deliberately not green-good/red-bad, because the subject is quality decaying across
-a gradient. Signature element is the context rail that fills with scroll and crosses into the dumb
-zone. Diagrams use CSS custom properties so they theme themselves; text uses `.d-label` `.d-num`
-`.d-node` `.d-fix` and never hardcodes font-size.
+Illustrated editorial (chosen Dec 2026, replacing the dark mono/serif look). Each lesson is an
+issue: its own colourway and a flat geometric cover from `art.py`; chapter slides zoom into parts
+of that cover. Saturated blocks carry covers, chapters, numbers and quotes. Diagrams and reading
+text sit on calm paper tinted from the same hue, light and dark.
+
+- **Covers live in `art.py`, not in lesson files.** A new lesson automatically gets a colourway and
+  a tile pattern picked from its id. To give it its own drawing, add a function and a `COVERS` entry.
+  Shapes only, no pictures, coloured only with `--g --a --b --c`. Keeping it out of `lessons/`
+  also avoids touching the mtimes that order the index.
+- **Colourway pairs are the contrast contract:** text on `--g` uses `--on`, text on `--c` uses
+  `--onc`. Both must stay above 4.5:1 for every entry in `COLOURWAYS`.
+- `--signal` / `--interference` mean the same thing in every diagram, whatever the colourway.
+- Display is Bricolage Grotesque, reading is Literata, both in `assets/fonts` with the favicon
+  beside them. `assets/` must ship with the HTML. Diagram text uses `.d-label` `.d-num` `.d-node`
+  `.d-fix` and never hardcodes font-size.
+- No small label above a heading, no gradient text. Both were removed on purpose.
 
 Verify rendering with the **/browse** skill (never the Chrome MCP tools) — console errors, page
 overflow at 390px, wide-monitor space usage at 1920px+, and both themes.

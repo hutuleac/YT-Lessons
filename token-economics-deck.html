@@ -2,438 +2,356 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The bill is mostly about timing, not brevity &mdash; deck</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<title>The bill is mostly about timing, not brevity — deck</title>
+<meta name="description" content="A rule to &quot;be brief&quot; only trims output tokens. The real 20x swing in your bill comes from something else: did your message land inside the 1-hour cache window, or miss it.">
 <style>
+@font-face{font-family:Bricolage; src:url(assets/fonts/bricolage.woff2) format("woff2");
+  font-weight:400 800; font-stretch:75% 100%; font-display:swap}
+@font-face{font-family:Literata; src:url(assets/fonts/literata.woff2) format("woff2");
+  font-weight:400 700; font-display:swap}
+@font-face{font-family:Literata; src:url(assets/fonts/literata-italic.woff2) format("woff2");
+  font-weight:400 700; font-style:italic; font-display:swap}
 *,*::before,*::after{box-sizing:border-box}
+/* --g --on --a --b --c --onc are the lesson's colourway, set inline on <body> (or on a cover) by
+   art.py. The tokens below are the calm half: paper, ink, and the two fixed diagram meanings.
+   --tint is how the paper picks up the lesson's hue without any page repeating the mix. */
 :root{
-  --void:#0B0E14; --surface:#121824; --surface-2:#1B2333; --line:#2A3446;
-  --ink:#E7EAF0; --muted:#8A94A8;
-  --signal:#5EEAD4; --interference:#E879A6; --sand:#F2D9A7;
+  --paper:#FFFFFF; --mix:7%; --ink:#15151C; --muted:#55555F;
+  --signal:#1F45C4; --interference:#C2301A; --sand:#8A5200;
+  --display:Bricolage,"Avenir Next Condensed","Helvetica Neue",Arial,sans-serif;
+  --serif:Literata,"Iowan Old Style",Georgia,serif;
   --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
-  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
-  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-  /* Prose stays near a comfortable line length; boxes/plates/lists are free to use much
-     more of a wide screen, since they don't suffer the way a long paragraph does. */
-  --measure:clamp(560px, 44vw, 900px);
-  --wide:clamp(680px, 66vw, 1360px);
+  --measure:clamp(560px,44vw,820px);
+  --wide:clamp(680px,72vw,1360px);
 }
-@media (prefers-color-scheme:light){
-  :root{
-    --void:#F5F7FA; --surface:#FFFFFF; --surface-2:#EDF1F6; --line:#D3DBE6;
-    --ink:#131A26; --muted:#5C6779;
-    --signal:#0B786B; --interference:#BA3A71; --sand:#856621;
-  }
+@media (prefers-color-scheme:dark){
+  :root{--paper:#121217; --mix:9%; --ink:#F4F4F8; --muted:#B0B0BD;
+        --signal:#8FB0FF; --interference:#FF9478; --sand:#FFCB57}
 }
 /* Explicit override for the deck's D-key toggle: wins over the media query either way
    because it's set after it and matches on attribute rather than system preference. */
-:root[data-theme="dark"]{
-  --void:#0B0E14; --surface:#121824; --surface-2:#1B2333; --line:#2A3446;
-  --ink:#E7EAF0; --muted:#8A94A8;
-  --signal:#5EEAD4; --interference:#E879A6; --sand:#F2D9A7;
-}
-:root[data-theme="light"]{
-  --void:#F5F7FA; --surface:#FFFFFF; --surface-2:#EDF1F6; --line:#D3DBE6;
-  --ink:#131A26; --muted:#5C6779;
-  --signal:#0B786B; --interference:#BA3A71; --sand:#856621;
-}
-html{-webkit-text-size-adjust:100%}
+:root[data-theme="dark"]{--paper:#121217; --mix:9%; --ink:#F4F4F8; --muted:#B0B0BD;
+  --signal:#8FB0FF; --interference:#FF9478; --sand:#FFCB57}
+:root[data-theme="light"]{--paper:#FFFFFF; --mix:7%; --ink:#15151C; --muted:#55555F;
+  --signal:#1F45C4; --interference:#C2301A; --sand:#8A5200}
 body{
+  --void:color-mix(in oklab,var(--g) var(--mix),var(--paper));
+  --surface:var(--void);
+  --surface-2:color-mix(in oklab,var(--g) 9%,color-mix(in oklab,var(--ink) 5%,var(--paper)));
+  --line:color-mix(in oklab,var(--ink) 34%,var(--void));
   margin:0; background:var(--void); color:var(--ink);
-  font-family:var(--serif); font-size:clamp(19px,1.05vw + 14px,22px); line-height:1.62;
+  font-family:var(--serif); font-size:clamp(18px,.55vw + 14px,22px); line-height:1.6;
   -webkit-font-smoothing:antialiased;
 }
+html{-webkit-text-size-adjust:100%}
+::selection{background:var(--g); color:var(--on)}
 .wrap{max-width:var(--measure); margin:0 auto; padding:0 22px}
-.wide{max-width:var(--wide); margin:0 auto; padding:0 22px}
+h1,h2,h3{font-family:var(--display); font-weight:800; font-stretch:82%; letter-spacing:-.022em;
+  line-height:1; margin:0; text-wrap:balance}
+p{margin:0 0 1.35em}
+a{color:inherit; text-underline-offset:.18em; text-decoration-thickness:.07em}
+a:focus-visible,button:focus-visible{outline:3px solid currentColor; outline-offset:4px}
+code{font-family:var(--mono); font-size:.84em; background:color-mix(in oklab,currentColor 11%,transparent);
+  padding:.08em .32em; border-radius:4px; overflow-wrap:anywhere}
+.art{display:block; width:100%; height:100%}
 
-/* ---- signature: the context rail ---- */
-.rail{position:fixed; left:0; top:0; bottom:0; width:3px; background:var(--line); z-index:50}
-.rail i{display:block; width:100%; height:0; background:var(--signal); transition:height .12s linear}
+/* ---- masthead: the cover ---- */
+.cover{background:var(--g); color:var(--on); display:grid; grid-template-columns:1.1fr .9fr; min-height:min(86vh,900px)}
+.cover>div{padding:clamp(28px,5vw,84px); display:flex; flex-direction:column; justify-content:center; gap:26px}
+.cover h1{font-size:clamp(40px,5.2vw,88px)}
+.cover p{margin:0; max-width:38em}
+.cover .standfirst{font-size:1.12em; line-height:1.5}
+.cover .audience{font-size:.88em}
+.home{display:inline-flex; align-items:center; gap:10px; font:700 17px/1 var(--display); text-decoration:none; margin-bottom:auto}
+.home img{display:block; width:30px; height:30px; border-radius:7px}
+.cover .meta{font:600 16px/1.3 var(--display); margin-top:auto}
+
+/* ---- progress rail ---- */
+.rail{position:fixed; left:0; top:0; bottom:0; width:6px; z-index:50}
+.rail i{display:block; width:100%; height:0; background:var(--g)}
 .rail.deep i{background:var(--interference)}
-.rail b{
-  position:absolute; left:12px; top:0; font:500 10px/1 var(--mono);
-  letter-spacing:.14em; text-transform:uppercase; color:var(--muted);
-  white-space:nowrap; transform:translateY(-50%); opacity:0; transition:opacity .2s
-}
+.rail b{position:absolute; left:16px; font:600 13px/1 var(--display); color:var(--muted);
+  white-space:nowrap; transform:translateY(-50%); opacity:0; transition:opacity .2s}
 .rail.on b{opacity:1}
-@media (max-width:820px){ .rail{display:none} }
-
-/* ---- masthead ---- */
-header{padding:16vh 0 9vh; border-bottom:1px solid var(--line)}
-.eyebrow{
-  font:500 11px/1 var(--mono); letter-spacing:.2em; text-transform:uppercase;
-  color:var(--signal); margin:0 0 26px
-}
-h1{
-  font-family:var(--mono); font-size:clamp(30px,5.6vw,52px); line-height:1.06;
-  letter-spacing:-.035em; font-weight:600; margin:0 0 26px; text-wrap:balance
-}
-.standfirst{font-size:21px; color:var(--ink); margin:0 0 22px}
-.audience{
-  font-family:var(--sans); font-size:13px; color:var(--muted);
-  border-left:2px solid var(--interference); padding-left:12px; margin:0
-}
+@media (max-width:1100px){.rail{display:none}}
 
 /* ---- concept sections ---- */
-section{padding:8vh 0 2vh; border-bottom:1px solid var(--line)}
-section:last-of-type{border-bottom:0}
-.bridge{
-  font-size:19px; color:var(--muted); font-style:italic;
-  max-width:var(--measure); margin:0 auto -3vh; padding:6vh 22px 0
-}
-.chead{margin-bottom:34px}
-.cnum{
-  font:500 11px/1 var(--mono); letter-spacing:.18em; text-transform:uppercase;
-  color:var(--muted); display:block; margin-bottom:12px
-}
-.cnum s{text-decoration:none; color:var(--interference)}
-/* A prerequisite taught by another lesson links there instead of being dragged in here. */
-.cnum a.out{color:var(--signal); text-decoration:none; border-bottom:1px solid var(--line)}
-.cnum a.out:hover{border-color:var(--signal)}
-h2{
-  font-family:var(--mono); font-size:clamp(23px,3.4vw,33px); line-height:1.14;
-  letter-spacing:-.03em; font-weight:600; margin:0 0 16px
-}
-.oneline{font-size:20px; color:var(--ink); margin:0}
-p{margin:0 0 30px}
+section{padding:clamp(64px,10vh,120px) 0 0}
+.bridge{font-size:1.1em; line-height:1.5; color:var(--muted); font-style:italic;
+  max-width:var(--measure); margin:clamp(64px,10vh,120px) auto 0; padding:0 22px}
+.bridge + section{padding-top:30px}
+.chead{margin-bottom:36px}
+.chead h2{font-size:clamp(34px,4.2vw,64px); margin-bottom:20px}
+.oneline{font-size:1.18em; line-height:1.45; margin:0 0 14px}
+.chain{font:500 16px/1.4 var(--display); color:var(--muted); margin:0}
+.chain a{color:var(--ink)}
 
 /* ---- numbers ---- */
-.figs{
-  display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
-  gap:1px; background:var(--line); border:1px solid var(--line);
-  border-radius:6px; overflow:hidden; margin:34px auto; max-width:var(--wide)
-}
-.fig{background:var(--surface); padding:18px 16px}
-.fig b{display:block; font:600 25px/1 var(--mono); letter-spacing:-.03em; color:var(--sand)}
-.fig i{display:block; font:400 11px/1 var(--mono); color:var(--muted); margin:6px 0 9px; font-style:normal}
-.fig span{font-family:var(--sans); font-size:12.5px; line-height:1.4; color:var(--muted)}
+.figs{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:10px;
+  margin:44px auto; padding:0 22px; max-width:var(--wide)}
+.fig{background:var(--surface-2); padding:22px 22px 24px; border-radius:12px}
+.fig:first-child{background:var(--g); color:var(--on)}
+.fig b{display:block; font:800 clamp(30px,2.9vw,46px)/1 var(--display); font-stretch:80%; letter-spacing:-.02em}
+.fig i{display:block; font:700 16px/1.2 var(--display); margin-top:4px; font-style:normal}
+.fig i:empty{display:none}
+.fig span{display:block; font:500 16px/1.4 var(--display); margin-top:12px}
 
 /* ---- diagrams ---- */
-figure{margin:44px auto; max-width:var(--wide); padding:0 22px}
-.plate{background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:26px 24px 20px; overflow-x:auto}
-/* Below ~470px the diagrams would shrink until their labels overflow their own boxes,
-   so they scroll inside the plate instead of becoming illegible. SVG text scales with
-   the plate (vector, not raster), so the cap is set high to fill the wide-page plate
-   and keep labels legible rather than near-1:1 with their viewBox. */
-.plate svg{display:block; width:100%; min-width:420px; max-width:820px; margin:0 auto; height:auto; overflow:visible}
-/* A source chart is a citation, not a themed diagram — it keeps its own baked-in
-   background, so it gets a thin frame instead of the SVG plate's padding. */
-.plate.photo{padding:0}
-.plate.photo img{display:block; width:100%; height:auto; border-radius:7px}
-.d-label{font:400 10px var(--mono); fill:var(--muted); letter-spacing:.08em}
-.d-num{font:600 11px var(--mono); fill:var(--sand); letter-spacing:.04em}
-.d-node{font:500 12px var(--mono); fill:var(--ink)}
-.d-fix{font:600 12px var(--mono); fill:var(--signal)}
-figcaption{margin-top:16px}
-figcaption b{display:block; font-family:var(--mono); font-size:14px; font-weight:600; margin-bottom:6px}
-figcaption span{display:block; font-family:var(--sans); font-size:13.5px; line-height:1.5; color:var(--muted)}
+figure{margin:56px auto; max-width:var(--wide); padding:0 22px}
+figcaption{margin-bottom:20px; max-width:46em}
+figcaption b{display:block; font:800 clamp(22px,2vw,30px)/1.1 var(--display); font-stretch:84%; letter-spacing:-.015em; margin-bottom:8px}
+figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--muted)}
+.plate{border-top:3px solid var(--ink); border-bottom:1px solid var(--line); padding:34px 0 30px; overflow-x:auto}
+/* Below ~470px the diagrams would shrink until their labels overflow their own boxes, so they
+   scroll inside the plate instead. SVG text scales with the plate, so the cap is set high. */
+.plate svg{display:block; width:100%; min-width:420px; max-width:940px; margin:0 auto; height:auto; overflow:visible}
+/* A source chart is a citation, not a themed diagram: it keeps its own baked-in background. */
+.plate.photo{padding:0; border:0}
+.plate.photo img{display:block; width:100%; height:auto; border-radius:12px}
+.d-label{font:500 11px var(--display); fill:color-mix(in oklab,var(--ink) 82%,var(--void)); letter-spacing:.01em}
+.d-num{font:700 12px var(--display); fill:var(--sand)}
+.d-node{font:600 12.5px var(--display); fill:var(--ink)}
+.d-fix{font:700 12.5px var(--display); fill:var(--signal)}
 
 /* ---- analogy ---- */
-.analogy{max-width:var(--wide); margin:38px auto; padding:0 22px}
-.analogy q{
-  display:block; font-size:23px; line-height:1.4; quotes:none;
-  border-left:2px solid var(--signal); padding-left:20px
-}
-.analogy p{font-family:var(--sans); font-size:14px; color:var(--muted); margin:14px 0 0 22px}
+.analogy{background:var(--c); color:var(--onc); margin:64px 0; padding:clamp(44px,8vh,90px) 22px}
+.analogy>*{max-width:var(--wide); margin:0 auto; display:block}
+.analogy q{quotes:none; font:700 clamp(27px,3.3vw,52px)/1.12 var(--display); font-stretch:86%; letter-spacing:-.018em; text-wrap:balance}
+.analogy p{margin-top:24px; font-size:1em}
 
 /* ---- practice ---- */
-.do{max-width:var(--wide); margin:40px auto 0; padding:24px; background:var(--surface-2); border-radius:8px}
-.do h3{font:500 11px/1 var(--mono); letter-spacing:.2em; text-transform:uppercase; color:var(--signal); margin:0 0 16px}
-.do ul{margin:0; padding:0; list-style:none}
-.do li{font-family:var(--sans); font-size:15px; line-height:1.5; padding:0 0 0 22px; margin-bottom:12px; position:relative}
-.do li:last-child{margin-bottom:0}
-.do li::before{content:"\2192"; position:absolute; left:0; color:var(--interference); font-family:var(--mono)}
-
-code{font-family:var(--mono); font-size:.86em; background:var(--surface-2); padding:.1em .35em; border-radius:4px}
-a.ref{color:inherit; text-decoration:none; border-bottom:1px solid var(--signal)}
-a.ref:hover{color:var(--signal)}
+.do{max-width:var(--wide); margin:56px auto 0; padding:0 22px}
+.do>div{background:var(--g); color:var(--on); padding:clamp(26px,3.4vw,52px); border-radius:16px}
+.do h3{font-size:clamp(28px,2.8vw,42px); margin-bottom:24px}
+.do ul{margin:0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr)); gap:0 48px}
+.do li{font:500 18px/1.42 var(--display); padding:16px 0 16px 38px; position:relative;
+  border-top:1px solid color-mix(in oklab,var(--on) 40%,var(--g))}
+.tickbox{position:absolute; left:0; top:17px; width:22px; height:22px}
 
 /* ---- source ---- */
-.src{max-width:var(--wide); margin:26px auto 0; padding:0 22px}
-.src a{
-  font:400 12px var(--mono); color:var(--muted); text-decoration:none;
-  border-bottom:1px solid var(--line)
-}
-.src a:hover{color:var(--signal); border-color:var(--signal)}
-.src a + a{display:table; margin-top:8px}
-.src a + a::before{content:"+ "}
+.src{max-width:var(--wide); margin:26px auto 0; padding:0 22px; display:grid; gap:6px; justify-items:start}
+.src a{font:500 15px/1.4 var(--display); color:var(--muted)}
+.src a:hover{color:var(--ink)}
 
 /* ---- closing ---- */
-.close{padding:10vh 0 14vh}
-.close h2{color:var(--signal)}
-footer{border-top:1px solid var(--line); padding:34px 0; font:400 12px var(--mono); color:var(--muted)}
-footer a{color:var(--muted)}
-
-a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-offset:3px}
+.close{background:var(--g); color:var(--on); margin-top:clamp(80px,12vh,140px); display:grid; grid-template-columns:.8fr 1.2fr}
+.close>div{padding:clamp(48px,8vw,120px) clamp(28px,5vw,84px)}
+.close h2{font-size:clamp(36px,4.6vw,76px); margin-bottom:24px}
+.close p{font-size:1.12em; max-width:36em; margin:0 0 30px}
+.close .art{max-height:640px}
+.go{display:inline-flex; align-items:center; gap:9px; font:700 17px/1 var(--display); text-decoration:none;
+  padding:14px 20px; border-radius:999px; border:2px solid currentColor; transition:background .2s,color .2s}
+.go svg{width:15px; height:15px}
+.go-read{background:var(--on); color:var(--g); border-color:var(--on)}
+.go-read:hover{background:transparent; color:var(--on)}
+.go-deck:hover{background:var(--on); color:var(--g)}
+.goes{display:flex; flex-wrap:wrap; gap:10px}
+@media (max-width:820px){
+  .cover,.close{grid-template-columns:1fr; min-height:0}
+  .cover .art{height:74vw; order:-1}
+  .close .art{display:none}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important; scroll-behavior:auto!important}}
 
-html{scroll-snap-type:y mandatory; scroll-behavior:smooth}
-body{font-family:var(--sans)}
-.slide{
-  min-height:100dvh; scroll-snap-align:start; scroll-snap-stop:always;
-  display:flex; flex-direction:column; justify-content:center;
-  padding:clamp(58px,7vh,96px) clamp(30px,5vw,86px); position:relative; overflow:hidden
-}
-.slide>*{max-width:none}
+html{scroll-snap-type:y mandatory; scroll-behavior:smooth; scrollbar-width:none}
+html::-webkit-scrollbar{display:none}
+.slide{height:100dvh; scroll-snap-align:start; scroll-snap-stop:always; position:relative;
+  overflow:hidden; container-type:size; padding:0; background:var(--void); color:var(--ink)}
+.slide>*{--u:min(1cqw,1.7778cqh)}
+.in{position:absolute; inset:0 0 calc(var(--u)*4.6)}
+.slide p{margin:0}
 
-/* ---- slide chrome: the same bar on every slide, the way a deck master works ---- */
-.tick{
-  position:absolute; top:clamp(22px,3.4vh,40px); left:clamp(30px,5vw,86px);
-  right:clamp(30px,5vw,86px); display:flex; justify-content:space-between; gap:20px;
-  font:500 clamp(12px,.85vw,18px)/1 var(--mono); letter-spacing:.18em; text-transform:uppercase; color:var(--muted)
-}
-.tick s{text-decoration:none; color:var(--signal)}
-.foot{
-  position:absolute; bottom:clamp(22px,3.4vh,40px); left:clamp(30px,5vw,86px);
-  right:clamp(30px,5vw,86px); display:flex; justify-content:space-between; gap:20px;
-  align-items:center; font:400 clamp(12px,.85vw,18px)/1 var(--mono); color:var(--muted)
-}
-.foot em{font-style:normal; letter-spacing:.06em}
-.bar{position:absolute; left:0; right:0; bottom:0; height:3px; background:var(--line)}
-.bar i{display:block; height:100%; background:var(--signal)}
+/* ---- folio: lesson, steps left on this slide, slide number ---- */
+.folio{position:absolute; left:calc(var(--u)*4.5); right:calc(var(--u)*4.5); bottom:0; height:calc(var(--u)*4.6);
+  display:flex; align-items:center; gap:calc(var(--u)*2); font:600 calc(var(--u)*1.15)/1 var(--display); z-index:3}
+.folio span{flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.4}
+.folio s{text-decoration:none; font-variant-numeric:tabular-nums; flex:1; text-align:right}
+.dots{display:flex; gap:calc(var(--u)*.55)}
+.dots i{width:calc(var(--u)*.75); height:calc(var(--u)*.75); border-radius:50%; border:calc(var(--u)*.14) solid currentColor}
+.dots i.on{background:currentColor}
 
-/* ---- kinds ---- */
-.k-title, .k-section, .k-close{background:var(--surface)}
-/* The divider is the one slide with room to spare, so it splits: number left, concept right. */
-@media (min-width:1000px){
-  .k-section{display:grid; grid-template-columns:minmax(200px,22%) 1fr;
-             gap:clamp(30px,4vw,70px); align-items:center; align-content:center}
-  .k-section .idx{grid-row:1 / span 3; align-self:start; margin:0}
-  .k-section h2, .k-section .lead, .k-section .src{grid-column:2}
-}
-.k-section .idx{
-  font:600 clamp(64px,13vw,180px)/0.82 var(--mono); letter-spacing:-.05em;
-  color:var(--line); margin:0 0 clamp(14px,2vh,26px)
-}
-.slide h1{font-size:clamp(34px,6.4vw,84px); margin:0 0 clamp(18px,3vh,32px)}
-.slide h2{font-size:clamp(28px,5vw,64px); margin:0 0 clamp(16px,2.6vh,28px)}
-.k-bullets h2, .k-do h2, .k-figs h2{font-size:clamp(22px,3.2vw,40px); color:var(--muted)}
-.slide .lead{
-  font-family:var(--serif); font-size:clamp(19px,2.3vw,30px); line-height:1.42;
-  color:var(--muted); margin:0; max-width:36ch
-}
-.k-close .lead{color:var(--ink); max-width:44ch}
-.k-title .audience{margin-top:clamp(20px,3vh,36px); font-size:clamp(12px,1.2vw,15px)}
+/* ---- grounds ---- */
+.k-title,.k-section,.k-close,.k-quote{background:var(--g); color:var(--on)}
+.k-do{background:var(--c); color:var(--onc)}
 
-/* ---- bullets ---- */
-.bul{list-style:none; margin:0; padding:0; display:grid; gap:clamp(14px,2.6vh,30px); counter-reset:b}
-.bul li{
-  font-size:clamp(21px,2.9vw,42px); line-height:1.22; padding-left:1.5em; position:relative;
-  text-wrap:balance; counter-increment:b
-}
-.bul li::before{
-  content:counter(b); position:absolute; left:0; top:.3em;
-  font:500 .42em var(--mono); color:var(--signal); letter-spacing:.1em
-}
+/* ---- cover, chapter and closing: art on one side, words on the other ---- */
+.k-title .in,.k-close .in,.k-section .in{display:grid; grid-template-columns:54% 46%; bottom:0}
+.k-title .words,.k-close .words,.k-section .words{padding:calc(var(--u)*4.5) calc(var(--u)*3.5) calc(var(--u)*6) calc(var(--u)*4.5);
+  display:flex; flex-direction:column; justify-content:center; gap:calc(var(--u)*2.2); min-width:0}
+.k-title .folio,.k-close .folio,.k-section .folio{right:calc(46cqw + var(--u)*3.5)}
+.frame{overflow:hidden; min-width:0; min-height:0; position:relative}
+.frame .art{position:absolute; inset:0}
+.k-title h1{font-size:calc(var(--u)*var(--fs,6.4)); line-height:.96}
+.lead{font-size:calc(var(--u)*1.75); line-height:1.42; text-wrap:pretty}
+.k-title .audience{font-size:calc(var(--u)*1.35); line-height:1.45}
+.k-close h2{font-size:calc(var(--u)*5.4)}
+.k-close .lead{font-size:calc(var(--u)*2)}
+.k-section .in{grid-template-columns:38% 62%}
+.k-section .words{padding-left:calc(var(--u)*5)}
+.k-section .folio{left:calc(38cqw + var(--u)*5); right:calc(var(--u)*4.5)}
+.k-section h2{font-size:calc(var(--u)*6.2); line-height:.98}
+.k-section .lead{font-size:calc(var(--u)*2.15)}
+.k-section .idx{position:absolute; z-index:2; left:calc(var(--u)*2.6); bottom:calc(var(--u)*2.6); margin:0;
+  min-width:calc(var(--u)*9); height:calc(var(--u)*9); display:grid; place-items:center; border-radius:50%;
+  background:var(--on); color:var(--g); font:800 calc(var(--u)*5.2)/1 var(--display); font-stretch:80%}
+.slide .src{max-width:none; margin:0; padding:0; gap:calc(var(--u)*.5)}
+.slide .src a{font-size:calc(var(--u)*1.1); color:inherit}
 
-/* ---- big numbers ---- */
-.nums{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:clamp(20px,3vw,44px)}
-.nums div{border-top:2px solid var(--line); padding-top:clamp(12px,2vh,20px)}
-.nums b{display:block; font:600 clamp(34px,5.4vw,68px)/1 var(--mono); letter-spacing:-.04em; color:var(--sand)}
-.nums i{display:block; font:400 clamp(12px,1.2vw,15px) var(--mono); font-style:normal; color:var(--muted); margin:10px 0 8px}
-.nums span{font-size:clamp(13px,1.3vw,17px); line-height:1.4; color:var(--muted)}
+/* ---- the points: concept held on a block at the left, lines arriving at the right ---- */
+.k-bullets .in{display:grid; grid-template-columns:30% 70%; bottom:0}
+.k-bullets .folio{left:calc(30cqw + var(--u)*4)}
+.k-bullets .side{background:var(--g); color:var(--on); position:relative; overflow:hidden; padding:calc(var(--u)*3.6) calc(var(--u)*2.6)}
+.k-bullets .side h2{font-size:calc(var(--u)*3.3); line-height:1.02; position:relative; z-index:1}
+.k-bullets .side .art{position:absolute; left:0; right:0; bottom:0; height:calc(var(--u)*26)}
+.bul{list-style:none; margin:0; padding:calc(var(--u)*3) calc(var(--u)*4.5) calc(var(--u)*5.4) calc(var(--u)*4);
+  display:flex; flex-direction:column; justify-content:center; gap:calc(var(--u)*var(--fs)*.7)}
+.bul li{font:700 calc(var(--u)*var(--fs))/1.16 var(--display); font-stretch:88%; letter-spacing:-.015em; text-wrap:balance}
+.bul li span{padding:.04em .2em .08em; margin-left:-.2em; border-radius:.14em;
+  -webkit-box-decoration-break:clone; box-decoration-break:clone;
+  background:linear-gradient(var(--g),var(--g)) no-repeat 0 0/0 100%}
+
+/* ---- diagrams: no card, the slide is the plate ---- */
+.k-figs figure{margin:0; max-width:none; height:100%; display:flex; flex-direction:column;
+  padding:calc(var(--u)*3.4) calc(var(--u)*4.5) 0}
+.k-figs figcaption{margin:0; max-width:none; display:grid; grid-template-columns:1fr 1fr; gap:calc(var(--u)*4); align-items:end;
+  padding-bottom:calc(var(--u)*1.6); border-bottom:calc(var(--u)*.28) solid var(--g)}
+.k-figs figcaption b{font-size:calc(var(--u)*3.1); line-height:1.02; margin:0; text-wrap:balance}
+.k-figs figcaption span{font-size:calc(var(--u)*1.4); line-height:1.4; color:var(--ink)}
+.k-figs .plate{flex:1; min-height:0; border:0; padding:calc(var(--u)*2) 0 calc(var(--u)*.6); overflow:visible}
+.k-figs .plate svg{width:100%; height:100%; max-width:none; min-width:0}
+.k-figs .plate.photo{display:grid; place-items:center}
+.k-figs .plate.photo img{width:auto; max-width:100%; height:100%; min-height:0; object-fit:contain; border-radius:calc(var(--u)*.8)}
+.map .d-node{font-size:16px; font-weight:700}
+.map .d-num{font-size:15px}
+
+/* ---- numbers: the figures are the slide, edge to edge ---- */
+.k-nums .in{bottom:calc(var(--u)*4.6)}
+.nums{height:100%; display:grid; grid-template-columns:repeat(var(--cols),1fr); grid-auto-rows:1fr}
+.nums div{padding:calc(var(--u)*3.2); display:flex; flex-direction:column; justify-content:flex-end; min-width:0}
+.nums div:nth-child(4n+1){background:var(--g); color:var(--on)}
+.nums div:nth-child(4n+2){background:var(--c); color:var(--onc)}
+.nums div:nth-child(4n+3){background:var(--surface-2)}
+.nums div:nth-child(4n){background:var(--on); color:var(--g)}
+.nums .wide{grid-column:span 2}
+.nums b{font:800 calc(var(--u)*var(--fs))/.92 var(--display); font-stretch:78%; letter-spacing:-.035em; white-space:nowrap}
+.nums i{font:700 calc(var(--u)*2)/1.1 var(--display); font-style:normal; margin-top:calc(var(--u)*.6)}
+.nums i:empty{display:none}
+.nums span{font:500 calc(var(--u)*1.7)/1.3 var(--display); margin-top:calc(var(--u)*1.3); max-width:30em; text-wrap:pretty}
+.nums.dense div{padding:calc(var(--u)*2)}
+.nums.dense i{font-size:calc(var(--u)*1.5)}
+.nums.dense span{font-size:calc(var(--u)*1.3); margin-top:calc(var(--u)*.8)}
 
 /* ---- quote ---- */
-.k-quote q{
-  display:block; quotes:none; font-family:var(--serif); font-size:clamp(28px,4.6vw,62px);
-  line-height:1.22; border-left:3px solid var(--signal); padding-left:clamp(20px,2.6vw,40px);
-  text-wrap:balance
-}
-.k-quote p{
-  margin:clamp(18px,3vh,32px) 0 0 clamp(23px,2.9vw,43px); color:var(--muted);
-  font-size:clamp(14px,1.5vw,20px); max-width:52ch
-}
+.k-quote .in{display:flex; flex-direction:column; justify-content:center; gap:calc(var(--u)*2.6); padding:calc(var(--u)*3) calc(var(--u)*8)}
+.k-quote .mark{width:calc(var(--u)*7); height:calc(var(--u)*5.2); fill:var(--a)}
+.k-quote q{quotes:none; font:800 calc(var(--u)*var(--fs))/1.06 var(--display); font-stretch:84%; letter-spacing:-.022em; text-wrap:balance}
+.k-quote p{font-size:calc(var(--u)*1.75); line-height:1.42; max-width:48em}
 
 /* ---- what to do ---- */
-.acts{list-style:none; margin:0; padding:0; display:grid; gap:clamp(14px,2.4vh,26px);
-      grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
-.acts li{
-  font-size:clamp(16px,1.8vw,24px); line-height:1.35; padding-left:1.5em; position:relative;
-  background:var(--surface-2); border-radius:8px; padding:clamp(16px,2vh,24px) clamp(18px,2vw,26px)
-              clamp(16px,2vh,24px) clamp(38px,3.4vw,52px)
-}
-.acts li::before{
-  content:"\2192"; position:absolute; left:clamp(16px,1.6vw,24px); top:clamp(16px,2vh,24px);
-  color:var(--interference); font-family:var(--mono)
-}
-
-/* ---- diagrams ---- */
-/* SVG text is sized in user units, so an unclamped slide plate renders 10px labels at 40px+.
-   Twice the page's cap is the ceiling that stays proportionate on a projector. These are
-   clamp()-based like everything else on the slide, so a window wider than a laptop keeps
-   growing the diagram instead of freezing at a fixed px the moment it's hit. */
-.slide figure{margin:0 auto; padding:0; max-width:clamp(1180px,74vw,1560px); width:100%}
-.slide .plate{padding:clamp(20px,3vw,42px); width:100%}
-.slide .plate svg{max-width:clamp(1040px,65vw,1400px)}
-.slide .plate.photo{padding:0; max-width:clamp(820px,51vw,1100px); margin:0 auto}
-.slide .plate.photo img{width:100%; height:auto; border-radius:9px}
-.slide figcaption{margin:clamp(16px,2.4vh,26px) auto 0; text-align:center}
-.slide figcaption b{font-size:clamp(15px,1.5vw,21px)}
-.slide figcaption span{font-size:clamp(13px,1.2vw,17px)}
-
-.slide .src{max-width:none; margin:clamp(22px,4vh,44px) 0 0; padding:0}
+.k-do .in{display:grid; grid-template-columns:24% 1fr; gap:calc(var(--u)*4); padding:calc(var(--u)*4.5) calc(var(--u)*4.5) 0}
+.k-do h2{font-size:calc(var(--u)*5.4); line-height:.94}
+.acts{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; justify-content:center}
+.acts li{font:600 calc(var(--u)*var(--fs))/1.26 var(--display); position:relative; padding:.66em 0 .66em 2.15em;
+  border-top:calc(var(--u)*.12) solid color-mix(in oklab,var(--onc) 38%,var(--c)); text-wrap:pretty}
+.acts li:first-child{border-top:0}
+.acts .tickbox{width:1.22em; height:1.22em; top:.68em}
 
 /* ---- progressive reveal: the arrow keys walk a list item at a time, then move on ----
    Gated on html.reveal, which the deck script adds at load: if the script never runs, every
    step stays visible instead of the deck rendering as a set of empty slides. A step holds its
-   box from the start and only its ink arrives, so the list never reflows under the reader.
+   box from the start and only its ink arrives, so the list never reflows under the audience.
+   The newest step is marked (a highlighter stroke, a filled tick); the rest step back. */
+html.reveal .step{opacity:0}
+html.reveal .step.on{opacity:1; transition:opacity .25s}
+html.reveal .bul .step.on{color:var(--muted)}
+html.reveal .bul .step.now{color:var(--on)}
+html.reveal .bul .step.now span{background-size:100% 100%; transition:background-size .5s var(--ease)}
+html.reveal .acts .step.on{opacity:.72}
+html.reveal .acts .step.now{opacity:1}
+.tickbox path{stroke-dasharray:30; stroke-dashoffset:0}
+html.reveal .acts .step .tickbox path{stroke-dashoffset:30}
+html.reveal .acts .step.on .tickbox path{stroke-dashoffset:0; transition:stroke-dashoffset .45s var(--ease) .12s}
+html.reveal .nums .step{opacity:1; clip-path:inset(100% 0 0 0)}
+html.reveal .nums .step.on{clip-path:inset(0); transition:clip-path .55s var(--ease)}
 
-   Three states, not two: unrevealed, revealed, and the one that just landed. The newest step
-   keeps full ink and a signal rule; everything already said recedes to muted. That is what
-   makes a bullet list presentable — the audience reads the line you are on, not the line
-   after it. */
-html.reveal .step{opacity:0; transform:translateY(26px) scale(.985); filter:blur(5px)}
-html.reveal .step.on{
-  animation:kf-rise var(--fx) var(--fx-ease) both;
-  color:var(--muted); transition:color .3s ease
-}
-html.reveal .step.now{color:var(--ink)}
-.bul li::after, .acts li::after{
-  content:""; position:absolute; left:-.42em; top:.12em; bottom:.12em; width:2px;
-  background:var(--signal); border-radius:2px; opacity:0; transition:opacity .3s ease
-}
-.acts li::after{left:clamp(6px,.6vw,10px)}
-html.reveal .bul li.now::after, html.reveal .acts li.now::after{opacity:1}
-html.reveal .nums div.now b{color:var(--signal)}
-html.reveal.overview .step{opacity:1; transform:none; filter:none; animation:none; color:inherit}
+/* ---- arrival ----
+   One gesture: the cover assembles. Its shapes land one after another when a cover, chapter or
+   closing slide arrives, and connectors draw themselves on diagrams. Keyed to .seen, which the
+   script adds on arrival, so nothing moves in overview, in print, or with motion turned off. */
+:root{--ease:cubic-bezier(.16,1,.3,1)}
+@keyframes land{from{opacity:0; transform:translateY(16%) scale(.86)} to{opacity:1; transform:none}}
+@keyframes draw{from{stroke-dashoffset:900} to{stroke-dashoffset:0}}
+@keyframes show{from{opacity:0} to{opacity:1}}
+.sh{transform-box:fill-box; transform-origin:50% 100%}
+html.reveal .slide.seen .sh{animation:land .75s var(--ease) calc(var(--i)*45ms) both}
+/* Only path/line/polyline draw: the same dash trick on rect or circle dismantles every box into
+   corner stubs, which reads as a broken render. A line that is already dashed fades in instead,
+   because animating its dash array would turn it solid for good. */
+html.reveal .k-figs.seen .plate svg :is(path,line,polyline):not([stroke-dasharray]){stroke-dasharray:900; animation:draw 1.1s var(--ease) .1s both}
+html.reveal .k-figs.seen .plate svg [stroke-dasharray]{animation:show .6s ease .5s both}
 
-/* ---- step dots: how much is left on this slide, next to the slide counter ----
-   Built by the script from the steps it finds, so a slide with no steps shows nothing and
-   the renderer never has to know about them. */
-.dots{display:flex; gap:6px; align-items:center}
-.dots i{width:7px; height:7px; border-radius:50%; background:var(--line); transition:background .25s ease, transform .25s ease}
-.dots i.on{background:var(--signal)}
-.dots i.now{transform:scale(1.5)}
-
-/* ---- motion vocabulary ----
-   Rise, draw, and pop are adapted from lewislulu/html-ppt-skill's animations.css (fade-up /
-   path-draw / zoom-pop); the sweep and the resolve are this repo's own, built on the palette's
-   signal-versus-interference axis. Everything is keyed to a class the script adds on arrival,
-   so nothing animates in overview, in print, or for a reader who asked for less motion. */
-:root{--fx:.62s; --fx-ease:cubic-bezier(.4,0,.2,1)}
-@keyframes kf-rise{from{opacity:0; transform:translateY(26px) scale(.985); filter:blur(5px)}
-                   to{opacity:1; transform:none; filter:none}}
-@keyframes kf-pop{0%{opacity:0; transform:scale(.72)} 62%{transform:scale(1.04)}
-                  100%{opacity:1; transform:scale(1)}}
-@keyframes kf-draw{to{stroke-dashoffset:0}}
-@keyframes kf-fade{from{opacity:0} to{opacity:1}}
-@keyframes kf-sweep{to{background-position:-220% 0}}
-@keyframes kf-resolve{from{opacity:0; filter:blur(9px); text-shadow:6px 0 var(--interference), -6px 0 var(--signal)}
-                      to{opacity:1; filter:none; text-shadow:none}}
-
-/* The heading of every slide gets one teal pass, left to right, as the slide lands: the deck's
-   own signal-lock gesture rather than a generic fade. */
-html.reveal .slide.seen h1, html.reveal .slide.seen h2{
-  background:linear-gradient(100deg,var(--ink) 40%,var(--signal) 50%,var(--ink) 60%);
-  background-size:220% 100%; background-position:100% 0;
-  -webkit-background-clip:text; background-clip:text; color:transparent;
-  animation:kf-sweep 1.15s var(--fx-ease) both
-}
-html.reveal .k-bullets.seen h2, html.reveal .k-do.seen h2, html.reveal .k-figs.seen h2{
-  background-image:linear-gradient(100deg,var(--muted) 40%,var(--signal) 50%,var(--muted) 60%)
-}
-/* A diagram draws its connectors, the way you would draw it on a whiteboard: the boxes are
-   already there, the lines between them arrive. Deliberately only path/line/polyline — running
-   the same dash trick over rect and circle dismantles every box into corner stubs for a second,
-   which reads as a broken render, not an animation. */
-html.reveal .slide.seen .plate svg :is(path,line,polyline){
-  stroke-dasharray:900; stroke-dashoffset:900;
-  animation:kf-draw 1.1s var(--fx-ease) .12s both
-}
-html.reveal .slide.seen .plate svg :is(rect,circle,text){animation:kf-fade .5s var(--fx-ease) both}
-/* A figure only reads as one number, so the number is what moves. */
-html.reveal .nums div.on b{animation:kf-pop .5s cubic-bezier(.22,1.3,.36,1) both}
-/* The quote is someone speaking: it resolves out of interference instead of sliding in. */
-html.reveal .k-quote.seen q{animation:kf-resolve .9s var(--fx-ease) both}
-html.reveal .k-quote.seen p{animation:kf-rise var(--fx) var(--fx-ease) .35s both}
-/* The divider's big number is the only thing on the slide that should arrive with weight. */
-html.reveal .k-section.seen .idx{animation:kf-pop .7s cubic-bezier(.22,1.3,.36,1) both}
-html.reveal .k-title.seen .lead, html.reveal .k-close.seen .lead{animation:kf-rise .8s var(--fx-ease) .2s both}
-
-/* Thumbnails are a still: no animation, and no half-finished sweep gradient frozen over a
-   heading — reset the fill so an already-seen slide's title reads as plain ink. */
-html.overview *{animation:none !important}
-html.overview .slide h1, html.overview .slide h2{
-  background:none !important; color:var(--ink) !important;
-  -webkit-text-fill-color:var(--ink) !important
-}
-/* A quote slide has no heading, so without this its card is blank. Show the quote itself,
-   clamped, as the card's title. */
-html.overview .k-quote q{
-  display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden;
-  font-size:12px; line-height:1.35; border-left-width:2px; padding-left:8px
-}
-@media (prefers-reduced-motion:reduce){
-  html.reveal .step, html.reveal *{animation:none !important; filter:none !important}
-  html.reveal .step{opacity:0; transform:none}
-  html.reveal .step.on{opacity:1}
-  html.reveal .slide.seen h1, html.reveal .slide.seen h2{
-    background:none; -webkit-text-fill-color:currentColor; color:var(--ink)
-  }
-  html.reveal .slide.seen .plate svg :is(path,line,polyline){
-    stroke-dasharray:none; stroke-dashoffset:0
-  }
-}
-
-@media print{
+/* ---- portrait phones: same slides, stacked, each as tall as its content ---- */
+@media (max-aspect-ratio:1/1){
   html{scroll-snap-type:none}
-  .step{opacity:1 !important; transform:none !important; filter:none !important; animation:none !important}
-  h1, h2{background:none !important; -webkit-text-fill-color:currentColor !important; color:var(--ink) !important}
-  .plate svg :is(path,line,polyline){stroke-dasharray:none !important; stroke-dashoffset:0 !important}
-  .dots{display:none}
-  .slide{min-height:auto; height:auto; page-break-after:always; break-after:page}
-  .bar{display:none}
+  html:not(.overview) .slide{container-type:inline-size; height:auto; display:flex; flex-direction:column}
+  html:not(.overview) .slide>*{--u:2.15cqw}
+  html:not(.overview) .in{position:static; flex:1; padding-bottom:0}
+  html:not(.overview) .folio{position:static; margin:0 calc(var(--u)*3); height:calc(var(--u)*6)}
+  html:not(.overview) :is(.k-title,.k-close,.k-section,.k-bullets) .in{grid-template-columns:1fr; grid-template-rows:auto 1fr}
+  html:not(.overview) .frame{height:72cqw; order:-1}
+  html:not(.overview) .words{justify-content:flex-start!important; padding:calc(var(--u)*3)!important}
+  html:not(.overview) .k-bullets .side{padding:calc(var(--u)*3)}
+  html:not(.overview) .k-bullets .side .art{display:none}
+  html:not(.overview) .bul{padding:calc(var(--u)*3)}
+  html:not(.overview) .nums{grid-template-columns:1fr; height:100%}
+  html:not(.overview) .nums .wide{grid-column:auto}
+  html:not(.overview) .nums b{font-size:calc(var(--u)*min(var(--fs),8)); white-space:normal}
+  html:not(.overview) .k-quote .in{padding:calc(var(--u)*3)}
+  html:not(.overview) .k-quote q{font-size:calc(var(--u)*3.6)}
+  html:not(.overview) .k-do .in{grid-template-columns:1fr; gap:calc(var(--u)*2); padding:calc(var(--u)*3); align-content:start}
+  html:not(.overview) .k-figs figure{padding:calc(var(--u)*3)}
+  html:not(.overview) .k-figs figcaption{grid-template-columns:1fr; gap:calc(var(--u)*1)}
+  html:not(.overview) .k-figs .plate{overflow-x:auto; flex:none}
+  html:not(.overview) .k-figs .plate svg{min-width:560px; height:auto}
 }
 
-/* ---- overview: O shrinks every slide into a clickable grid, click jumps and exits ----
-   clamp() sizes vw off the real viewport, so shrinking the box (grid track, transform,
-   zoom — any of them) never shrinks the text inside it: the same 84px headline that fits
-   a full slide just overflows a thumbnail. Fighting that with overflow:hidden clips text
-   mid-glyph, which reads as broken, not small. Cheaper fix: don't scale the slide down,
-   thin it down — hide the bulky body content (lists, diagrams, quotes) and give the
-   heading its own small fixed size, so every card is a title card. */
-html.overview{scroll-snap-type:none; overflow:hidden; counter-reset:ov}
-html.overview body{
-  height:100dvh; overflow-y:auto; display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); grid-auto-rows:110px;
-  gap:12px; padding:14px; align-content:start
+/* ---- overview: O turns the deck into a contact sheet, click jumps and exits ---- */
+html.overview{scroll-snap-type:none}
+html.overview body{display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr)); gap:16px; padding:16px;
+  align-content:start; min-height:100dvh; background:var(--paper)}
+html.overview .slide{height:auto; aspect-ratio:16/9; cursor:pointer; border-radius:8px; scroll-snap-align:none}
+html.overview .slide:hover,html.overview .slide.here{outline:3px solid var(--ink); outline-offset:3px}
+html.overview .step,html.overview .nums .step{opacity:1!important; clip-path:none!important}
+html.overview .bul .step{color:inherit!important}
+html.overview .bul .step span{background:none!important}
+html.overview .tickbox path{stroke-dashoffset:0!important}
+html.overview *{animation:none!important; transition:none!important}
+html.overview .slide *{pointer-events:none}
+
+@media (prefers-reduced-motion:reduce){html.reveal *{animation:none!important; transition:none!important}}
+@media print{
+  @page{size:1280px 720px; margin:0}
+  html{scroll-snap-type:none}
+  *{print-color-adjust:exact; -webkit-print-color-adjust:exact}
+  .step,.nums .step{opacity:1!important; clip-path:none!important}
+  .bul .step{color:inherit!important}
+  .bul .step span{background:none!important}
+  .slide *{animation:none!important; transition:none!important}
+  .tickbox path{stroke-dashoffset:0!important}
+  .dots{display:none}
+  .slide{height:720px; break-after:page}
 }
-html.overview .slide{
-  min-height:0; cursor:pointer; scroll-snap-align:none; overflow:hidden;
-  border:1px solid var(--line); border-radius:6px; padding:10px 12px;
-  display:flex; flex-direction:column; justify-content:center; counter-increment:ov
-}
-html.overview .slide::after{
-  content:counter(ov); position:absolute; top:6px; right:8px;
-  font:400 10px var(--mono); color:var(--muted)
-}
-html.overview .slide:hover{border-color:var(--signal)}
-html.overview .tick, html.overview .foot, html.overview .bar,
-html.overview .lead, html.overview .audience, html.overview .src,
-html.overview .bul, html.overview .nums, html.overview .acts, html.overview .plate,
-html.overview q, html.overview .k-quote p, html.overview figcaption span{display:none}
-html.overview .slide h1, html.overview .slide h2{
-  font-size:13px; line-height:1.3; margin:0; max-width:none;
-  max-height:3.9em; overflow:hidden
-}
-html.overview .slide .idx{font-size:22px; margin:0 0 4px; line-height:1}
-/* .k-section carries leftover grid-column/grid-row from its >=1000px two-column layout.
-   Those should be inert once display switches to flex above, but a Chromium quirk lets
-   them corrupt a sibling's box (collapses h2 to 0 height) unless block layout is forced
-   instead of flex for this one kind. */
-html.overview .k-section{display:block}
-html.overview .k-section .idx, html.overview .k-section h2{display:block}
-html.overview .slide figcaption{margin:0}
-html.overview .slide figcaption b{font-size:11px; line-height:1.3}
 </style>
 </head>
-<body>
-<section class="slide k-title"><div class="tick"><span>Token economics</span><s>1 / 24</s></div><h1>The bill is mostly about timing, not brevity</h1><p class="lead">A rule to "be brief" only trims output tokens. The real 20x swing in your bill comes from something else: did your message land inside the 1-hour cache window, or miss it.</p><p class="audience">You use Claude Code or a similar agent, and your usage cost has spiked without a clear reason: a long idle gap, a model switch, or a long session that suddenly gets expensive.</p><div class="foot"><em>Token economics</em><em>The bill is mostly about timing, not brevity</em></div><div class="bar"><i style="width:4.2%"></i></div></section>
-<section class="slide k-figs"><div class="tick"><span>Where this goes</span><s>2 / 24</s></div><figure><div class="plate"><svg viewBox="-2 -2 774 202" role="img" aria-label="Concept map of the lesson: Prompt caching, Clear, compact, or handoff, Rewind, don't patch forward, Advisor mode, joined by arrows showing which concept each one builds on."><defs><marker id="cm-a" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="var(--interference)"/></marker></defs><line x1="230" y1="36" x2="270" y2="36" stroke="var(--interference)" stroke-width="1.6" opacity="0.7" marker-end="url(#cm-a)"/><line x1="230" y1="63" x2="540" y2="135" stroke="var(--interference)" stroke-width="1.6" opacity="0.7" marker-end="url(#cm-a)"/><rect x="0" y="0" width="230" height="72" rx="6" fill="var(--surface-2)" stroke="var(--signal)"/><text x="16" y="25" class="d-num">01</text><text x="16" y="47" class="d-node"><tspan x="16" dy="0">Prompt caching</tspan></text><rect x="270" y="0" width="230" height="72" rx="6" fill="var(--surface-2)" stroke="var(--signal)"/><text x="286" y="25" class="d-num">02</text><text x="286" y="47" class="d-node"><tspan x="286" dy="0">Clear, compact, or</tspan><tspan x="286" dy="17">handoff</tspan></text><rect x="540" y="0" width="230" height="72" rx="6" fill="var(--surface-2)" stroke="var(--signal)"/><text x="556" y="25" class="d-num">03</text><text x="556" y="47" class="d-node"><tspan x="556" dy="0">Rewind, don't patch</tspan><tspan x="556" dy="17">forward</tspan></text><rect x="540" y="126" width="230" height="72" rx="6" fill="var(--surface-2)" stroke="var(--signal)"/><text x="556" y="151" class="d-num">04</text><text x="556" y="173" class="d-node"><tspan x="556" dy="0">Advisor mode</tspan></text></svg></div><figcaption><b>The concepts, and what each one needs first</b><span>Drawn from the prerequisites the build checks, so the map cannot drift from the lesson.</span></figcaption></figure><div class="foot"><em>Token economics</em><em>The bill is mostly about timing, not brevity</em></div><div class="bar"><i style="width:8.3%"></i></div></section>
-<section class="slide k-section"><div class="tick"><span>Prompt caching</span><s>3 / 24</s></div><p class="idx">01</p><h2>Prompt caching</h2><p class="lead">A cache stores your growing conversation, so Claude reads it cheaply on each new message instead of paying full price to process it again.</p><div class="src"><a href="https://www.youtube.com/watch?v=V0XbuApxlhg" target="_blank" rel="noopener">Chase AI &middot; You're Paying Anthropic 20x MORE Than You Need To &middot; 18:59 &#8599;</a></div><div class="foot"><em>Token economics</em><em>The bill is mostly about timing, not brevity</em></div><div class="bar"><i style="width:12.5%"></i></div></section>
-<section class="slide k-bullets"><div class="tick"><span>Prompt caching</span><s>4 / 24</s></div><h2>Prompt caching</h2><ol class="bul"><li class="step">Each message resends your full chat history.</li><li class="step">The cache stores that history for fast, cheap reads.</li><li class="step">Writing to the cache costs more than reading from it.</li><li class="step">The cache ends after 1 hour with no new messages.</li><li class="step">Switching models or running /compact ends the cache early.</li></ol><div class="foot"><em>Token economics</em><em>The bill is mostly about timing, not brevity</em></div><div class="bar"><i style="width:16.7%"></i></div></section>
-<section class="slide k-figs"><div class="tick"><span>Prompt caching</span><s>5 / 24</s></div><figure><div class="plate"><svg viewBox="0 0 480 190" role="img"
+<body style="--g:#FFB722;--on:#231500;--a:#E5432A;--b:#FFFFFF;--c:#173A8F;--onc:#FFF3D6">
+<section class="slide k-title"><div class="in"><div class="words"><h1 style="--fs:6.2">The bill is mostly about timing, not brevity</h1><p class="lead">A rule to "be brief" only trims output tokens. The real 20x swing in your bill comes from something else: did your message land inside the 1-hour cache window, or miss it.</p></div><div class="frame"><svg class="art" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><circle cx="360" cy="370" r="320" fill="var(--c)"/></g><g class="sh" style="--i:1"><path d="M360 370 V50 A320 320 0 0 1 680 370 Z" fill="var(--a)"/></g><g class="sh" style="--i:2"><path d="M360 370 H680 A320 320 0 0 1 586 596 Z" fill="var(--b)"/></g><g class="sh" style="--i:3"><path d="M360 370 V130" fill="none" stroke="var(--g)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:4"><path d="M360 370 L530 490" fill="none" stroke="var(--g)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:5"><circle cx="360" cy="370" r="40" fill="var(--g)"/></g><g class="sh" style="--i:6"><rect x="560" y="700" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:7"><rect x="560" y="648" width="220" height="42" rx="21" fill="var(--b)"/></g><g class="sh" style="--i:8"><rect x="560" y="596" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:9"><rect x="560" y="544" width="220" height="42" rx="21" fill="var(--b)"/></g><g class="sh" style="--i:10"><rect x="560" y="492" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:11"><rect x="560" y="440" width="220" height="42" rx="21" fill="var(--b)"/></g></svg></div></div><div class="folio"><span>The bill is mostly about timing, not brevity</span><s>1 / 24</s></div></section>
+<section class="slide k-figs"><div class="in"><figure><figcaption><b>Where this goes</b><span>4 concepts. An arrow means the second one needs the first.</span></figcaption><div class="plate"><svg class="map" viewBox="-2 -2 774 240" role="img" aria-label="Concept map of the lesson: Prompt caching, Clear, compact, or handoff, Rewind, don't patch forward, Advisor mode, joined by arrows showing which concept each one builds on."><defs><marker id="cm-a" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="var(--interference)"/></marker></defs><line x1="230" y1="47" x2="270" y2="47" stroke="var(--interference)" stroke-width="1.6" opacity="0.7" marker-end="url(#cm-a)"/><line x1="230" y1="77" x2="540" y2="159" stroke="var(--interference)" stroke-width="1.6" opacity="0.7" marker-end="url(#cm-a)"/><rect x="0" y="0" width="230" height="94" rx="10" fill="var(--surface-2)" stroke="var(--line)"/><text x="16" y="25" class="d-num">1</text><text x="16" y="47" class="d-node"><tspan x="16" dy="0">Prompt caching</tspan></text><rect x="270" y="0" width="230" height="94" rx="10" fill="var(--surface-2)" stroke="var(--line)"/><text x="286" y="25" class="d-num">2</text><text x="286" y="47" class="d-node"><tspan x="286" dy="0">Clear, compact, or handoff</tspan></text><rect x="540" y="0" width="230" height="94" rx="10" fill="var(--surface-2)" stroke="var(--line)"/><text x="556" y="25" class="d-num">3</text><text x="556" y="47" class="d-node"><tspan x="556" dy="0">Rewind, don't patch</tspan><tspan x="556" dy="17">forward</tspan></text><rect x="540" y="142" width="230" height="94" rx="10" fill="var(--surface-2)" stroke="var(--line)"/><text x="556" y="167" class="d-num">4</text><text x="556" y="189" class="d-node"><tspan x="556" dy="0">Advisor mode</tspan></text></svg></div></figure></div><div class="folio"><span>The bill is mostly about timing, not brevity</span><s>2 / 24</s></div></section>
+<section class="slide k-section"><div class="in"><div class="frame"><svg class="art" viewBox="0 0 420 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><circle cx="360" cy="370" r="320" fill="var(--c)"/></g><g class="sh" style="--i:1"><path d="M360 370 V50 A320 320 0 0 1 680 370 Z" fill="var(--a)"/></g><g class="sh" style="--i:2"><path d="M360 370 H680 A320 320 0 0 1 586 596 Z" fill="var(--b)"/></g><g class="sh" style="--i:3"><path d="M360 370 V130" fill="none" stroke="var(--g)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:4"><path d="M360 370 L530 490" fill="none" stroke="var(--g)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:5"><circle cx="360" cy="370" r="40" fill="var(--g)"/></g><g class="sh" style="--i:6"><rect x="560" y="700" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:7"><rect x="560" y="648" width="220" height="42" rx="21" fill="var(--b)"/></g><g class="sh" style="--i:8"><rect x="560" y="596" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:9"><rect x="560" y="544" width="220" height="42" rx="21" fill="var(--b)"/></g><g class="sh" style="--i:10"><rect x="560" y="492" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:11"><rect x="560" y="440" width="220" height="42" rx="21" fill="var(--b)"/></g></svg><p class="idx">1</p></div><div class="words"><h2>Prompt caching</h2><p class="lead">A cache stores your growing conversation, so Claude reads it cheaply on each new message instead of paying full price to process it again.</p><div class="src"><a href="https://www.youtube.com/watch?v=V0XbuApxlhg" target="_blank" rel="noopener">Chase AI &middot; You're Paying Anthropic 20x MORE Than You Need To &middot; 18:59 &#8599;</a></div></div></div><div class="folio"><span>The bill is mostly about timing, not brevity</span><s>3 / 24</s></div></section>
+<section class="slide k-bullets"><div class="in"><div class="side"><h2>Prompt caching</h2><svg class="art" viewBox="0 0 420 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><circle cx="360" cy="370" r="320" fill="var(--c)"/></g><g class="sh" style="--i:1"><path d="M360 370 V50 A320 320 0 0 1 680 370 Z" fill="var(--a)"/></g><g class="sh" style="--i:2"><path d="M360 370 H680 A320 320 0 0 1 586 596 Z" fill="var(--b)"/></g><g class="sh" style="--i:3"><path d="M360 370 V130" fill="none" stroke="var(--g)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:4"><path d="M360 370 L530 490" fill="none" stroke="var(--g)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:5"><circle cx="360" cy="370" r="40" fill="var(--g)"/></g><g class="sh" style="--i:6"><rect x="560" y="700" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:7"><rect x="560" y="648" width="220" height="42" rx="21" fill="var(--b)"/></g><g class="sh" style="--i:8"><rect x="560" y="596" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:9"><rect x="560" y="544" width="220" height="42" rx="21" fill="var(--b)"/></g><g class="sh" style="--i:10"><rect x="560" y="492" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:11"><rect x="560" y="440" width="220" height="42" rx="21" fill="var(--b)"/></g></svg></div><ol class="bul" style="--fs:2.7"><li class="step"><span>Each message resends your full chat history.</span></li><li class="step"><span>The cache stores that history for fast, cheap reads.</span></li><li class="step"><span>Writing to the cache costs more than reading from it.</span></li><li class="step"><span>The cache ends after 1 hour with no new messages.</span></li><li class="step"><span>Switching models or running /compact ends the cache early.</span></li></ol></div><div class="folio"><span>The bill is mostly about timing, not brevity</span><s>4 / 24</s></div></section>
+<section class="slide k-figs"><div class="in"><figure><figcaption><b>Every message resends the history</b><span>Message 2 is not 6 tokens. It is message 1's 9 tokens plus the new 6.</span></figcaption><div class="plate"><svg viewBox="0 0 480 190" role="img"
   aria-label="Two stacked message rows. Message 1 sends 5 input and 4 output tokens. Message 2 must resend all 9 of those tokens plus its own 6 new input tokens, for 15 tokens actually sent.">
   <text x="0" y="18" class="d-label">message 1</text>
   <rect x="0" y="26" width="60" height="30" rx="3" fill="var(--signal)" opacity="0.45"/>
@@ -452,8 +370,8 @@ html.overview .slide figcaption b{font-size:11px; line-height:1.3}
   <rect x="60" y="160" width="48" height="26" rx="3" fill="var(--surface-2)" stroke="var(--line)"/>
   <rect x="108" y="160" width="60" height="26" rx="3" fill="var(--interference)" opacity="0.5"/>
   <text x="176" y="178" class="d-fix">9 + 6 = 15 tokens, every turn</text>
-</svg></div><figcaption><b>Every message resends the history</b><span>Message 2 is not 6 tokens. It is message 1's 9 tokens plus the new 6.</span></figcaption></figure><div class="foot"><em>Token economics</em><em>The bill is mostly about timing, not brevity</em></div><div class="bar"><i style="width:20.8%"></i></div></section>
-<section class="slide k-figs"><div class="tick"><span>Prompt caching</span><s>6 / 24</s></div><figure><div class="plate"><svg viewBox="0 0 480 230" role="img"
+</svg></div></figure></div><div class="folio"><span>The bill is mostly about timing, not brevity</span><s>5 / 24</s></div></section>
+<section class="slide k-figs"><div class="in"><figure><figcaption><b>Write once, read many times</b><span>The write pays for the compute that builds the cache. Every read after that reuses it.</span></figcaption><div class="plate"><svg viewBox="0 0 480 230" role="img"
   aria-label="A new message enters a compute step that writes it into the cache at the higher write price. Every later message reads that same cache at the much lower read price, shown as a repeating loop."
        >
   <rect x="0" y="86" width="92" height="40" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
@@ -482,8 +400,8 @@ html.overview .slide figcaption b{font-size:11px; line-height:1.3}
 
   <text x="0" y="176" class="d-label">write: pay once, 1.25x&#8211;2x base</text>
   <text x="0" y="196" class="d-label">read: pay each time, 0.1x base</text>
-</svg></div><figcaption><b>Write once, read many times</b><span>The write pays for the compute that builds the cache. Every read after that reuses it.</span></figcaption></figure><div class="foot"><em>Token economics</em><em>The bill is mostly about timing, not brevity</em></div><div class="bar"><i style="width:25.0%"></i></div></section>
-<section class="slide k-figs"><div class="tick"><span>Prompt caching</span><s>7 / 24</s></div><figure><div class="plate"><svg viewBox="0 0 460 230" role="img"
+</svg></div></figure></div><div class="folio"><span>The bill is mostly about timing, not brevity</span><s>6 / 24</s></div></section>
+<section class="slide k-figs"><div class="in"><figure><figcaption><b>Four prices for the same tokens</b><span>Claude Fable 5 rates. Read is the cheapest way to move a token through the model twice.</span></figcaption><div class="plate"><svg viewBox="0 0 460 230" role="img"
   aria-label="Bar chart of four token prices per million on Claude Fable 5: cache read at 1 dollar, base input at 10 dollars, 5-minute cache write at 12.50 dollars, and 1-hour cache write at 20 dollars.">
   <line x1="10" y1="180" x2="450" y2="180" stroke="var(--line)" stroke-width="1"/>
 
@@ -504,13 +422,13 @@ html.overview .slide figcaption b{font-size:11px; line-height:1.3}
   <text x="347" y="200" class="d-label" text-anchor="middle">1-hour write</text>
 
   <text x="10" y="222" class="d-fix">read is 20x cheaper than a 1-hour write, same tokens</text>
-</svg></div><figcaption><b>Four prices for the same tokens</b><span>Claude Fable 5 rates. Read is the cheapest way to move a token through the model twice.</span></figcaption></figure><div class="foot"><em>Token economics</em><em>The bill is mostly about timing, not brevity</em></div><div class="bar"><i style="width:29.2%"></i></div></section>
-<section class="slide k-nums"><div class="tick"><span>Prompt caching</span><s>8 / 24</s></div><h2>By the numbers</h2><div class="nums"><div class="step"><b>$10</b><i>per million tokens</i><span>base input price (Claude Fable 5)</span></div><div class="step"><b>$12.50</b><i>per million tokens</i><span>5-minute cache write, 1.25x base — API only</span></div><div class="step"><b>$20</b><i>per million tokens</i><span>1-hour cache write, 2x base — Claude Code default</span></div><div class="step"><b>$1</b><i>per million tokens</i><span>cache read, 0.1x base — 20x cheaper than the 1-hour write</span></div><div class="step"><b>~$0.50 vs ~$10</b><i>next message, 500k-token chat</i><span>cache read vs. cache write, same history</span></div></div><div class="foot"><em>Token economics</em><em>The bill is mostly about timing, not brevity</em></div><div class="bar"><i style="width:33.3%"></i></div></section>
-<section class="slide k-quote"><div class="tick"><span>Prompt caching</span><s>9 / 24</s></div><q>"I want you to think of the message cache as simply a document that Claude has in front of it that has your entire conversation up until that point."</q><p>A physical object with a shelf life, not invisible magic — it makes the expiry intuitive: the document gets taken away, not silently forgotten.</p><div class="foot"><em>Token economics</em><em>The bill is mostly about timing, not brevity</em></div><div class="bar"><i style="width:37.5%"></i></div></section>
-<section class="slide k-do"><div class="tick"><span>Prompt caching</span><s>10 / 24</s></div><h2>What to do</h2><ul class="acts"><li class="step">Send your next message within the hour to keep the cache warm.</li><li class="step">Avoid changing model, effort, or MCPs mid-task if the cache matters to you.</li><li class="step">Need a fast, cheap answer mid-session? Say "give me a quick answer" instead of switching model — it skips deep reasoning without resetting the cache.</li><li class="step">Use 5-minute caching on the API for quick, one-off calls; use 1-hour for longer work.</li><li class="step">Plan your break before it happens: /clear, /compact, or hand off — not after.</li></ul><div class="foot"><em>Token economics</em><em>The bill is mostly about timing, not brevity</em></div><div class="bar"><i style="width:41.7%"></i></div></section>
-<section class="slide k-section"><div class="tick"><span>Clear, compact, or handoff</span><s>11 / 24</s></div><p class="idx">02</p><h2>Clear, compact, or handoff</h2><p class="lead">When the cache is gone, pick one of three moves: keep nothing and let the project carry the context, summarise into the next chat, or write the summary to a file on disk.</p><div class="src"><a href="https://www.youtube.com/watch?v=V0XbuApxlhg" target="_blank" rel="noopener">Chase AI &middot; You're Paying Anthropic 20x MORE Than You Need To &middot; 18:59 &#8599;</a></div><div class="foot"><em>Token economics</em><em>The bill is mostly about timing, not brevity</em></div><div class="bar"><i style="width:45.8%"></i></div></section>
-<section class="slide k-bullets"><div class="tick"><span>Clear, compact, or handoff</span><s>12 / 24</s></div><h2>Clear, compact, or handoff</h2><ol class="bul"><li class="step">/clear wipes the chat. The project files carry the context forward.</li><li class="step">/compact summarises the chat, then starts a new one with that summary.</li><li class="step">A handoff writes the summary to a file on disk instead.</li><li class="step">Compact and handoff do the same summary step. Only the storage differs.</li><li class="step">Do this before you hit the auto-compact limit, not after.</li></ol><div class="foot"><em>Token economics</em><em>The bill is mostly about timing, not brevity</em></div><div class="bar"><i style="width:50.0%"></i></div></section>
-<section class="slide k-figs"><div class="tick"><span>Clear, compact, or handoff</span><s>13 / 24</s></div><figure><div class="plate"><svg viewBox="0 0 480 260" role="img"
+</svg></div></figure></div><div class="folio"><span>The bill is mostly about timing, not brevity</span><s>7 / 24</s></div></section>
+<section class="slide k-nums"><div class="in"><div class="nums" style="--cols:3"><div class="step wide"><b style="--fs:7.0">$10</b><i>per million tokens</i><span>base input price (Claude Fable 5)</span></div><div class="step"><b style="--fs:7.0">$12.50</b><i>per million tokens</i><span>5-minute cache write, 1.25x base — API only</span></div><div class="step"><b style="--fs:7.0">$20</b><i>per million tokens</i><span>1-hour cache write, 2x base — Claude Code default</span></div><div class="step"><b style="--fs:7.0">$1</b><i>per million tokens</i><span>cache read, 0.1x base — 20x cheaper than the 1-hour write</span></div><div class="step"><b style="--fs:3.8">~$0.50 vs ~$10</b><i>next message, 500k-token chat</i><span>cache read vs. cache write, same history</span></div></div></div><div class="folio"><span>The bill is mostly about timing, not brevity</span><s>8 / 24</s></div></section>
+<section class="slide k-quote"><div class="in"><svg class="mark" viewBox="0 0 70 52" aria-hidden="true"><path d="M0 52V26A26 26 0 0 1 26 0V14A12 12 0 0 0 14 26H30V52zM40 52V26A26 26 0 0 1 66 0V14A12 12 0 0 0 54 26H70V52z"/></svg><q style="--fs:4.4">"I want you to think of the message cache as simply a document that Claude has in front of it that has your entire conversation up until that point."</q><p>A physical object with a shelf life, not invisible magic — it makes the expiry intuitive: the document gets taken away, not silently forgotten.</p></div><div class="folio"><span>The bill is mostly about timing, not brevity</span><s>9 / 24</s></div></section>
+<section class="slide k-do"><div class="in"><h2>What to do</h2><ul class="acts" style="--fs:2.05"><li class="step"><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Send your next message within the hour to keep the cache warm.</li><li class="step"><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Avoid changing model, effort, or MCPs mid-task if the cache matters to you.</li><li class="step"><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Need a fast, cheap answer mid-session? Say "give me a quick answer" instead of switching model — it skips deep reasoning without resetting the cache.</li><li class="step"><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Use 5-minute caching on the API for quick, one-off calls; use 1-hour for longer work.</li><li class="step"><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Plan your break before it happens: /clear, /compact, or hand off — not after.</li></ul></div><div class="folio"><span>The bill is mostly about timing, not brevity</span><s>10 / 24</s></div></section>
+<section class="slide k-section"><div class="in"><div class="frame"><svg class="art" viewBox="380 360 420 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><circle cx="360" cy="370" r="320" fill="var(--c)"/></g><g class="sh" style="--i:1"><path d="M360 370 V50 A320 320 0 0 1 680 370 Z" fill="var(--a)"/></g><g class="sh" style="--i:2"><path d="M360 370 H680 A320 320 0 0 1 586 596 Z" fill="var(--b)"/></g><g class="sh" style="--i:3"><path d="M360 370 V130" fill="none" stroke="var(--g)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:4"><path d="M360 370 L530 490" fill="none" stroke="var(--g)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:5"><circle cx="360" cy="370" r="40" fill="var(--g)"/></g><g class="sh" style="--i:6"><rect x="560" y="700" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:7"><rect x="560" y="648" width="220" height="42" rx="21" fill="var(--b)"/></g><g class="sh" style="--i:8"><rect x="560" y="596" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:9"><rect x="560" y="544" width="220" height="42" rx="21" fill="var(--b)"/></g><g class="sh" style="--i:10"><rect x="560" y="492" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:11"><rect x="560" y="440" width="220" height="42" rx="21" fill="var(--b)"/></g></svg><p class="idx">2</p></div><div class="words"><h2>Clear, compact, or handoff</h2><p class="lead">When the cache is gone, pick one of three moves: keep nothing and let the project carry the context, summarise into the next chat, or write the summary to a file on disk.</p><div class="src"><a href="https://www.youtube.com/watch?v=V0XbuApxlhg" target="_blank" rel="noopener">Chase AI &middot; You're Paying Anthropic 20x MORE Than You Need To &middot; 18:59 &#8599;</a></div></div></div><div class="folio"><span>The bill is mostly about timing, not brevity</span><s>11 / 24</s></div></section>
+<section class="slide k-bullets"><div class="in"><div class="side"><h2>Clear, compact, or handoff</h2><svg class="art" viewBox="380 360 420 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><circle cx="360" cy="370" r="320" fill="var(--c)"/></g><g class="sh" style="--i:1"><path d="M360 370 V50 A320 320 0 0 1 680 370 Z" fill="var(--a)"/></g><g class="sh" style="--i:2"><path d="M360 370 H680 A320 320 0 0 1 586 596 Z" fill="var(--b)"/></g><g class="sh" style="--i:3"><path d="M360 370 V130" fill="none" stroke="var(--g)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:4"><path d="M360 370 L530 490" fill="none" stroke="var(--g)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:5"><circle cx="360" cy="370" r="40" fill="var(--g)"/></g><g class="sh" style="--i:6"><rect x="560" y="700" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:7"><rect x="560" y="648" width="220" height="42" rx="21" fill="var(--b)"/></g><g class="sh" style="--i:8"><rect x="560" y="596" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:9"><rect x="560" y="544" width="220" height="42" rx="21" fill="var(--b)"/></g><g class="sh" style="--i:10"><rect x="560" y="492" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:11"><rect x="560" y="440" width="220" height="42" rx="21" fill="var(--b)"/></g></svg></div><ol class="bul" style="--fs:2.7"><li class="step"><span>/clear wipes the chat. The project files carry the context forward.</span></li><li class="step"><span>/compact summarises the chat, then starts a new one with that summary.</span></li><li class="step"><span>A handoff writes the summary to a file on disk instead.</span></li><li class="step"><span>Compact and handoff do the same summary step. Only the storage differs.</span></li><li class="step"><span>Do this before you hit the auto-compact limit, not after.</span></li></ol></div><div class="folio"><span>The bill is mostly about timing, not brevity</span><s>12 / 24</s></div></section>
+<section class="slide k-figs"><div class="in"><figure><figcaption><b>One summary step, two destinations</b><span>Clear keeps nothing. Compact and handoff both summarise; only where the summary lands differs.</span></figcaption><div class="plate"><svg viewBox="0 0 480 260" role="img"
   aria-label="A long conversation splits three ways. Clear discards it and relies on project files. Compact writes a summary into the new conversation. Handoff writes a summary to a markdown file on disk that a new conversation reads.">
   <rect x="195" y="0" width="90" height="38" rx="5" fill="var(--surface-2)" stroke="var(--signal)" stroke-width="2"/>
   <text x="240" y="24" class="d-node" text-anchor="middle">long chat</text>
@@ -536,12 +454,12 @@ html.overview .slide figcaption b{font-size:11px; line-height:1.3}
 
   <text x="0" y="232" class="d-fix">clear: relies on the project</text>
   <text x="0" y="250" class="d-fix">compact / handoff: same summary, different home</text>
-</svg></div><figcaption><b>One summary step, two destinations</b><span>Clear keeps nothing. Compact and handoff both summarise; only where the summary lands differs.</span></figcaption></figure><div class="foot"><em>Token economics</em><em>The bill is mostly about timing, not brevity</em></div><div class="bar"><i style="width:54.2%"></i></div></section>
-<section class="slide k-nums"><div class="tick"><span>Clear, compact, or handoff</span><s>14 / 24</s></div><h2>By the numbers</h2><div class="nums"><div class="step"><b>600k-800k</b><i>tokens</i><span>range where context rot sets in, regardless of model</span></div></div><div class="foot"><em>Token economics</em><em>The bill is mostly about timing, not brevity</em></div><div class="bar"><i style="width:58.3%"></i></div></section>
-<section class="slide k-do"><div class="tick"><span>Clear, compact, or handoff</span><s>15 / 24</s></div><h2>What to do</h2><ul class="acts"><li class="step">Use /clear by default when you work inside a real codebase.</li><li class="step">Run /compact before the auto-compact limit, not after.</li><li class="step">Use a handoff file when the summary needs to persist and update across sessions.</li><li class="step">Write the handoff as a prompt for the next session, not a summary for a human — point at files, name what didn't work, open with an instruction.</li></ul><div class="foot"><em>Token economics</em><em>The bill is mostly about timing, not brevity</em></div><div class="bar"><i style="width:62.5%"></i></div></section>
-<section class="slide k-section"><div class="tick"><span>Rewind, don't patch forward</span><s>16 / 24</s></div><p class="idx">03</p><h2>Rewind, don't patch forward</h2><p class="lead">A broken output is cheaper to undo than to fix — rewind to before it happened and regenerate, instead of asking the agent to correct its own mistake.</p><div class="src"><a href="https://youtu.be/RDeofKimDxo" target="_blank" rel="noopener">Simon Scrapes &middot; 37 Cheat Codes to Level Up In Claude Code in 19 Minutes &middot; 20:06 &#8599;</a></div><div class="foot"><em>Token economics</em><em>The bill is mostly about timing, not brevity</em></div><div class="bar"><i style="width:66.7%"></i></div></section>
-<section class="slide k-bullets"><div class="tick"><span>Rewind, don't patch forward</span><s>17 / 24</s></div><h2>Rewind, don't patch forward</h2><ol class="bul"><li class="step">A broken output: rewind to before it, don't ask for a correction.</li><li class="step">Rewind restores the session's own context — nothing is lost by going back.</li><li class="step">It does not undo bash. A deleted file needs git, not rewind.</li><li class="step">Clearing context is also recoverable this way, contrary to how it feels.</li></ol><div class="foot"><em>Token economics</em><em>The bill is mostly about timing, not brevity</em></div><div class="bar"><i style="width:70.8%"></i></div></section>
-<section class="slide k-figs"><div class="tick"><span>Rewind, don't patch forward</span><s>18 / 24</s></div><figure><div class="plate"><svg viewBox="0 0 500 190" role="img"
+</svg></div></figure></div><div class="folio"><span>The bill is mostly about timing, not brevity</span><s>13 / 24</s></div></section>
+<section class="slide k-nums"><div class="in"><div class="nums" style="--cols:1"><div class="step"><b style="--fs:15.0">600k-800k</b><i>tokens</i><span>range where context rot sets in, regardless of model</span></div></div></div><div class="folio"><span>The bill is mostly about timing, not brevity</span><s>14 / 24</s></div></section>
+<section class="slide k-do"><div class="in"><h2>What to do</h2><ul class="acts" style="--fs:2.05"><li class="step"><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Use /clear by default when you work inside a real codebase.</li><li class="step"><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Run /compact before the auto-compact limit, not after.</li><li class="step"><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Use a handoff file when the summary needs to persist and update across sessions.</li><li class="step"><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Write the handoff as a prompt for the next session, not a summary for a human — point at files, name what didn't work, open with an instruction.</li></ul></div><div class="folio"><span>The bill is mostly about timing, not brevity</span><s>15 / 24</s></div></section>
+<section class="slide k-section"><div class="in"><div class="frame"><svg class="art" viewBox="190 180 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><circle cx="360" cy="370" r="320" fill="var(--c)"/></g><g class="sh" style="--i:1"><path d="M360 370 V50 A320 320 0 0 1 680 370 Z" fill="var(--a)"/></g><g class="sh" style="--i:2"><path d="M360 370 H680 A320 320 0 0 1 586 596 Z" fill="var(--b)"/></g><g class="sh" style="--i:3"><path d="M360 370 V130" fill="none" stroke="var(--g)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:4"><path d="M360 370 L530 490" fill="none" stroke="var(--g)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:5"><circle cx="360" cy="370" r="40" fill="var(--g)"/></g><g class="sh" style="--i:6"><rect x="560" y="700" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:7"><rect x="560" y="648" width="220" height="42" rx="21" fill="var(--b)"/></g><g class="sh" style="--i:8"><rect x="560" y="596" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:9"><rect x="560" y="544" width="220" height="42" rx="21" fill="var(--b)"/></g><g class="sh" style="--i:10"><rect x="560" y="492" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:11"><rect x="560" y="440" width="220" height="42" rx="21" fill="var(--b)"/></g></svg><p class="idx">3</p></div><div class="words"><h2>Rewind, don't patch forward</h2><p class="lead">A broken output is cheaper to undo than to fix — rewind to before it happened and regenerate, instead of asking the agent to correct its own mistake.</p><div class="src"><a href="https://youtu.be/RDeofKimDxo" target="_blank" rel="noopener">Simon Scrapes &middot; 37 Cheat Codes to Level Up In Claude Code in 19 Minutes &middot; 20:06 &#8599;</a></div></div></div><div class="folio"><span>The bill is mostly about timing, not brevity</span><s>16 / 24</s></div></section>
+<section class="slide k-bullets"><div class="in"><div class="side"><h2>Rewind, don't patch forward</h2><svg class="art" viewBox="190 180 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><circle cx="360" cy="370" r="320" fill="var(--c)"/></g><g class="sh" style="--i:1"><path d="M360 370 V50 A320 320 0 0 1 680 370 Z" fill="var(--a)"/></g><g class="sh" style="--i:2"><path d="M360 370 H680 A320 320 0 0 1 586 596 Z" fill="var(--b)"/></g><g class="sh" style="--i:3"><path d="M360 370 V130" fill="none" stroke="var(--g)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:4"><path d="M360 370 L530 490" fill="none" stroke="var(--g)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:5"><circle cx="360" cy="370" r="40" fill="var(--g)"/></g><g class="sh" style="--i:6"><rect x="560" y="700" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:7"><rect x="560" y="648" width="220" height="42" rx="21" fill="var(--b)"/></g><g class="sh" style="--i:8"><rect x="560" y="596" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:9"><rect x="560" y="544" width="220" height="42" rx="21" fill="var(--b)"/></g><g class="sh" style="--i:10"><rect x="560" y="492" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:11"><rect x="560" y="440" width="220" height="42" rx="21" fill="var(--b)"/></g></svg></div><ol class="bul" style="--fs:3"><li class="step"><span>A broken output: rewind to before it, don't ask for a correction.</span></li><li class="step"><span>Rewind restores the session's own context — nothing is lost by going back.</span></li><li class="step"><span>It does not undo bash. A deleted file needs git, not rewind.</span></li><li class="step"><span>Clearing context is also recoverable this way, contrary to how it feels.</span></li></ol></div><div class="folio"><span>The bill is mostly about timing, not brevity</span><s>17 / 24</s></div></section>
+<section class="slide k-figs"><div class="in"><figure><figcaption><b>Two ways to leave a bad turn</b><span>Patching forward carries the mistake as context. Rewinding removes it from the history entirely.</span></figcaption><div class="plate"><svg viewBox="0 0 500 190" role="img"
   aria-label="A session timeline with a bad turn. Patching forward keeps the bad turn in history and adds a correction on top, so both remain in context. Rewinding moves the active point back to before the bad turn and regenerates from there, so the bad turn is no longer part of what the model conditions on.">
   <text x="0" y="14" class="d-label">PATCH FORWARD</text>
   <rect x="0" y="24" width="80" height="30" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
@@ -565,11 +483,11 @@ html.overview .slide figcaption b{font-size:11px; line-height:1.3}
   <defs>
     <marker id="rnf-a" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="var(--signal)"/></marker>
   </defs>
-</svg></div><figcaption><b>Two ways to leave a bad turn</b><span>Patching forward carries the mistake as context. Rewinding removes it from the history entirely.</span></figcaption></figure><div class="foot"><em>Token economics</em><em>The bill is mostly about timing, not brevity</em></div><div class="bar"><i style="width:75.0%"></i></div></section>
-<section class="slide k-do"><div class="tick"><span>Rewind, don't patch forward</span><s>19 / 24</s></div><h2>What to do</h2><ul class="acts"><li class="step">Broken output? Rewind to before it and regenerate — don't ask for a patch.</li><li class="step">Don't assume /clear destroyed anything permanently; check rewind before re-deriving context by hand.</li><li class="step">Before any turn that runs a destructive shell command, remember rewind won't save you from it — commit first.</li></ul><div class="foot"><em>Token economics</em><em>The bill is mostly about timing, not brevity</em></div><div class="bar"><i style="width:79.2%"></i></div></section>
-<section class="slide k-section"><div class="tick"><span>Advisor mode</span><s>20 / 24</s></div><p class="idx">04</p><h2>Advisor mode</h2><p class="lead">A strong model plans and a cheap model executes, calling the planner back only when it gets stuck, so most turns run at the cheap model's price.</p><div class="src"><a href="https://www.youtube.com/watch?v=V0XbuApxlhg" target="_blank" rel="noopener">Chase AI &middot; You're Paying Anthropic 20x MORE Than You Need To &middot; 18:59 &#8599;</a></div><div class="foot"><em>Token economics</em><em>The bill is mostly about timing, not brevity</em></div><div class="bar"><i style="width:83.3%"></i></div></section>
-<section class="slide k-bullets"><div class="tick"><span>Advisor mode</span><s>21 / 24</s></div><h2>Advisor mode</h2><ol class="bul"><li class="step">A strong model plans the task.</li><li class="step">A cheap model executes the plan, turn by turn.</li><li class="step">The executor calls the planner back only when it gets stuck.</li><li class="step">Planner and executor each keep their own separate cache.</li><li class="step">The executor can be a different model family, not just a cheaper Claude.</li></ol><div class="foot"><em>Token economics</em><em>The bill is mostly about timing, not brevity</em></div><div class="bar"><i style="width:87.5%"></i></div></section>
-<section class="slide k-figs"><div class="tick"><span>Advisor mode</span><s>22 / 24</s></div><figure><div class="plate"><svg viewBox="0 0 460 210" role="img"
+</svg></div></figure></div><div class="folio"><span>The bill is mostly about timing, not brevity</span><s>18 / 24</s></div></section>
+<section class="slide k-do"><div class="in"><h2>What to do</h2><ul class="acts" style="--fs:2.05"><li class="step"><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Broken output? Rewind to before it and regenerate — don't ask for a patch.</li><li class="step"><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Don't assume /clear destroyed anything permanently; check rewind before re-deriving context by hand.</li><li class="step"><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Before any turn that runs a destructive shell command, remember rewind won't save you from it — commit first.</li></ul></div><div class="folio"><span>The bill is mostly about timing, not brevity</span><s>19 / 24</s></div></section>
+<section class="slide k-section"><div class="in"><div class="frame"><svg class="art" viewBox="400 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><circle cx="360" cy="370" r="320" fill="var(--c)"/></g><g class="sh" style="--i:1"><path d="M360 370 V50 A320 320 0 0 1 680 370 Z" fill="var(--a)"/></g><g class="sh" style="--i:2"><path d="M360 370 H680 A320 320 0 0 1 586 596 Z" fill="var(--b)"/></g><g class="sh" style="--i:3"><path d="M360 370 V130" fill="none" stroke="var(--g)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:4"><path d="M360 370 L530 490" fill="none" stroke="var(--g)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:5"><circle cx="360" cy="370" r="40" fill="var(--g)"/></g><g class="sh" style="--i:6"><rect x="560" y="700" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:7"><rect x="560" y="648" width="220" height="42" rx="21" fill="var(--b)"/></g><g class="sh" style="--i:8"><rect x="560" y="596" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:9"><rect x="560" y="544" width="220" height="42" rx="21" fill="var(--b)"/></g><g class="sh" style="--i:10"><rect x="560" y="492" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:11"><rect x="560" y="440" width="220" height="42" rx="21" fill="var(--b)"/></g></svg><p class="idx">4</p></div><div class="words"><h2>Advisor mode</h2><p class="lead">A strong model plans and a cheap model executes, calling the planner back only when it gets stuck, so most turns run at the cheap model's price.</p><div class="src"><a href="https://www.youtube.com/watch?v=V0XbuApxlhg" target="_blank" rel="noopener">Chase AI &middot; You're Paying Anthropic 20x MORE Than You Need To &middot; 18:59 &#8599;</a></div></div></div><div class="folio"><span>The bill is mostly about timing, not brevity</span><s>20 / 24</s></div></section>
+<section class="slide k-bullets"><div class="in"><div class="side"><h2>Advisor mode</h2><svg class="art" viewBox="400 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><circle cx="360" cy="370" r="320" fill="var(--c)"/></g><g class="sh" style="--i:1"><path d="M360 370 V50 A320 320 0 0 1 680 370 Z" fill="var(--a)"/></g><g class="sh" style="--i:2"><path d="M360 370 H680 A320 320 0 0 1 586 596 Z" fill="var(--b)"/></g><g class="sh" style="--i:3"><path d="M360 370 V130" fill="none" stroke="var(--g)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:4"><path d="M360 370 L530 490" fill="none" stroke="var(--g)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:5"><circle cx="360" cy="370" r="40" fill="var(--g)"/></g><g class="sh" style="--i:6"><rect x="560" y="700" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:7"><rect x="560" y="648" width="220" height="42" rx="21" fill="var(--b)"/></g><g class="sh" style="--i:8"><rect x="560" y="596" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:9"><rect x="560" y="544" width="220" height="42" rx="21" fill="var(--b)"/></g><g class="sh" style="--i:10"><rect x="560" y="492" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:11"><rect x="560" y="440" width="220" height="42" rx="21" fill="var(--b)"/></g></svg></div><ol class="bul" style="--fs:3"><li class="step"><span>A strong model plans the task.</span></li><li class="step"><span>A cheap model executes the plan, turn by turn.</span></li><li class="step"><span>The executor calls the planner back only when it gets stuck.</span></li><li class="step"><span>Planner and executor each keep their own separate cache.</span></li><li class="step"><span>The executor can be a different model family, not just a cheaper Claude.</span></li></ol></div><div class="folio"><span>The bill is mostly about timing, not brevity</span><s>21 / 24</s></div></section>
+<section class="slide k-figs"><div class="in"><figure><figcaption><b>Escalate only on trouble</b><span>Most turns stay on the cheap executor. The strong planner is called in only when execution stalls.</span></figcaption><div class="plate"><svg viewBox="0 0 460 210" role="img"
   aria-label="A strong planner model produces a plan for a cheaper executor model. The executor handles most turns on its own, escalating back to the planner only when it hits trouble, then resuming execution."
        >
   <rect x="0" y="16" width="140" height="44" rx="4" fill="var(--signal)" opacity="0.45"/>
@@ -592,9 +510,9 @@ html.overview .slide figcaption b{font-size:11px; line-height:1.3}
   <text x="160" y="52" class="d-fix">stuck &#8594; escalate</text>
 
   <text x="0" y="196" class="d-label">each side keeps its own cache</text>
-</svg></div><figcaption><b>Escalate only on trouble</b><span>Most turns stay on the cheap executor. The strong planner is called in only when execution stalls.</span></figcaption></figure><div class="foot"><em>Token economics</em><em>The bill is mostly about timing, not brevity</em></div><div class="bar"><i style="width:91.7%"></i></div></section>
-<section class="slide k-do"><div class="tick"><span>Advisor mode</span><s>23 / 24</s></div><h2>What to do</h2><ul class="acts"><li class="step">Send the planning step to your strongest model.</li><li class="step">Send the execution step to a cheaper model.</li><li class="step">Let the executor escalate only when it is stuck.</li><li class="step">Try a non-Anthropic executor, such as Codex, for execution-heavy work.</li></ul><div class="foot"><em>Token economics</em><em>The bill is mostly about timing, not brevity</em></div><div class="bar"><i style="width:95.8%"></i></div></section>
-<section class="slide k-close"><div class="tick"><span>In one move</span><s>24 / 24</s></div><h2>Timing beats trimming</h2><p class="lead">A "be brief" rule only trims output tokens, a small line item. Prompt caching sets the price of your whole input history, and it swings 20x on timing alone: inside the hour, or outside it. Keep the cache warm while you work. Have a plan for when it is gone. Send cheap steps to a cheap model.</p><div class="foot"><em>Token economics</em><em>The bill is mostly about timing, not brevity</em></div><div class="bar"><i style="width:100.0%"></i></div></section>
+</svg></div></figure></div><div class="folio"><span>The bill is mostly about timing, not brevity</span><s>22 / 24</s></div></section>
+<section class="slide k-do"><div class="in"><h2>What to do</h2><ul class="acts" style="--fs:2.05"><li class="step"><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Send the planning step to your strongest model.</li><li class="step"><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Send the execution step to a cheaper model.</li><li class="step"><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Let the executor escalate only when it is stuck.</li><li class="step"><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Try a non-Anthropic executor, such as Codex, for execution-heavy work.</li></ul></div><div class="folio"><span>The bill is mostly about timing, not brevity</span><s>23 / 24</s></div></section>
+<section class="slide k-close"><div class="in"><div class="words"><h2>Timing beats trimming</h2><p class="lead">A "be brief" rule only trims output tokens, a small line item. Prompt caching sets the price of your whole input history, and it swings 20x on timing alone: inside the hour, or outside it. Keep the cache warm while you work. Have a plan for when it is gone. Send cheap steps to a cheap model.</p></div><div class="frame"><svg class="art" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><circle cx="360" cy="370" r="320" fill="var(--c)"/></g><g class="sh" style="--i:1"><path d="M360 370 V50 A320 320 0 0 1 680 370 Z" fill="var(--a)"/></g><g class="sh" style="--i:2"><path d="M360 370 H680 A320 320 0 0 1 586 596 Z" fill="var(--b)"/></g><g class="sh" style="--i:3"><path d="M360 370 V130" fill="none" stroke="var(--g)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:4"><path d="M360 370 L530 490" fill="none" stroke="var(--g)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:5"><circle cx="360" cy="370" r="40" fill="var(--g)"/></g><g class="sh" style="--i:6"><rect x="560" y="700" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:7"><rect x="560" y="648" width="220" height="42" rx="21" fill="var(--b)"/></g><g class="sh" style="--i:8"><rect x="560" y="596" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:9"><rect x="560" y="544" width="220" height="42" rx="21" fill="var(--b)"/></g><g class="sh" style="--i:10"><rect x="560" y="492" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:11"><rect x="560" y="440" width="220" height="42" rx="21" fill="var(--b)"/></g></svg></div></div><div class="folio"><span>The bill is mostly about timing, not brevity</span><s>24 / 24</s></div></section>
 <script>
 (function(){
   var slides=Array.prototype.slice.call(document.querySelectorAll('.slide'));
@@ -627,13 +545,13 @@ html.overview .slide figcaption b{font-size:11px; line-height:1.3}
     if(k>0) reveal(s,k-1); else go(current()-1,true);
   }
   document.documentElement.classList.add('reveal');
-  // Step dots live in the top bar next to the counter, built from whatever steps the slide has,
+  // Step dots live in the bottom bar next to the counter, built from whatever steps the slide has,
   // so a slide with none shows none and the renderer never has to know they exist.
   slides.forEach(function(s){
     var n=steps(s).length; if(!n) return;
     var d=document.createElement('div'); d.className='dots';
     for(var i=0;i<n;i++) d.appendChild(document.createElement('i'));
-    var tick=s.querySelector('.tick');
+    var tick=s.querySelector('.folio');
     if(tick) tick.insertBefore(d, tick.lastElementChild);
   });
   // Arrival animations run once per slide, the first time it is actually on screen.
@@ -672,8 +590,8 @@ html.overview .slide figcaption b{font-size:11px; line-height:1.3}
   addEventListener('keydown',function(e){
     if(e.metaKey||e.ctrlKey||e.altKey) return;
     var k=e.key.toLowerCase();
-    if(k==='arrowright'||k===' '){ e.preventDefault(); next() }
-    else if(k==='arrowleft'){ e.preventDefault(); prev() }
+    if(k==='arrowright'||k==='pagedown'||k===' '){ e.preventDefault(); next() }
+    else if(k==='arrowleft'||k==='pageup'){ e.preventDefault(); prev() }
     else if(k==='f'){
       if(document.fullscreenElement) document.exitFullscreen();
       else document.documentElement.requestFullscreen()
@@ -681,6 +599,7 @@ html.overview .slide figcaption b{font-size:11px; line-height:1.3}
     else if(k==='d'){ setTheme(theme==='dark'?'light':'dark') }
     else if(k==='o'){
       var i=current();
+      slides.forEach(function(s,n){ s.classList.toggle('here',n===i) });
       document.documentElement.classList.toggle('overview');
       if(!document.documentElement.classList.contains('overview')) slides[i].scrollIntoView();
     }

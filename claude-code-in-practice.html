@@ -2,187 +2,173 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
 <title>Questions, then checks, then context, then pipelines</title>
 <meta name="description" content="The person who built Claude Code teaches it as a ladder, not a feature list: start by asking the codebase questions, give the agent a way to grade its own work, place your context where it belongs, and only then wire it into everything else.">
 <style>
+@font-face{font-family:Bricolage; src:url(assets/fonts/bricolage.woff2) format("woff2");
+  font-weight:400 800; font-stretch:75% 100%; font-display:swap}
+@font-face{font-family:Literata; src:url(assets/fonts/literata.woff2) format("woff2");
+  font-weight:400 700; font-display:swap}
+@font-face{font-family:Literata; src:url(assets/fonts/literata-italic.woff2) format("woff2");
+  font-weight:400 700; font-style:italic; font-display:swap}
 *,*::before,*::after{box-sizing:border-box}
+/* --g --on --a --b --c --onc are the lesson's colourway, set inline on <body> (or on a cover) by
+   art.py. The tokens below are the calm half: paper, ink, and the two fixed diagram meanings.
+   --tint is how the paper picks up the lesson's hue without any page repeating the mix. */
 :root{
-  --void:#0B0E14; --surface:#121824; --surface-2:#1B2333; --line:#2A3446;
-  --ink:#E7EAF0; --muted:#8A94A8;
-  --signal:#5EEAD4; --interference:#E879A6; --sand:#F2D9A7;
+  --paper:#FFFFFF; --mix:7%; --ink:#15151C; --muted:#55555F;
+  --signal:#1F45C4; --interference:#C2301A; --sand:#8A5200;
+  --display:Bricolage,"Avenir Next Condensed","Helvetica Neue",Arial,sans-serif;
+  --serif:Literata,"Iowan Old Style",Georgia,serif;
   --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
-  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
-  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-  /* Prose stays near a comfortable line length; boxes/plates/lists are free to use much
-     more of a wide screen, since they don't suffer the way a long paragraph does. */
-  --measure:clamp(560px, 44vw, 900px);
-  --wide:clamp(680px, 66vw, 1360px);
+  --measure:clamp(560px,44vw,820px);
+  --wide:clamp(680px,72vw,1360px);
 }
-@media (prefers-color-scheme:light){
-  :root{
-    --void:#F5F7FA; --surface:#FFFFFF; --surface-2:#EDF1F6; --line:#D3DBE6;
-    --ink:#131A26; --muted:#5C6779;
-    --signal:#0B786B; --interference:#BA3A71; --sand:#856621;
-  }
+@media (prefers-color-scheme:dark){
+  :root{--paper:#121217; --mix:9%; --ink:#F4F4F8; --muted:#B0B0BD;
+        --signal:#8FB0FF; --interference:#FF9478; --sand:#FFCB57}
 }
 /* Explicit override for the deck's D-key toggle: wins over the media query either way
    because it's set after it and matches on attribute rather than system preference. */
-:root[data-theme="dark"]{
-  --void:#0B0E14; --surface:#121824; --surface-2:#1B2333; --line:#2A3446;
-  --ink:#E7EAF0; --muted:#8A94A8;
-  --signal:#5EEAD4; --interference:#E879A6; --sand:#F2D9A7;
-}
-:root[data-theme="light"]{
-  --void:#F5F7FA; --surface:#FFFFFF; --surface-2:#EDF1F6; --line:#D3DBE6;
-  --ink:#131A26; --muted:#5C6779;
-  --signal:#0B786B; --interference:#BA3A71; --sand:#856621;
-}
-html{-webkit-text-size-adjust:100%}
+:root[data-theme="dark"]{--paper:#121217; --mix:9%; --ink:#F4F4F8; --muted:#B0B0BD;
+  --signal:#8FB0FF; --interference:#FF9478; --sand:#FFCB57}
+:root[data-theme="light"]{--paper:#FFFFFF; --mix:7%; --ink:#15151C; --muted:#55555F;
+  --signal:#1F45C4; --interference:#C2301A; --sand:#8A5200}
 body{
+  --void:color-mix(in oklab,var(--g) var(--mix),var(--paper));
+  --surface:var(--void);
+  --surface-2:color-mix(in oklab,var(--g) 9%,color-mix(in oklab,var(--ink) 5%,var(--paper)));
+  --line:color-mix(in oklab,var(--ink) 34%,var(--void));
   margin:0; background:var(--void); color:var(--ink);
-  font-family:var(--serif); font-size:clamp(19px,1.05vw + 14px,22px); line-height:1.62;
+  font-family:var(--serif); font-size:clamp(18px,.55vw + 14px,22px); line-height:1.6;
   -webkit-font-smoothing:antialiased;
 }
+html{-webkit-text-size-adjust:100%}
+::selection{background:var(--g); color:var(--on)}
 .wrap{max-width:var(--measure); margin:0 auto; padding:0 22px}
-.wide{max-width:var(--wide); margin:0 auto; padding:0 22px}
+h1,h2,h3{font-family:var(--display); font-weight:800; font-stretch:82%; letter-spacing:-.022em;
+  line-height:1; margin:0; text-wrap:balance}
+p{margin:0 0 1.35em}
+a{color:inherit; text-underline-offset:.18em; text-decoration-thickness:.07em}
+a:focus-visible,button:focus-visible{outline:3px solid currentColor; outline-offset:4px}
+code{font-family:var(--mono); font-size:.84em; background:color-mix(in oklab,currentColor 11%,transparent);
+  padding:.08em .32em; border-radius:4px; overflow-wrap:anywhere}
+.art{display:block; width:100%; height:100%}
 
-/* ---- signature: the context rail ---- */
-.rail{position:fixed; left:0; top:0; bottom:0; width:3px; background:var(--line); z-index:50}
-.rail i{display:block; width:100%; height:0; background:var(--signal); transition:height .12s linear}
+/* ---- masthead: the cover ---- */
+.cover{background:var(--g); color:var(--on); display:grid; grid-template-columns:1.1fr .9fr; min-height:min(86vh,900px)}
+.cover>div{padding:clamp(28px,5vw,84px); display:flex; flex-direction:column; justify-content:center; gap:26px}
+.cover h1{font-size:clamp(40px,5.2vw,88px)}
+.cover p{margin:0; max-width:38em}
+.cover .standfirst{font-size:1.12em; line-height:1.5}
+.cover .audience{font-size:.88em}
+.home{display:inline-flex; align-items:center; gap:10px; font:700 17px/1 var(--display); text-decoration:none; margin-bottom:auto}
+.home img{display:block; width:30px; height:30px; border-radius:7px}
+.cover .meta{font:600 16px/1.3 var(--display); margin-top:auto}
+
+/* ---- progress rail ---- */
+.rail{position:fixed; left:0; top:0; bottom:0; width:6px; z-index:50}
+.rail i{display:block; width:100%; height:0; background:var(--g)}
 .rail.deep i{background:var(--interference)}
-.rail b{
-  position:absolute; left:12px; top:0; font:500 10px/1 var(--mono);
-  letter-spacing:.14em; text-transform:uppercase; color:var(--muted);
-  white-space:nowrap; transform:translateY(-50%); opacity:0; transition:opacity .2s
-}
+.rail b{position:absolute; left:16px; font:600 13px/1 var(--display); color:var(--muted);
+  white-space:nowrap; transform:translateY(-50%); opacity:0; transition:opacity .2s}
 .rail.on b{opacity:1}
-@media (max-width:820px){ .rail{display:none} }
-
-/* ---- masthead ---- */
-header{padding:16vh 0 9vh; border-bottom:1px solid var(--line)}
-.eyebrow{
-  font:500 11px/1 var(--mono); letter-spacing:.2em; text-transform:uppercase;
-  color:var(--signal); margin:0 0 26px
-}
-h1{
-  font-family:var(--mono); font-size:clamp(30px,5.6vw,52px); line-height:1.06;
-  letter-spacing:-.035em; font-weight:600; margin:0 0 26px; text-wrap:balance
-}
-.standfirst{font-size:21px; color:var(--ink); margin:0 0 22px}
-.audience{
-  font-family:var(--sans); font-size:13px; color:var(--muted);
-  border-left:2px solid var(--interference); padding-left:12px; margin:0
-}
+@media (max-width:1100px){.rail{display:none}}
 
 /* ---- concept sections ---- */
-section{padding:8vh 0 2vh; border-bottom:1px solid var(--line)}
-section:last-of-type{border-bottom:0}
-.bridge{
-  font-size:19px; color:var(--muted); font-style:italic;
-  max-width:var(--measure); margin:0 auto -3vh; padding:6vh 22px 0
-}
-.chead{margin-bottom:34px}
-.cnum{
-  font:500 11px/1 var(--mono); letter-spacing:.18em; text-transform:uppercase;
-  color:var(--muted); display:block; margin-bottom:12px
-}
-.cnum s{text-decoration:none; color:var(--interference)}
-/* A prerequisite taught by another lesson links there instead of being dragged in here. */
-.cnum a.out{color:var(--signal); text-decoration:none; border-bottom:1px solid var(--line)}
-.cnum a.out:hover{border-color:var(--signal)}
-h2{
-  font-family:var(--mono); font-size:clamp(23px,3.4vw,33px); line-height:1.14;
-  letter-spacing:-.03em; font-weight:600; margin:0 0 16px
-}
-.oneline{font-size:20px; color:var(--ink); margin:0}
-p{margin:0 0 30px}
+section{padding:clamp(64px,10vh,120px) 0 0}
+.bridge{font-size:1.1em; line-height:1.5; color:var(--muted); font-style:italic;
+  max-width:var(--measure); margin:clamp(64px,10vh,120px) auto 0; padding:0 22px}
+.bridge + section{padding-top:30px}
+.chead{margin-bottom:36px}
+.chead h2{font-size:clamp(34px,4.2vw,64px); margin-bottom:20px}
+.oneline{font-size:1.18em; line-height:1.45; margin:0 0 14px}
+.chain{font:500 16px/1.4 var(--display); color:var(--muted); margin:0}
+.chain a{color:var(--ink)}
 
 /* ---- numbers ---- */
-.figs{
-  display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
-  gap:1px; background:var(--line); border:1px solid var(--line);
-  border-radius:6px; overflow:hidden; margin:34px auto; max-width:var(--wide)
-}
-.fig{background:var(--surface); padding:18px 16px}
-.fig b{display:block; font:600 25px/1 var(--mono); letter-spacing:-.03em; color:var(--sand)}
-.fig i{display:block; font:400 11px/1 var(--mono); color:var(--muted); margin:6px 0 9px; font-style:normal}
-.fig span{font-family:var(--sans); font-size:12.5px; line-height:1.4; color:var(--muted)}
+.figs{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:10px;
+  margin:44px auto; padding:0 22px; max-width:var(--wide)}
+.fig{background:var(--surface-2); padding:22px 22px 24px; border-radius:12px}
+.fig:first-child{background:var(--g); color:var(--on)}
+.fig b{display:block; font:800 clamp(30px,2.9vw,46px)/1 var(--display); font-stretch:80%; letter-spacing:-.02em}
+.fig i{display:block; font:700 16px/1.2 var(--display); margin-top:4px; font-style:normal}
+.fig i:empty{display:none}
+.fig span{display:block; font:500 16px/1.4 var(--display); margin-top:12px}
 
 /* ---- diagrams ---- */
-figure{margin:44px auto; max-width:var(--wide); padding:0 22px}
-.plate{background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:26px 24px 20px; overflow-x:auto}
-/* Below ~470px the diagrams would shrink until their labels overflow their own boxes,
-   so they scroll inside the plate instead of becoming illegible. SVG text scales with
-   the plate (vector, not raster), so the cap is set high to fill the wide-page plate
-   and keep labels legible rather than near-1:1 with their viewBox. */
-.plate svg{display:block; width:100%; min-width:420px; max-width:820px; margin:0 auto; height:auto; overflow:visible}
-/* A source chart is a citation, not a themed diagram — it keeps its own baked-in
-   background, so it gets a thin frame instead of the SVG plate's padding. */
-.plate.photo{padding:0}
-.plate.photo img{display:block; width:100%; height:auto; border-radius:7px}
-.d-label{font:400 10px var(--mono); fill:var(--muted); letter-spacing:.08em}
-.d-num{font:600 11px var(--mono); fill:var(--sand); letter-spacing:.04em}
-.d-node{font:500 12px var(--mono); fill:var(--ink)}
-.d-fix{font:600 12px var(--mono); fill:var(--signal)}
-figcaption{margin-top:16px}
-figcaption b{display:block; font-family:var(--mono); font-size:14px; font-weight:600; margin-bottom:6px}
-figcaption span{display:block; font-family:var(--sans); font-size:13.5px; line-height:1.5; color:var(--muted)}
+figure{margin:56px auto; max-width:var(--wide); padding:0 22px}
+figcaption{margin-bottom:20px; max-width:46em}
+figcaption b{display:block; font:800 clamp(22px,2vw,30px)/1.1 var(--display); font-stretch:84%; letter-spacing:-.015em; margin-bottom:8px}
+figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--muted)}
+.plate{border-top:3px solid var(--ink); border-bottom:1px solid var(--line); padding:34px 0 30px; overflow-x:auto}
+/* Below ~470px the diagrams would shrink until their labels overflow their own boxes, so they
+   scroll inside the plate instead. SVG text scales with the plate, so the cap is set high. */
+.plate svg{display:block; width:100%; min-width:420px; max-width:940px; margin:0 auto; height:auto; overflow:visible}
+/* A source chart is a citation, not a themed diagram: it keeps its own baked-in background. */
+.plate.photo{padding:0; border:0}
+.plate.photo img{display:block; width:100%; height:auto; border-radius:12px}
+.d-label{font:500 11px var(--display); fill:color-mix(in oklab,var(--ink) 82%,var(--void)); letter-spacing:.01em}
+.d-num{font:700 12px var(--display); fill:var(--sand)}
+.d-node{font:600 12.5px var(--display); fill:var(--ink)}
+.d-fix{font:700 12.5px var(--display); fill:var(--signal)}
 
 /* ---- analogy ---- */
-.analogy{max-width:var(--wide); margin:38px auto; padding:0 22px}
-.analogy q{
-  display:block; font-size:23px; line-height:1.4; quotes:none;
-  border-left:2px solid var(--signal); padding-left:20px
-}
-.analogy p{font-family:var(--sans); font-size:14px; color:var(--muted); margin:14px 0 0 22px}
+.analogy{background:var(--c); color:var(--onc); margin:64px 0; padding:clamp(44px,8vh,90px) 22px}
+.analogy>*{max-width:var(--wide); margin:0 auto; display:block}
+.analogy q{quotes:none; font:700 clamp(27px,3.3vw,52px)/1.12 var(--display); font-stretch:86%; letter-spacing:-.018em; text-wrap:balance}
+.analogy p{margin-top:24px; font-size:1em}
 
 /* ---- practice ---- */
-.do{max-width:var(--wide); margin:40px auto 0; padding:24px; background:var(--surface-2); border-radius:8px}
-.do h3{font:500 11px/1 var(--mono); letter-spacing:.2em; text-transform:uppercase; color:var(--signal); margin:0 0 16px}
-.do ul{margin:0; padding:0; list-style:none}
-.do li{font-family:var(--sans); font-size:15px; line-height:1.5; padding:0 0 0 22px; margin-bottom:12px; position:relative}
-.do li:last-child{margin-bottom:0}
-.do li::before{content:"\2192"; position:absolute; left:0; color:var(--interference); font-family:var(--mono)}
-
-code{font-family:var(--mono); font-size:.86em; background:var(--surface-2); padding:.1em .35em; border-radius:4px}
-a.ref{color:inherit; text-decoration:none; border-bottom:1px solid var(--signal)}
-a.ref:hover{color:var(--signal)}
+.do{max-width:var(--wide); margin:56px auto 0; padding:0 22px}
+.do>div{background:var(--g); color:var(--on); padding:clamp(26px,3.4vw,52px); border-radius:16px}
+.do h3{font-size:clamp(28px,2.8vw,42px); margin-bottom:24px}
+.do ul{margin:0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr)); gap:0 48px}
+.do li{font:500 18px/1.42 var(--display); padding:16px 0 16px 38px; position:relative;
+  border-top:1px solid color-mix(in oklab,var(--on) 40%,var(--g))}
+.tickbox{position:absolute; left:0; top:17px; width:22px; height:22px}
 
 /* ---- source ---- */
-.src{max-width:var(--wide); margin:26px auto 0; padding:0 22px}
-.src a{
-  font:400 12px var(--mono); color:var(--muted); text-decoration:none;
-  border-bottom:1px solid var(--line)
-}
-.src a:hover{color:var(--signal); border-color:var(--signal)}
-.src a + a{display:table; margin-top:8px}
-.src a + a::before{content:"+ "}
+.src{max-width:var(--wide); margin:26px auto 0; padding:0 22px; display:grid; gap:6px; justify-items:start}
+.src a{font:500 15px/1.4 var(--display); color:var(--muted)}
+.src a:hover{color:var(--ink)}
 
 /* ---- closing ---- */
-.close{padding:10vh 0 14vh}
-.close h2{color:var(--signal)}
-footer{border-top:1px solid var(--line); padding:34px 0; font:400 12px var(--mono); color:var(--muted)}
-footer a{color:var(--muted)}
-
-a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-offset:3px}
+.close{background:var(--g); color:var(--on); margin-top:clamp(80px,12vh,140px); display:grid; grid-template-columns:.8fr 1.2fr}
+.close>div{padding:clamp(48px,8vw,120px) clamp(28px,5vw,84px)}
+.close h2{font-size:clamp(36px,4.6vw,76px); margin-bottom:24px}
+.close p{font-size:1.12em; max-width:36em; margin:0 0 30px}
+.close .art{max-height:640px}
+.go{display:inline-flex; align-items:center; gap:9px; font:700 17px/1 var(--display); text-decoration:none;
+  padding:14px 20px; border-radius:999px; border:2px solid currentColor; transition:background .2s,color .2s}
+.go svg{width:15px; height:15px}
+.go-read{background:var(--on); color:var(--g); border-color:var(--on)}
+.go-read:hover{background:transparent; color:var(--on)}
+.go-deck:hover{background:var(--on); color:var(--g)}
+.goes{display:flex; flex-wrap:wrap; gap:10px}
+@media (max-width:820px){
+  .cover,.close{grid-template-columns:1fr; min-height:0}
+  .cover .art{height:74vw; order:-1}
+  .close .art{display:none}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important; scroll-behavior:auto!important}}
 </style>
 </head>
-<body>
-<div class="rail" id="rail"><i></i><b></b></div>
-<header><div class='wrap'>
-<p class="eyebrow">Working with a coding agent</p>
-<h1>Questions, then checks, then context, then pipelines</h1>
-<p class="standfirst">The person who built Claude Code teaches it as a ladder, not a feature list: start by asking the codebase questions, give the agent a way to grade its own work, place your context where it belongs, and only then wire it into everything else.</p>
-<p class="audience">You have a coding agent installed, you're getting mixed results out of it, and you want the progression its own author recommends rather than a pile of tips.</p>
-</div></header>
+<body style="--g:#2743D2;--on:#FFFFFF;--a:#FF6A48;--b:#FFC93D;--c:#0D1650;--onc:#EAEEFF">
+<div class="rail" id="rail"><i></i></div>
+<header class="cover"><div><a class="home" href="index.html"><img src="assets/favicon.svg" alt="">Lessons</a>
+<h1>Questions, then checks, then context, then pipelines</h1><p class="standfirst">The person who built Claude Code teaches it as a ladder, not a feature list: start by asking the codebase questions, give the agent a way to grade its own work, place your context where it belongs, and only then wire it into everything else.</p>
+<p class="audience"><strong>For you if:</strong> You have a coding agent installed, you're getting mixed results out of it, and you want the progression its own author recommends rather than a pile of tips.</p>
+<p class="meta">Working with a coding agent, 5 concepts</p>
+</div><svg class="art" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><rect x="0" y="620" width="800" height="180" rx="0" fill="var(--c)"/></g><g class="sh" style="--i:1"><rect x="200" y="460" width="600" height="170" rx="0" fill="var(--a)"/></g><g class="sh" style="--i:2"><rect x="400" y="300" width="400" height="170" rx="0" fill="var(--b)"/></g><g class="sh" style="--i:3"><rect x="600" y="140" width="200" height="170" rx="0" fill="var(--c)"/></g><g class="sh" style="--i:4"><circle cx="94" cy="526" r="94" fill="var(--b)"/></g><g class="sh" style="--i:5"><circle cx="300" cy="385" r="75" fill="var(--c)"/></g><g class="sh" style="--i:6"><circle cx="500" cy="240" r="60" fill="var(--a)"/></g><g class="sh" style="--i:7"><circle cx="700" cy="92" r="48" fill="var(--b)"/></g></svg></header>
 <section id="codebase-qa-first">
 <div class="wrap"><div class="chead">
-<span class="cnum">1 / 5 &middot; start here</span>
 <h2>Start with codebase Q&amp;A</h2>
 <p class="oneline">Before letting an agent edit anything, use it to ask questions about the codebase — it answers by exploring the repo the way an engineer would, and asking teaches you where its competence ends.</p>
+<p class="chain">Concept 1 of 5. Start here, nothing needed first.</p>
 </div></div>
 <div class="wrap">
 <p>Boris, who built Claude Code, gives this as his first recommendation in his Claude Code talk at Anthropic's Code w/ Claude (the video is a re-upload of that conference session). A free-form agent opens on an empty prompt bar and it is not obvious what to type. Questions are the answer, because a question is the one request where a wrong answer costs nothing — no diff to review, no state changed.</p>
@@ -193,10 +179,10 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
 <div class="figs">
 <div class="fig"><b>2-3</b><i>weeks</i><span>technical onboarding at Anthropic, before</span></div>
 <div class="fig"><b>2-3</b><i>days</i><span>technical onboarding at Anthropic, after</span></div>
-<div class="fig"><b>~80</b><i>%</i><span>technical staff at Anthropic using Claude Code daily, as of the talk</span></div>
+<div class="fig"><b>~80%</b><i></i><span>technical staff at Anthropic using Claude Code daily, as of the talk</span></div>
 <div class="fig"><b>15</b><i>arguments</i><span>his example of a function whose history only git log can explain</span></div>
 </div>
-<figure><div class="plate"><svg viewBox="0 0 500 210" role="img"
+<figure><figcaption><b>How a question gets answered</b><span>A search returns matches. The agent returns the chain that explains them.</span></figcaption><div class="plate"><svg viewBox="0 0 500 210" role="img"
   aria-label="A question, why does this function have fifteen arguments, sent two ways. Text search returns only the line where the function is defined. The agent instead runs grep for call sites, reads git blame and log for the commits that added each argument, and fetches the issues those commits link to, then returns a synthesized history.">
   <text x="0" y="14" class="d-label">&#8220;why does this function have 15 arguments?&#8221;</text>
 
@@ -220,22 +206,22 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
 
   <text x="230" y="170" class="d-fix">nothing prompts it to use git &#8212; it knows</text>
   <text x="0" y="196" class="d-label">Onboarding at Anthropic: 2&#8211;3 weeks &#8594; 2&#8211;3 days.</text>
-</svg></div><figcaption><b>How a question gets answered</b><span>A search returns matches. The agent returns the chain that explains them.</span></figcaption></figure>
-<div class="do"><h3>What to do</h3><ul>
-<li>Make the first session on any unfamiliar repo a question session — edit nothing.</li>
-<li>Ask about usage, not just definitions: how is this instantiated, where is this called.</li>
-<li>Ask about history — why an argument exists, who added it, what issue it links to.</li>
-<li>When onboarding a teammate, have them start here rather than with tools or edits.</li>
-<li>Track which questions get one-shotted; that boundary is what tells you how to prompt.</li>
-</ul></div>
+</svg></div></figure>
+<div class="do"><div><h3>What to do</h3><ul>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Make the first session on any unfamiliar repo a question session — edit nothing.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Ask about usage, not just definitions: how is this instantiated, where is this called.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Ask about history — why an argument exists, who added it, what issue it links to.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>When onboarding a teammate, have them start here rather than with tools or edits.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Track which questions get one-shotted; that boundary is what tells you how to prompt.</li>
+</ul></div></div>
 <div class="src"><a href="https://www.youtube.com/watch?v=pQ6G9TQfGIA" target="_blank" rel="noopener">frugle &middot; Anthropic's FREE 24-Min Prompt Engineering Workshop (Beats Every $500 Course) &middot; 27:55 &#8599;</a></div>
 </section>
 <p class="bridge">Questions calibrate you on what the agent can do unaided. The moment you move from asking to building, the limit stops being its knowledge and starts being whether it can tell how the last attempt went.</p>
 <section id="checkable-oracle">
 <div class="wrap"><div class="chead">
-<span class="cnum">2 / 5 &middot; start here</span>
 <h2>Give it a way to check its work</h2>
 <p class="oneline">Hand the agent something that can objectively score its own output — a test suite, a screenshot, a simulator — and it stops needing you between attempts, because it can tell for itself whether the last one was closer.</p>
+<p class="chain">Concept 2 of 5. Start here, nothing needed first.</p>
 </div></div>
 <div class="wrap">
 <p>Boris, who built Claude Code, describes this as the workflow that separates a good result from a nearly correct one. Give the agent a mock and ask for the web UI and it gets close on the first attempt. The gap between close and right is not more instruction — it is more attempts, and attempts are only worth anything if something tells the agent which direction it moved in.</p>
@@ -249,7 +235,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
 <div class="fig"><b>2-3</b><i>iterations</i><span>from "pretty good" to "almost perfect", given a check</span></div>
 <div class="fig"><b>2-3x</b><i>quality</i><span>Boris's January 2026 claim for what a way to verify adds to the final result</span></div>
 </div>
-<figure><div class="plate"><svg viewBox="0 0 460 230" role="img"
+<figure><figcaption><b>Why one shot plateaus</b><span>Without a check, every extra attempt is another sample of the same guess. With one, each attempt starts from evidence about the last.</span></figcaption><div class="plate"><svg viewBox="0 0 460 230" role="img"
   aria-label="A chart with attempts on the horizontal axis (1, 2, 3) and closeness to the target on the vertical axis. Without a check, the curve rises to pretty good on the first attempt and stays flat across attempts two and three. With a check, it starts at the same point and climbs on each attempt, reaching almost perfect by the third.">
   <line x1="46" y1="26" x2="46" y2="170" stroke="var(--line)" stroke-width="1.5"/>
   <line x1="46" y1="170" x2="420" y2="170" stroke="var(--line)" stroke-width="1.5"/>
@@ -272,24 +258,24 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
   <text x="250" y="34" class="d-num">tests / screenshots</text>
 
   <text x="46" y="216" class="d-fix">the check is what turns a second attempt into progress</text>
-</svg></div><figcaption><b>Why one shot plateaus</b><span>Without a check, every extra attempt is another sample of the same guess. With one, each attempt starts from evidence about the last.</span></figcaption></figure>
-<div class="do"><h3>What to do</h3><ul>
-<li>Before prompting, ask what would tell the agent it got this wrong — then wire it up.</li>
-<li>Give UI work a screenshot tool (browser or simulator), not a written description.</li>
-<li>Give logic work a test command it can run itself, not a request to be careful.</li>
-<li>Say explicitly to iterate until the check passes, not to make one attempt.</li>
-<li>Turn the brief's definition of done into the check — a script, or a doc the draft is graded against.</li>
-<li>Don't write "double-check your work" — give it criteria it can pass or fail.</li>
-<li>Check in the tooling — an MCP server or script in the repo — so the loop is shared.</li>
-</ul></div>
+</svg></div></figure>
+<div class="do"><div><h3>What to do</h3><ul>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Before prompting, ask what would tell the agent it got this wrong — then wire it up.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Give UI work a screenshot tool (browser or simulator), not a written description.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Give logic work a test command it can run itself, not a request to be careful.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Say explicitly to iterate until the check passes, not to make one attempt.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Turn the brief's definition of done into the check — a script, or a doc the draft is graded against.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Don't write "double-check your work" — give it criteria it can pass or fail.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Check in the tooling — an MCP server or script in the repo — so the loop is shared.</li>
+</ul></div></div>
 <div class="src"><a href="https://www.youtube.com/watch?v=pQ6G9TQfGIA" target="_blank" rel="noopener">frugle &middot; Anthropic's FREE 24-Min Prompt Engineering Workshop (Beats Every $500 Course) &middot; 27:55 &#8599;</a><a href="https://www.youtube.com/watch?v=J9NQTYUP6k0" target="_blank" rel="noopener">Simon Scrapes &middot; How the Top 1% Use Claude Code Differently &middot; 18:09 &#8599;</a><a href="https://www.youtube.com/watch?v=YafF4wKPeJ0" target="_blank" rel="noopener">Better Stack &middot; Anthropic: "Your CLAUDE.md Is Making Claude Worse" &middot; 11:27 &#8599;</a></div>
 </section>
 <p class="bridge">A check tells the agent whether it hit the target. It says nothing about which target — that comes from the context you give it, and where you put that context decides who gets it and what it costs.</p>
 <section id="context-hierarchy">
 <div class="wrap"><div class="chead">
-<span class="cnum">3 / 5 &middot; start here</span>
 <h2>The context hierarchy</h2>
 <p class="oneline">Agent context is not one file but a stack of scopes — enterprise, user, project, directory — and the useful question about any piece of context is which scope owns it and whether it loads every session or only on demand.</p>
+<p class="chain">Concept 3 of 5. Start here, nothing needed first.</p>
 </div></div>
 <div class="wrap">
 <p>Boris's framing in his Claude Code talk is that the more context the agent has, the better its decisions, because an engineer working in a codebase carries a large amount of unwritten history that the agent starts without. But context is not free and not uniform, so the design question is placement: which scope owns this fact, and does it need to be present always or only sometimes.</p>
@@ -298,7 +284,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
 <p>The counterweight is cost. Everything in the always-loaded file is spent on every request, so his advice is to keep it as short as possible — common commands, the style guide, a few core files, architectural decisions — and to accept that a long one is usually not useful. When the matrix of options gets overwhelming, his recommended starting point is the shared project scope, because it is written once and everyone on the team gets the benefit. (Scope names and file locations are as of the talk; the shape of the hierarchy has been more stable than the specific paths.)</p>
 <p>Anthropic's docs describe a way to get on-demand loading inside a single CLAUDE.md rather than only between files: giving a rule a path glob means it stays unread until the agent actually touches a matching file, the same progressive-disclosure idea as a nested directory CLAUDE.md, just scoped finer. The rules folder this points at also follows symlinks, so one real folder can be shared into many repos instead of copied into each. And CLAUDE.md content wrapped in an HTML comment is never read into context at all — a place to leave yourself a note that costs nothing, as long as it's for you and not something the agent needs to act on.</p>
 </div>
-<figure><div class="plate"><svg viewBox="0 0 520 250" role="img"
+<figure><figcaption><b>Scope against load time</b><span>Both axes matter. Broad scope decides who gets it; load time decides what it costs.</span></figcaption><div class="plate"><svg viewBox="0 0 520 250" role="img"
   aria-label="A grid with two columns, loaded every session and loaded on demand, and rows for scope from enterprise down to directory. Enterprise policy, user global config and project CLAUDE.md sit in the always-loaded column. Nested directory CLAUDE.md files, slash commands and at-mentioned files sit in the on-demand column. A note marks the always-loaded column as paid on every request.">
   <text x="120" y="16" class="d-label">EVERY SESSION</text>
   <text x="330" y="16" class="d-label">ON DEMAND</text>
@@ -329,26 +315,26 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
 
   <path d="M110 220 H290" fill="none" stroke="var(--interference)" stroke-width="1.5"/>
   <text x="110" y="240" class="d-fix">this column is paid for on every request &#8212; keep it short</text>
-</svg></div><figcaption><b>Scope against load time</b><span>Both axes matter. Broad scope decides who gets it; load time decides what it costs.</span></figcaption></figure>
-<div class="do"><h3>What to do</h3><ul>
-<li>Put team-wide facts in the project file and check it in; keep personal ones local.</li>
-<li>Move anything only relevant to one subtree into a CLAUDE.md inside that subtree.</li>
-<li>Scope a rules file to a path glob (e.g. source/api/**) so it only unwraps when the agent actually works in that path, instead of always-loaded prose.</li>
-<li>Symlink one shared rules folder into every repo instead of copying it — one source of truth, still scoped per project.</li>
-<li>Leave notes to yourself in HTML comments inside CLAUDE.md — Claude spends zero tokens reading them, so they don't compete with the always-loaded budget.</li>
-<li>Turn a repeated multi-step prompt into a slash command instead of always-loaded prose.</li>
-<li>Use enterprise scope for pre-approved commands and hard blocks, not for advice.</li>
-<li>Check in the MCP config so a teammate's first session already has the team's tools.</li>
-<li>Re-read the always-loaded file periodically and cut anything not earning its tokens.</li>
-</ul></div>
+</svg></div></figure>
+<div class="do"><div><h3>What to do</h3><ul>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Put team-wide facts in the project file and check it in; keep personal ones local.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Move anything only relevant to one subtree into a CLAUDE.md inside that subtree.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Scope a rules file to a path glob (e.g. source/api/**) so it only unwraps when the agent actually works in that path, instead of always-loaded prose.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Symlink one shared rules folder into every repo instead of copying it — one source of truth, still scoped per project.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Leave notes to yourself in HTML comments inside CLAUDE.md — Claude spends zero tokens reading them, so they don't compete with the always-loaded budget.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Turn a repeated multi-step prompt into a slash command instead of always-loaded prose.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Use enterprise scope for pre-approved commands and hard blocks, not for advice.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Check in the MCP config so a teammate's first session already has the team's tools.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Re-read the always-loaded file periodically and cut anything not earning its tokens.</li>
+</ul></div></div>
 <div class="src"><a href="https://www.youtube.com/watch?v=pQ6G9TQfGIA" target="_blank" rel="noopener">frugle &middot; Anthropic's FREE 24-Min Prompt Engineering Workshop (Beats Every $500 Course) &middot; 27:55 &#8599;</a></div>
 </section>
 <p class="bridge">Once the context and the checks live in the repo rather than in your head, a run no longer needs you sitting in front of it — which is the precondition for running it somewhere other than your terminal.</p>
 <section id="agent-as-unix-utility">
 <div class="wrap"><div class="chead">
-<span class="cnum">4 / 5 &middot; start here</span>
 <h2>A super intelligent Unix utility</h2>
 <p class="oneline">Run the agent headless with a prompt in and structured data out, and it stops being an app you sit in front of — it becomes a filter you can put in the middle of any pipeline.</p>
+<p class="chain">Concept 4 of 5. Start here, nothing needed first.</p>
 </div></div>
 <div class="wrap">
 <p>The interactive terminal session is the visible half of the product. The other half is the same engine with no interface: a prompt goes in as an argument, the answer comes back on stdout. Boris, who built Claude Code, points out this is not a lesser mode — it is exactly what the interactive tool is built on, exposed for you to build on too.</p>
@@ -356,7 +342,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
 <p>That is the whole Unix argument applied to a model: a program that reads a stream and writes a stream can be inserted anywhere in a chain without the chain knowing what it is. His examples are the ones you would expect from that framing — running it in CI, using it in incident response, handing it a giant log and asking what is interesting about it — and he is explicit that this is unexplored ground rather than a settled pattern.</p>
 <p>The constraint that makes it usable unattended is the allowed tool list. A headless run has nobody to approve anything, so what it is permitted to do has to be decided up front and passed in with the prompt. (The flags and the SDK's packaging have changed since the talk; the prompt-in, structured-data-out shape is the durable part.)</p>
 </div>
-<figure><div class="plate"><svg viewBox="0 0 520 210" role="img"
+<figure><figcaption><b>Terminus versus stage</b><span>Prose output ends the chain. Structured output puts the agent in the middle of one.</span></figcaption><div class="plate"><svg viewBox="0 0 520 210" role="img"
   aria-label="Two pipelines. In the first, a command feeds an interactive agent session which produces prose that a human reads, ending the chain. In the second, a command pipes into a headless agent run with an allowed tool list, which emits JSON that flows into jq and then into a downstream job such as CI or an alert.">
   <text x="0" y="14" class="d-label">INTERACTIVE</text>
   <rect x="0" y="24" width="90" height="30" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
@@ -383,30 +369,30 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
   <text x="398" y="134" class="d-node">CI, next job</text>
 
   <text x="0" y="180" class="d-fix">same engine &#8212; the difference is who reads the output</text>
-</svg></div><figcaption><b>Terminus versus stage</b><span>Prose output ends the chain. Structured output puts the agent in the middle of one.</span></figcaption></figure>
+</svg></div></figure>
 <div class="analogy"><q>It's sort of this new idea. It's like a super intelligent Unix utility. You give it a prompt, it gives you JSON.</q><p>It sets the expectation correctly: not an assistant you converse with, but a filter with a contract — and filters are things you compose, schedule, and put in CI without watching them.</p></div>
-<div class="do"><h3>What to do</h3><ul>
-<li>Run the agent headless with a prompt argument the next time you would have opened a REPL for a one-shot question.</li>
-<li>Ask for structured output whenever something downstream will read the result.</li>
-<li>Pipe the input in rather than describing it — a log, a diff, a status output.</li>
-<li>Pass an explicit allowed-tools list for anything running unattended.</li>
-<li>Look at your existing scripts for a step that fails because it needs judgment; that step is the candidate.</li>
-</ul></div>
+<div class="do"><div><h3>What to do</h3><ul>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Run the agent headless with a prompt argument the next time you would have opened a REPL for a one-shot question.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Ask for structured output whenever something downstream will read the result.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Pipe the input in rather than describing it — a log, a diff, a status output.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Pass an explicit allowed-tools list for anything running unattended.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Look at your existing scripts for a step that fails because it needs judgment; that step is the candidate.</li>
+</ul></div></div>
 <div class="src"><a href="https://www.youtube.com/watch?v=pQ6G9TQfGIA" target="_blank" rel="noopener">frugle &middot; Anthropic's FREE 24-Min Prompt Engineering Workshop (Beats Every $500 Course) &middot; 27:55 &#8599;</a></div>
 </section>
 <p class="bridge">And once a run is something you launch rather than something you attend, the obvious next question is how many you can have going at once — which is where the ceiling turns out to be isolation, not the tool.</p>
 <section id="parallel-worktree-agents">
 <div class="wrap"><div class="chead">
-<span class="cnum">5 / 5 &middot; start here</span>
 <h2>One session, one assignment</h2>
 <p class="oneline">Worktree-isolated sessions let several agents work at once without their changes mixing — but only if each session gets one clear job, or you end up with a pile of tangled work to sort out at the end of the day.</p>
+<p class="chain">Concept 5 of 5. Start here, nothing needed first.</p>
 </div></div>
 <div class="wrap">
 <p>Running several agent sessions at once is only useful if the isolation is real: with worktree isolation, each session gets its own context and its own set of changes, so a debugging session and a copy-editing session don't collide on the same files. That mechanical guarantee is what makes parallel work safe to attempt at all.</p>
 <p>What makes it actually productive is scoping each session like a separate hire: the bug session gets the root cause, the files touched, and what to check in the diff; the copy session gets a before/after and why the new version is clearer; the sales session gets the objection it was solving for and what to review before recording. Different job, same project context, one specific handoff shape per session.</p>
 <p>The failure mode this avoids is spraying work across a repo and ending the day with a single giant, tangled set of changes nobody wants to review. Isolation plus a scoped handoff turns 'several things happened' into several small packets you can inspect, accept, revise, or reject independently.</p>
 </div>
-<figure><div class="plate"><svg viewBox="0 0 460 180" role="img"
+<figure><figcaption><b>Three jobs, three isolated sessions</b><span>Same project context, separate worktrees — each comes back as one reviewable packet instead of one tangled pile.</span></figcaption><div class="plate"><svg viewBox="0 0 460 180" role="img"
   aria-label="Three parallel agent sessions, each in its own worktree, working on different jobs: a bug fix, a landing page hero rewrite, and a sales demo script. Each returns a separate reviewable packet.">
   <rect x="150" y="4" width="160" height="26" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
   <text x="230" y="21" class="d-label" text-anchor="middle">same project context</text>
@@ -435,16 +421,15 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
   <text x="390" y="134" class="d-fix" text-anchor="middle">script draft</text>
 
   <text x="0" y="176" class="d-label">three separate packets &#8212; reviewed and merged independently</text>
-</svg></div><figcaption><b>Three jobs, three isolated sessions</b><span>Same project context, separate worktrees — each comes back as one reviewable packet instead of one tangled pile.</span></figcaption></figure>
-<div class="do"><h3>What to do</h3><ul>
-<li>Before starting parallel sessions, write one specific handoff format per session — what it should come back with, not just what it should do.</li>
-<li>Mix job types across sessions (bug fix, copy, sales asset) rather than three variations on the same task — that's what actually benefits from isolation.</li>
-<li>Review and merge each session's output separately; don't let three sessions' changes pile up before you look at any of them.</li>
-</ul></div>
+</svg></div></figure>
+<div class="do"><div><h3>What to do</h3><ul>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Before starting parallel sessions, write one specific handoff format per session — what it should come back with, not just what it should do.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Mix job types across sessions (bug fix, copy, sales asset) rather than three variations on the same task — that's what actually benefits from isolation.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Review and merge each session's output separately; don't let three sessions' changes pile up before you look at any of them.</li>
+</ul></div></div>
 <div class="src"><a href="https://www.youtube.com/watch?v=SkY-tR9kf-k" target="_blank" rel="noopener">Greg Isenberg &middot; Claude Code New Features, Explained &middot; 48:10 &#8599;</a></div>
 </section>
-<div class="close"><div class="wrap"><h2>The ladder is the point</h2><p>Every rung buys the next one. Questions teach you where the agent's competence ends, so you know what to delegate. A checkable target lets it close that gap itself, two or three iterations at a time. Context placed at the right scope makes the target correct without being re-explained every session. And an agent that needs neither your explanation nor your approval is one you can pipe, schedule, and run several of at once. Skipping to the last rung is how people end up with an expensive autocomplete.</p></div></div>
-<footer><div class="wrap">Built from short-form video. <a href="index.html">All lessons</a></div></footer>
+<div class="close"><svg class="art" viewBox="380 360 420 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><rect x="0" y="620" width="800" height="180" rx="0" fill="var(--c)"/></g><g class="sh" style="--i:1"><rect x="200" y="460" width="600" height="170" rx="0" fill="var(--a)"/></g><g class="sh" style="--i:2"><rect x="400" y="300" width="400" height="170" rx="0" fill="var(--b)"/></g><g class="sh" style="--i:3"><rect x="600" y="140" width="200" height="170" rx="0" fill="var(--c)"/></g><g class="sh" style="--i:4"><circle cx="94" cy="526" r="94" fill="var(--b)"/></g><g class="sh" style="--i:5"><circle cx="300" cy="385" r="75" fill="var(--c)"/></g><g class="sh" style="--i:6"><circle cx="500" cy="240" r="60" fill="var(--a)"/></g><g class="sh" style="--i:7"><circle cx="700" cy="92" r="48" fill="var(--b)"/></g></svg><div><h2>The ladder is the point</h2><p>Every rung buys the next one. Questions teach you where the agent's competence ends, so you know what to delegate. A checkable target lets it close that gap itself, two or three iterations at a time. Context placed at the right scope makes the target correct without being re-explained every session. And an agent that needs neither your explanation nor your approval is one you can pipe, schedule, and run several of at once. Skipping to the last rung is how people end up with an expensive autocomplete.</p><div class="goes"><a class="go go-read" href="claude-code-in-practice-deck.html">Present it <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2 14 8 3.5 14z" fill="currentColor"/></svg></a><a class="go go-deck" href="index.html">All lessons <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a></div></div></div>
 <script>
 (function(){
   var r=document.getElementById('rail'),f=r.firstElementChild,t=r.lastElementChild;
@@ -453,9 +438,11 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
         m=(h.scrollHeight-h.clientHeight)||1,
         p=Math.min(1,Math.max(0,(h.scrollTop||document.body.scrollTop)/m));
     f.style.height=(p*100)+'%';
-    t.style.top=(4+p*92)+'%';
-    t.textContent=p<0.72?'smart zone':'dumb zone';
-    r.classList.toggle('deep',p>=0.72);
+    if(t!==f){
+      t.style.top=(4+p*92)+'%';
+      t.textContent=p<0.72?'smart zone':'dumb zone';
+      r.classList.toggle('deep',p>=0.72);
+    }
     r.classList.toggle('on',p>0.02);
   }
   addEventListener('scroll',u,{passive:true}); addEventListener('resize',u); u();

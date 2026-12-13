@@ -2,200 +2,191 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
 <title>Lessons</title>
+<meta name="description" content="Short-form video, taken apart and put back together as lessons.">
 <style>
+@font-face{font-family:Bricolage; src:url(assets/fonts/bricolage.woff2) format("woff2");
+  font-weight:400 800; font-stretch:75% 100%; font-display:swap}
+@font-face{font-family:Literata; src:url(assets/fonts/literata.woff2) format("woff2");
+  font-weight:400 700; font-display:swap}
+@font-face{font-family:Literata; src:url(assets/fonts/literata-italic.woff2) format("woff2");
+  font-weight:400 700; font-style:italic; font-display:swap}
 *,*::before,*::after{box-sizing:border-box}
+/* --g --on --a --b --c --onc are the lesson's colourway, set inline on <body> (or on a cover) by
+   art.py. The tokens below are the calm half: paper, ink, and the two fixed diagram meanings.
+   --tint is how the paper picks up the lesson's hue without any page repeating the mix. */
 :root{
-  --void:#0B0E14; --surface:#121824; --surface-2:#1B2333; --line:#2A3446;
-  --ink:#E7EAF0; --muted:#8A94A8;
-  --signal:#5EEAD4; --interference:#E879A6; --sand:#F2D9A7;
+  --paper:#FFFFFF; --mix:7%; --ink:#15151C; --muted:#55555F;
+  --signal:#1F45C4; --interference:#C2301A; --sand:#8A5200;
+  --display:Bricolage,"Avenir Next Condensed","Helvetica Neue",Arial,sans-serif;
+  --serif:Literata,"Iowan Old Style",Georgia,serif;
   --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
-  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
-  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-  /* Prose stays near a comfortable line length; boxes/plates/lists are free to use much
-     more of a wide screen, since they don't suffer the way a long paragraph does. */
-  --measure:clamp(560px, 44vw, 900px);
-  --wide:clamp(680px, 66vw, 1360px);
+  --measure:clamp(560px,44vw,820px);
+  --wide:clamp(680px,72vw,1360px);
 }
-@media (prefers-color-scheme:light){
-  :root{
-    --void:#F5F7FA; --surface:#FFFFFF; --surface-2:#EDF1F6; --line:#D3DBE6;
-    --ink:#131A26; --muted:#5C6779;
-    --signal:#0B786B; --interference:#BA3A71; --sand:#856621;
-  }
+@media (prefers-color-scheme:dark){
+  :root{--paper:#121217; --mix:9%; --ink:#F4F4F8; --muted:#B0B0BD;
+        --signal:#8FB0FF; --interference:#FF9478; --sand:#FFCB57}
 }
 /* Explicit override for the deck's D-key toggle: wins over the media query either way
    because it's set after it and matches on attribute rather than system preference. */
-:root[data-theme="dark"]{
-  --void:#0B0E14; --surface:#121824; --surface-2:#1B2333; --line:#2A3446;
-  --ink:#E7EAF0; --muted:#8A94A8;
-  --signal:#5EEAD4; --interference:#E879A6; --sand:#F2D9A7;
-}
-:root[data-theme="light"]{
-  --void:#F5F7FA; --surface:#FFFFFF; --surface-2:#EDF1F6; --line:#D3DBE6;
-  --ink:#131A26; --muted:#5C6779;
-  --signal:#0B786B; --interference:#BA3A71; --sand:#856621;
-}
-html{-webkit-text-size-adjust:100%}
+:root[data-theme="dark"]{--paper:#121217; --mix:9%; --ink:#F4F4F8; --muted:#B0B0BD;
+  --signal:#8FB0FF; --interference:#FF9478; --sand:#FFCB57}
+:root[data-theme="light"]{--paper:#FFFFFF; --mix:7%; --ink:#15151C; --muted:#55555F;
+  --signal:#1F45C4; --interference:#C2301A; --sand:#8A5200}
 body{
+  --void:color-mix(in oklab,var(--g) var(--mix),var(--paper));
+  --surface:var(--void);
+  --surface-2:color-mix(in oklab,var(--g) 9%,color-mix(in oklab,var(--ink) 5%,var(--paper)));
+  --line:color-mix(in oklab,var(--ink) 34%,var(--void));
   margin:0; background:var(--void); color:var(--ink);
-  font-family:var(--serif); font-size:clamp(19px,1.05vw + 14px,22px); line-height:1.62;
+  font-family:var(--serif); font-size:clamp(18px,.55vw + 14px,22px); line-height:1.6;
   -webkit-font-smoothing:antialiased;
 }
+html{-webkit-text-size-adjust:100%}
+::selection{background:var(--g); color:var(--on)}
 .wrap{max-width:var(--measure); margin:0 auto; padding:0 22px}
-.wide{max-width:var(--wide); margin:0 auto; padding:0 22px}
+h1,h2,h3{font-family:var(--display); font-weight:800; font-stretch:82%; letter-spacing:-.022em;
+  line-height:1; margin:0; text-wrap:balance}
+p{margin:0 0 1.35em}
+a{color:inherit; text-underline-offset:.18em; text-decoration-thickness:.07em}
+a:focus-visible,button:focus-visible{outline:3px solid currentColor; outline-offset:4px}
+code{font-family:var(--mono); font-size:.84em; background:color-mix(in oklab,currentColor 11%,transparent);
+  padding:.08em .32em; border-radius:4px; overflow-wrap:anywhere}
+.art{display:block; width:100%; height:100%}
 
-/* ---- signature: the context rail ---- */
-.rail{position:fixed; left:0; top:0; bottom:0; width:3px; background:var(--line); z-index:50}
-.rail i{display:block; width:100%; height:0; background:var(--signal); transition:height .12s linear}
+/* ---- masthead: the cover ---- */
+.cover{background:var(--g); color:var(--on); display:grid; grid-template-columns:1.1fr .9fr; min-height:min(86vh,900px)}
+.cover>div{padding:clamp(28px,5vw,84px); display:flex; flex-direction:column; justify-content:center; gap:26px}
+.cover h1{font-size:clamp(40px,5.2vw,88px)}
+.cover p{margin:0; max-width:38em}
+.cover .standfirst{font-size:1.12em; line-height:1.5}
+.cover .audience{font-size:.88em}
+.home{display:inline-flex; align-items:center; gap:10px; font:700 17px/1 var(--display); text-decoration:none; margin-bottom:auto}
+.home img{display:block; width:30px; height:30px; border-radius:7px}
+.cover .meta{font:600 16px/1.3 var(--display); margin-top:auto}
+
+/* ---- progress rail ---- */
+.rail{position:fixed; left:0; top:0; bottom:0; width:6px; z-index:50}
+.rail i{display:block; width:100%; height:0; background:var(--g)}
 .rail.deep i{background:var(--interference)}
-.rail b{
-  position:absolute; left:12px; top:0; font:500 10px/1 var(--mono);
-  letter-spacing:.14em; text-transform:uppercase; color:var(--muted);
-  white-space:nowrap; transform:translateY(-50%); opacity:0; transition:opacity .2s
-}
+.rail b{position:absolute; left:16px; font:600 13px/1 var(--display); color:var(--muted);
+  white-space:nowrap; transform:translateY(-50%); opacity:0; transition:opacity .2s}
 .rail.on b{opacity:1}
-@media (max-width:820px){ .rail{display:none} }
-
-/* ---- masthead ---- */
-header{padding:16vh 0 9vh; border-bottom:1px solid var(--line)}
-.eyebrow{
-  font:500 11px/1 var(--mono); letter-spacing:.2em; text-transform:uppercase;
-  color:var(--signal); margin:0 0 26px
-}
-h1{
-  font-family:var(--mono); font-size:clamp(30px,5.6vw,52px); line-height:1.06;
-  letter-spacing:-.035em; font-weight:600; margin:0 0 26px; text-wrap:balance
-}
-.standfirst{font-size:21px; color:var(--ink); margin:0 0 22px}
-.audience{
-  font-family:var(--sans); font-size:13px; color:var(--muted);
-  border-left:2px solid var(--interference); padding-left:12px; margin:0
-}
+@media (max-width:1100px){.rail{display:none}}
 
 /* ---- concept sections ---- */
-section{padding:8vh 0 2vh; border-bottom:1px solid var(--line)}
-section:last-of-type{border-bottom:0}
-.bridge{
-  font-size:19px; color:var(--muted); font-style:italic;
-  max-width:var(--measure); margin:0 auto -3vh; padding:6vh 22px 0
-}
-.chead{margin-bottom:34px}
-.cnum{
-  font:500 11px/1 var(--mono); letter-spacing:.18em; text-transform:uppercase;
-  color:var(--muted); display:block; margin-bottom:12px
-}
-.cnum s{text-decoration:none; color:var(--interference)}
-/* A prerequisite taught by another lesson links there instead of being dragged in here. */
-.cnum a.out{color:var(--signal); text-decoration:none; border-bottom:1px solid var(--line)}
-.cnum a.out:hover{border-color:var(--signal)}
-h2{
-  font-family:var(--mono); font-size:clamp(23px,3.4vw,33px); line-height:1.14;
-  letter-spacing:-.03em; font-weight:600; margin:0 0 16px
-}
-.oneline{font-size:20px; color:var(--ink); margin:0}
-p{margin:0 0 30px}
+section{padding:clamp(64px,10vh,120px) 0 0}
+.bridge{font-size:1.1em; line-height:1.5; color:var(--muted); font-style:italic;
+  max-width:var(--measure); margin:clamp(64px,10vh,120px) auto 0; padding:0 22px}
+.bridge + section{padding-top:30px}
+.chead{margin-bottom:36px}
+.chead h2{font-size:clamp(34px,4.2vw,64px); margin-bottom:20px}
+.oneline{font-size:1.18em; line-height:1.45; margin:0 0 14px}
+.chain{font:500 16px/1.4 var(--display); color:var(--muted); margin:0}
+.chain a{color:var(--ink)}
 
 /* ---- numbers ---- */
-.figs{
-  display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
-  gap:1px; background:var(--line); border:1px solid var(--line);
-  border-radius:6px; overflow:hidden; margin:34px auto; max-width:var(--wide)
-}
-.fig{background:var(--surface); padding:18px 16px}
-.fig b{display:block; font:600 25px/1 var(--mono); letter-spacing:-.03em; color:var(--sand)}
-.fig i{display:block; font:400 11px/1 var(--mono); color:var(--muted); margin:6px 0 9px; font-style:normal}
-.fig span{font-family:var(--sans); font-size:12.5px; line-height:1.4; color:var(--muted)}
+.figs{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:10px;
+  margin:44px auto; padding:0 22px; max-width:var(--wide)}
+.fig{background:var(--surface-2); padding:22px 22px 24px; border-radius:12px}
+.fig:first-child{background:var(--g); color:var(--on)}
+.fig b{display:block; font:800 clamp(30px,2.9vw,46px)/1 var(--display); font-stretch:80%; letter-spacing:-.02em}
+.fig i{display:block; font:700 16px/1.2 var(--display); margin-top:4px; font-style:normal}
+.fig i:empty{display:none}
+.fig span{display:block; font:500 16px/1.4 var(--display); margin-top:12px}
 
 /* ---- diagrams ---- */
-figure{margin:44px auto; max-width:var(--wide); padding:0 22px}
-.plate{background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:26px 24px 20px; overflow-x:auto}
-/* Below ~470px the diagrams would shrink until their labels overflow their own boxes,
-   so they scroll inside the plate instead of becoming illegible. SVG text scales with
-   the plate (vector, not raster), so the cap is set high to fill the wide-page plate
-   and keep labels legible rather than near-1:1 with their viewBox. */
-.plate svg{display:block; width:100%; min-width:420px; max-width:820px; margin:0 auto; height:auto; overflow:visible}
-/* A source chart is a citation, not a themed diagram — it keeps its own baked-in
-   background, so it gets a thin frame instead of the SVG plate's padding. */
-.plate.photo{padding:0}
-.plate.photo img{display:block; width:100%; height:auto; border-radius:7px}
-.d-label{font:400 10px var(--mono); fill:var(--muted); letter-spacing:.08em}
-.d-num{font:600 11px var(--mono); fill:var(--sand); letter-spacing:.04em}
-.d-node{font:500 12px var(--mono); fill:var(--ink)}
-.d-fix{font:600 12px var(--mono); fill:var(--signal)}
-figcaption{margin-top:16px}
-figcaption b{display:block; font-family:var(--mono); font-size:14px; font-weight:600; margin-bottom:6px}
-figcaption span{display:block; font-family:var(--sans); font-size:13.5px; line-height:1.5; color:var(--muted)}
+figure{margin:56px auto; max-width:var(--wide); padding:0 22px}
+figcaption{margin-bottom:20px; max-width:46em}
+figcaption b{display:block; font:800 clamp(22px,2vw,30px)/1.1 var(--display); font-stretch:84%; letter-spacing:-.015em; margin-bottom:8px}
+figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--muted)}
+.plate{border-top:3px solid var(--ink); border-bottom:1px solid var(--line); padding:34px 0 30px; overflow-x:auto}
+/* Below ~470px the diagrams would shrink until their labels overflow their own boxes, so they
+   scroll inside the plate instead. SVG text scales with the plate, so the cap is set high. */
+.plate svg{display:block; width:100%; min-width:420px; max-width:940px; margin:0 auto; height:auto; overflow:visible}
+/* A source chart is a citation, not a themed diagram: it keeps its own baked-in background. */
+.plate.photo{padding:0; border:0}
+.plate.photo img{display:block; width:100%; height:auto; border-radius:12px}
+.d-label{font:500 11px var(--display); fill:color-mix(in oklab,var(--ink) 82%,var(--void)); letter-spacing:.01em}
+.d-num{font:700 12px var(--display); fill:var(--sand)}
+.d-node{font:600 12.5px var(--display); fill:var(--ink)}
+.d-fix{font:700 12.5px var(--display); fill:var(--signal)}
 
 /* ---- analogy ---- */
-.analogy{max-width:var(--wide); margin:38px auto; padding:0 22px}
-.analogy q{
-  display:block; font-size:23px; line-height:1.4; quotes:none;
-  border-left:2px solid var(--signal); padding-left:20px
-}
-.analogy p{font-family:var(--sans); font-size:14px; color:var(--muted); margin:14px 0 0 22px}
+.analogy{background:var(--c); color:var(--onc); margin:64px 0; padding:clamp(44px,8vh,90px) 22px}
+.analogy>*{max-width:var(--wide); margin:0 auto; display:block}
+.analogy q{quotes:none; font:700 clamp(27px,3.3vw,52px)/1.12 var(--display); font-stretch:86%; letter-spacing:-.018em; text-wrap:balance}
+.analogy p{margin-top:24px; font-size:1em}
 
 /* ---- practice ---- */
-.do{max-width:var(--wide); margin:40px auto 0; padding:24px; background:var(--surface-2); border-radius:8px}
-.do h3{font:500 11px/1 var(--mono); letter-spacing:.2em; text-transform:uppercase; color:var(--signal); margin:0 0 16px}
-.do ul{margin:0; padding:0; list-style:none}
-.do li{font-family:var(--sans); font-size:15px; line-height:1.5; padding:0 0 0 22px; margin-bottom:12px; position:relative}
-.do li:last-child{margin-bottom:0}
-.do li::before{content:"\2192"; position:absolute; left:0; color:var(--interference); font-family:var(--mono)}
-
-code{font-family:var(--mono); font-size:.86em; background:var(--surface-2); padding:.1em .35em; border-radius:4px}
-a.ref{color:inherit; text-decoration:none; border-bottom:1px solid var(--signal)}
-a.ref:hover{color:var(--signal)}
+.do{max-width:var(--wide); margin:56px auto 0; padding:0 22px}
+.do>div{background:var(--g); color:var(--on); padding:clamp(26px,3.4vw,52px); border-radius:16px}
+.do h3{font-size:clamp(28px,2.8vw,42px); margin-bottom:24px}
+.do ul{margin:0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr)); gap:0 48px}
+.do li{font:500 18px/1.42 var(--display); padding:16px 0 16px 38px; position:relative;
+  border-top:1px solid color-mix(in oklab,var(--on) 40%,var(--g))}
+.tickbox{position:absolute; left:0; top:17px; width:22px; height:22px}
 
 /* ---- source ---- */
-.src{max-width:var(--wide); margin:26px auto 0; padding:0 22px}
-.src a{
-  font:400 12px var(--mono); color:var(--muted); text-decoration:none;
-  border-bottom:1px solid var(--line)
-}
-.src a:hover{color:var(--signal); border-color:var(--signal)}
-.src a + a{display:table; margin-top:8px}
-.src a + a::before{content:"+ "}
+.src{max-width:var(--wide); margin:26px auto 0; padding:0 22px; display:grid; gap:6px; justify-items:start}
+.src a{font:500 15px/1.4 var(--display); color:var(--muted)}
+.src a:hover{color:var(--ink)}
 
 /* ---- closing ---- */
-.close{padding:10vh 0 14vh}
-.close h2{color:var(--signal)}
-footer{border-top:1px solid var(--line); padding:34px 0; font:400 12px var(--mono); color:var(--muted)}
-footer a{color:var(--muted)}
-
-a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-offset:3px}
+.close{background:var(--g); color:var(--on); margin-top:clamp(80px,12vh,140px); display:grid; grid-template-columns:.8fr 1.2fr}
+.close>div{padding:clamp(48px,8vw,120px) clamp(28px,5vw,84px)}
+.close h2{font-size:clamp(36px,4.6vw,76px); margin-bottom:24px}
+.close p{font-size:1.12em; max-width:36em; margin:0 0 30px}
+.close .art{max-height:640px}
+.go{display:inline-flex; align-items:center; gap:9px; font:700 17px/1 var(--display); text-decoration:none;
+  padding:14px 20px; border-radius:999px; border:2px solid currentColor; transition:background .2s,color .2s}
+.go svg{width:15px; height:15px}
+.go-read{background:var(--on); color:var(--g); border-color:var(--on)}
+.go-read:hover{background:transparent; color:var(--on)}
+.go-deck:hover{background:var(--on); color:var(--g)}
+.goes{display:flex; flex-wrap:wrap; gap:10px}
+@media (max-width:820px){
+  .cover,.close{grid-template-columns:1fr; min-height:0}
+  .cover .art{height:74vw; order:-1}
+  .close .art{display:none}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important; scroll-behavior:auto!important}}
 
-        .ix{max-width:var(--wide);margin:0 auto;padding:14vh 22px 12vh}
-        .ix ul{list-style:none;margin:44px 0 0;padding:0}
-        .ix li{border-top:1px solid var(--line);padding:30px 0}
-        .k{font:500 11px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--interference)}
-        .ix b{display:block;font-family:var(--mono);font-size:26px;font-weight:600;
-              letter-spacing:-.03em;margin:12px 0 10px}
-        .ix i{display:block;font-style:normal;color:var(--muted);font-size:17px;max-width:60ch}
-        .ix u{display:block;text-decoration:none;font:400 11px var(--mono);color:var(--muted)}
-        .ix-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
-                 gap:16px;margin-top:22px}
-        .ix-go{display:flex;gap:10px}
-        /* Two equal-weight actions, not one primary link with a footnote — reading and presenting
-           are both first-class outputs of the same source, so neither gets buried. */
-        .go{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;
-            text-decoration:none;padding:11px 18px;border-radius:999px;border:1px solid var(--line)}
-        .go-read{color:var(--void);background:var(--signal);border-color:var(--signal)}
-        .go-read:hover{opacity:.85}
-        .go-deck{color:var(--ink);background:transparent}
-        .go-deck:hover{border-color:var(--interference);color:var(--interference)}
-        </style>
+body{--mix:0%}
+.top{padding:clamp(28px,4vw,64px) clamp(16px,2.6vw,44px) clamp(26px,3vw,44px); display:grid; grid-template-columns:1.5fr 1fr; gap:24px 60px; align-items:end}
+.top h1{font-size:clamp(40px,6.2vw,96px)}
+.top img{display:block; width:clamp(48px,5vw,76px); height:auto; margin-bottom:24px}
+.top p{margin:0; font-size:1.08em; line-height:1.5; max-width:34em}
+.wall{list-style:none; margin:0; padding:0 clamp(16px,2.6vw,44px) 80px; display:grid; gap:14px;
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+.wall li{background:var(--g); color:var(--on); border-radius:14px; overflow:hidden; display:flex; flex-direction:column}
+.wall .art{height:auto; aspect-ratio:4/3; transition:transform .6s cubic-bezier(.16,1,.3,1)}
+.wall li:hover .art{transform:scale(1.04)}
+.wall li>div{padding:24px 24px 26px; display:flex; flex-direction:column; gap:16px; flex:1; background:var(--g); position:relative}
+.wall h2{font-size:clamp(27px,2.1vw,34px); line-height:1.03}
+.wall h2 a{text-decoration:none}
+.wall h2 a:hover{text-decoration:underline}
+.wall p{margin:0; font:500 16px/1.42 var(--display)}
+.wall small{font:600 15px/1.3 var(--display)}
+.wall .goes{margin-top:auto}
+/* The newest lesson leads, as a spread: art one side, words the other. */
+@media (min-width:900px){
+  .wall li:first-child{grid-column:1/-1; flex-direction:row; min-height:480px}
+  .wall li:first-child .art{width:50%; aspect-ratio:auto; height:auto}
+  .wall li:first-child>div{width:50%; padding:clamp(30px,3.4vw,60px); justify-content:center; gap:22px}
+  .wall li:first-child h2{font-size:clamp(44px,4.6vw,76px)}
+  .wall li:first-child p{font-size:20px; max-width:32em}
+  .wall li:first-child .goes{margin:0}
+}
+@media (max-width:820px){.top{grid-template-columns:1fr}}
+</style>
 </head>
-<body>
-<div class="ix">
-        <p class="eyebrow">Lessons</p>
-        <h1>Ideas worth more than 60 seconds</h1>
-        <p class="standfirst">Short-form video, taken apart and put back together as something you
-        can actually learn from. Every lesson comes in two shapes: read it end to end, or open it
-        as a deck for presenting.</p>
-        <ul><li><span class="k">Claude Code setup</span><b>Trim the rules, keep the walls</b><i>Instructions written for last year's model don't fail loudly. They quietly make Claude do work twice, stop early or check things nobody asked about. Anthropic measured several of them. Here is what each one costs, and how to find yours.</i><div class="ix-foot"><u>4 concepts</u><div class="ix-go"><a class="go go-read" href="expired-rules.html">Read &#8594;</a><a class="go go-deck" href="expired-rules-deck.html">Deck &#8599;</a></div></div></li><li><span class="k">AI judgment</span><b>Where AI pays off first, and what to pay for it</b><i>Three ideas from a news panel: check speed picks the problem, old data is an open target, and most jobs do not need the most expensive model.</i><div class="ix-foot"><u>3 concepts</u><div class="ix-go"><a class="go go-read" href="where-ai-pays-off.html">Read &#8594;</a><a class="go go-deck" href="where-ai-pays-off-deck.html">Deck &#8599;</a></div></div></li><li><span class="k">Working with AI</span><b>Don't be the meat interface: keep your judgment in the loop</b><i>A Harvard Business School professor's field experiments say the same thing four ways: the people who win with AI keep thinking, keep arguing with it, and keep the fundamentals.</i><div class="ix-foot"><u>4 concepts</u><div class="ix-go"><a class="go go-read" href="working-with-ai-judgment.html">Read &#8594;</a><a class="go go-deck" href="working-with-ai-judgment-deck.html">Deck &#8599;</a></div></div></li><li><span class="k">Claude Code setup</span><b>Stop steering Claude: brief it, check it, and add only what it gets wrong</b><i>Most Claude Code advice from a year ago — plan first, think hard, write long rules, install skill packs — patched models that no longer ship. The current pattern inverts it: say what done looks like, give Claude a way to prove it, and only add infrastructure where it actually fails.</i><div class="ix-foot"><u>8 concepts</u><div class="ix-go"><a class="go go-read" href="brief-and-verify.html">Read &#8594;</a><a class="go go-deck" href="brief-and-verify-deck.html">Deck &#8599;</a></div></div></li><li><span class="k">Claude Code setup</span><b>The four things in Claude Code, and what each one is actually for</b><i>CLAUDE.md, skills, MCPs and sub agents solve four different problems — memory, repeatable action, external access, and scale. Confusing them is the fastest way to a setup that burns tokens without doing more.</i><div class="ix-foot"><u>1 concepts</u><div class="ix-go"><a class="go go-read" href="claude-code-primitives.html">Read &#8594;</a><a class="go go-deck" href="claude-code-primitives-deck.html">Deck &#8599;</a></div></div></li><li><span class="k">Context engineering</span><b>Everything is competing for the same window</b><i>One pool of tokens, one mechanism that degrades as it fills, and six different things quietly spending it — the tools you added, the ones your harness shipped, the memories your agent saved itself, the docs nobody tests. Same resource, same fix.</i><div class="ix-foot"><u>9 concepts</u><div class="ix-go"><a class="go go-read" href="context-engineering.html">Read &#8594;</a><a class="go go-deck" href="context-engineering-deck.html">Deck &#8599;</a></div></div></li><li><span class="k">Token economics</span><b>The bill is mostly about timing, not brevity</b><i>A rule to "be brief" only trims output tokens. The real 20x swing in your bill comes from something else: did your message land inside the 1-hour cache window, or miss it.</i><div class="ix-foot"><u>4 concepts</u><div class="ix-go"><a class="go go-read" href="token-economics.html">Read &#8594;</a><a class="go go-deck" href="token-economics-deck.html">Deck &#8599;</a></div></div></li><li><span class="k">Skill design</span><b>How to design a skill an agent actually follows</b><i>Seven small techniques for turning a fuzzy request into working code, and for keeping the skills and codebase that get you there lean instead of bloated.</i><div class="ix-foot"><u>8 concepts</u><div class="ix-go"><a class="go go-read" href="skill-design-principles.html">Read &#8594;</a><a class="go go-deck" href="skill-design-principles-deck.html">Deck &#8599;</a></div></div></li><li><span class="k">Working with a coding agent</span><b>Questions, then checks, then context, then pipelines</b><i>The person who built Claude Code teaches it as a ladder, not a feature list: start by asking the codebase questions, give the agent a way to grade its own work, place your context where it belongs, and only then wire it into everything else.</i><div class="ix-foot"><u>5 concepts</u><div class="ix-go"><a class="go go-read" href="claude-code-in-practice.html">Read &#8594;</a><a class="go go-deck" href="claude-code-in-practice-deck.html">Deck &#8599;</a></div></div></li><li><span class="k">Agent operations</span><b>Set up a coding agent like you'd onboard a new hire</b><i>The same eight things a new employee needs — a workspace, a clear ticket, a way to check their own work, review standards, recurring duties, and boundaries — turn a coding agent from a chat window into something closer to staff.</i><div class="ix-foot"><u>8 concepts</u><div class="ix-go"><a class="go go-read" href="ai-employee-setup.html">Read &#8594;</a><a class="go go-deck" href="ai-employee-setup-deck.html">Deck &#8599;</a></div></div></li><li><span class="k">Agent-native engineering practice</span><b>Stop steering agents. Build gauntlets instead.</b><i>Uncle Bob spent fifty years writing rules for humans. In the last year, he tested which rules still work for agents, which rules need new limits, and which rules were never real rules at all, just habits built around a human's limits.</i><div class="ix-foot"><u>6 concepts</u><div class="ix-go"><a class="go go-read" href="agent-native-engineering.html">Read &#8594;</a><a class="go go-deck" href="agent-native-engineering-deck.html">Deck &#8599;</a></div></div></li><li><span class="k">Working above the agent</span><b>You are the lead developer now</b><i>The agent took the tactical half of the job, which promoted everyone to a role nobody applied for. Seven shorts on what that role actually involves: where to put the human check, which dials to turn, and why the codebase became your main lever on output quality.</i><div class="ix-foot"><u>9 concepts</u><div class="ix-go"><a class="go go-read" href="lead-developer.html">Read &#8594;</a><a class="go go-deck" href="lead-developer-deck.html">Deck &#8599;</a></div></div></li><li><span class="k">LLM fundamentals</span><b>What is actually happening when you talk to an LLM</b><i>Six shorts that take the whole stack apart in order: tokens, then messages, then the window they live in, then tools, then the two ways of chaining calls together. Nothing here is magic once you have seen the list.</i><div class="ix-foot"><u>7 concepts</u><div class="ix-go"><a class="go go-read" href="llm-fundamentals.html">Read &#8594;</a><a class="go go-deck" href="llm-fundamentals-deck.html">Deck &#8599;</a></div></div></li></ul></div>
+<body style="--g:#F4573B;--on:#1D0D08">
+<header class="top"><h1><img src="assets/favicon.svg" alt="">Ideas worth more than 60 seconds</h1><p>Short-form video, taken apart and put back together as something you can actually learn from. Read a lesson end to end, or open it as a deck and present it.</p></header>
+<main><ul class="wall"><li style="--g:#F4573B;--on:#1D0D08;--a:#FFD045;--b:#FFF4EC;--c:#37100A;--onc:#FFEDE4"><svg class="art" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><rect x="170" y="-20" width="460" height="840" rx="0" fill="var(--c)"/></g><g class="sh" style="--i:1"><rect x="90" y="-20" width="80" height="840" rx="0" fill="var(--a)"/></g><g class="sh" style="--i:2"><rect x="630" y="-20" width="80" height="840" rx="0" fill="var(--a)"/></g><g class="sh" style="--i:3"><circle cx="265" cy="70" r="33" fill="var(--b)"/></g><g class="sh" style="--i:4"><circle cx="355" cy="70" r="33" fill="var(--b)"/></g><g class="sh" style="--i:5"><circle cx="445" cy="70" r="33" fill="var(--b)"/></g><g class="sh" style="--i:6"><circle cx="535" cy="70" r="33" fill="var(--b)"/></g><g class="sh" style="--i:7"><circle cx="310" cy="148" r="33" fill="var(--b)"/></g><g class="sh" style="--i:8"><circle cx="400" cy="148" r="33" fill="var(--b)"/></g><g class="sh" style="--i:9"><circle cx="490" cy="148" r="33" fill="var(--b)"/></g><g class="sh" style="--i:10"><circle cx="355" cy="226" r="33" fill="var(--b)"/></g><g class="sh" style="--i:11"><circle cx="445" cy="226" r="33" fill="var(--b)"/></g><g class="sh" style="--i:12"><circle cx="400" cy="304" r="33" fill="var(--b)"/></g><g class="sh" style="--i:13"><path d="M420 880 C640 760 600 600 330 530" fill="none" stroke="var(--b)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:14"><circle cx="316" cy="520" r="116" fill="var(--g)"/></g><g class="sh" style="--i:15"><circle cx="330" cy="462" r="15" fill="var(--c)"/></g><g class="sh" style="--i:16"><circle cx="376" cy="480" r="15" fill="var(--c)"/></g><g class="sh" style="--i:17"><circle cx="340" cy="506" r="15" fill="var(--c)"/></g></svg><div><h2><a href="expired-rules.html">Trim the rules, keep the walls</a></h2><p>Instructions written for last year's model don't fail loudly. They quietly make Claude do work twice, stop early or check things nobody asked about. Anthropic measured several of them. Here is what each one costs, and how to find yours.</p><div class="goes"><a class="go go-read" href="expired-rules.html">Read <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a><a class="go go-deck" href="expired-rules-deck.html">Present <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2 14 8 3.5 14z" fill="currentColor"/></svg></a></div><small>Claude Code setup, 4 concepts</small></div></li><li style="--g:#86C8FF;--on:#06182E;--a:#FF5B38;--b:#FFFFFF;--c:#0C2F66;--onc:#E2F1FF"><svg class="art" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><circle cx="230" cy="240" r="170" fill="var(--a)"/></g><g class="sh" style="--i:1"><circle cx="230" cy="240" r="84" fill="var(--b)"/></g><g class="sh" style="--i:2"><path d="M400 800 V400 A400 400 0 0 1 800 800 Z" fill="var(--c)"/></g><g class="sh" style="--i:3"><path d="M190 800 V540 A260 260 0 0 1 450 800 Z" fill="var(--a)"/></g><g class="sh" style="--i:4"><path d="M0 800 V640 A160 160 0 0 1 160 800 Z" fill="var(--b)"/></g><g class="sh" style="--i:5"><path d="M560 800 V620 A180 180 0 0 1 740 800 Z" fill="var(--b)"/></g><g class="sh" style="--i:6"><rect x="0" y="760" width="800" height="40" rx="0" fill="var(--c)"/></g></svg><div><h2><a href="where-ai-pays-off.html">Where AI pays off first, and what to pay for it</a></h2><p>Three ideas from a news panel: check speed picks the problem, old data is an open target, and most jobs do not need the most expensive model.</p><div class="goes"><a class="go go-read" href="where-ai-pays-off.html">Read <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a><a class="go go-deck" href="where-ai-pays-off-deck.html">Present <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2 14 8 3.5 14z" fill="currentColor"/></svg></a></div><small>AI judgment, 3 concepts</small></div></li><li style="--g:#FF9CC2;--on:#2A0716;--a:#D4213D;--b:#FFF6FA;--c:#4A0B2A;--onc:#FFE3EE"><svg class="art" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><circle cx="275" cy="400" r="255" fill="var(--a)"/></g><g class="sh" style="--i:1"><circle cx="525" cy="400" r="255" fill="var(--c)"/></g><g class="sh" style="--i:2"><path d="M400 177.7 A255 255 0 0 1 400 622.3 A255 255 0 0 1 400 177.7 Z" fill="var(--b)"/></g><g class="sh" style="--i:3"><circle cx="400" cy="400" r="74" fill="var(--c)"/></g><g class="sh" style="--i:4"><circle cx="422" cy="378" r="22" fill="var(--b)"/></g></svg><div><h2><a href="working-with-ai-judgment.html">Don't be the meat interface: keep your judgment in the loop</a></h2><p>A Harvard Business School professor's field experiments say the same thing four ways: the people who win with AI keep thinking, keep arguing with it, and keep the fundamentals.</p><div class="goes"><a class="go go-read" href="working-with-ai-judgment.html">Read <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a><a class="go go-deck" href="working-with-ai-judgment-deck.html">Present <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2 14 8 3.5 14z" fill="currentColor"/></svg></a></div><small>Working with AI, 4 concepts</small></div></li><li style="--g:#0C7350;--on:#FFFFFF;--a:#FFB3D1;--b:#FFCB3F;--c:#04301F;--onc:#DDF7EA"><svg class="art" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><circle cx="400" cy="400" r="370" fill="var(--c)"/></g><g class="sh" style="--i:1"><circle cx="400" cy="400" r="280" fill="var(--b)"/></g><g class="sh" style="--i:2"><circle cx="400" cy="400" r="190" fill="var(--a)"/></g><g class="sh" style="--i:3"><circle cx="400" cy="400" r="96" fill="var(--c)"/></g><g class="sh" style="--i:4"><path d="M170 420 L350 600 L760 120" fill="none" stroke="var(--g)" stroke-width="104" stroke-linecap="butt" stroke-linejoin="round"/></g></svg><div><h2><a href="brief-and-verify.html">Stop steering Claude: brief it, check it, and add only what it gets wrong</a></h2><p>Most Claude Code advice from a year ago — plan first, think hard, write long rules, install skill packs — patched models that no longer ship. The current pattern inverts it: say what done looks like, give Claude a way to prove it, and only add infrastructure where it actually fails.</p><div class="goes"><a class="go go-read" href="brief-and-verify.html">Read <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a><a class="go go-deck" href="brief-and-verify-deck.html">Present <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2 14 8 3.5 14z" fill="currentColor"/></svg></a></div><small>Claude Code setup, 8 concepts</small></div></li><li style="--g:#FFB722;--on:#231500;--a:#E5432A;--b:#FFFFFF;--c:#173A8F;--onc:#FFF3D6"><svg class="art" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><rect x="0" y="0" width="400" height="400" rx="0" fill="var(--c)"/></g><g class="sh" style="--i:1"><circle cx="200" cy="200" r="150" fill="var(--a)"/></g><g class="sh" style="--i:2"><rect x="400" y="0" width="400" height="400" rx="0" fill="var(--a)"/></g><g class="sh" style="--i:3"><path d="M600 60 L760 340 H440 Z" fill="var(--b)"/></g><g class="sh" style="--i:4"><rect x="0" y="400" width="400" height="400" rx="0" fill="var(--b)"/></g><g class="sh" style="--i:5"><path d="M50 450 H350 V750 A300 300 0 0 1 50 450 Z" fill="var(--c)"/></g><g class="sh" style="--i:6"><rect x="460" y="460" width="280" height="280" rx="0" fill="var(--c)"/></g><g class="sh" style="--i:7"><rect x="530" y="530" width="140" height="140" rx="0" fill="var(--g)"/></g></svg><div><h2><a href="claude-code-primitives.html">The four things in Claude Code, and what each one is actually for</a></h2><p>CLAUDE.md, skills, MCPs and sub agents solve four different problems — memory, repeatable action, external access, and scale. Confusing them is the fastest way to a setup that burns tokens without doing more.</p><div class="goes"><a class="go go-read" href="claude-code-primitives.html">Read <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a><a class="go go-deck" href="claude-code-primitives-deck.html">Present <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2 14 8 3.5 14z" fill="currentColor"/></svg></a></div><small>Claude Code setup, 1 concept</small></div></li><li style="--g:#2743D2;--on:#FFFFFF;--a:#FF6A48;--b:#FFC93D;--c:#0D1650;--onc:#EAEEFF"><svg class="art" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><rect x="130" y="130" width="540" height="540" rx="0" fill="var(--c)"/></g><g class="sh" style="--i:1"><circle cx="290" cy="290" r="130" fill="var(--a)"/></g><g class="sh" style="--i:2"><rect x="430" y="160" width="210" height="210" rx="0" fill="var(--b)"/></g><g class="sh" style="--i:3"><rect x="160" y="440" width="250" height="200" rx="0" fill="var(--g)"/></g><g class="sh" style="--i:4"><path d="M430 640 L540 400 L650 640 Z" fill="var(--a)"/></g><g class="sh" style="--i:5"><circle cx="690" cy="420" r="120" fill="var(--b)"/></g><g class="sh" style="--i:6"><rect x="470" y="590" width="200" height="200" rx="0" fill="var(--a)"/></g><g class="sh" style="--i:7"><circle cx="130" cy="690" r="104" fill="var(--b)"/></g><g class="sh" style="--i:8"><rect x="20" y="40" width="170" height="170" rx="0" fill="var(--a)"/></g><g class="sh" style="--i:9"><path d="M600 20 H780 V200 A180 180 0 0 1 600 20 Z" fill="var(--g)"/></g><g class="sh" style="--i:10"><path d="M130 130 H670 V670 H130 Z" fill="none" stroke="var(--b)" stroke-width="16" stroke-linecap="butt" stroke-linejoin="round"/></g></svg><div><h2><a href="context-engineering.html">Everything is competing for the same window</a></h2><p>One pool of tokens, one mechanism that degrades as it fills, and six different things quietly spending it — the tools you added, the ones your harness shipped, the memories your agent saved itself, the docs nobody tests. Same resource, same fix.</p><div class="goes"><a class="go go-read" href="context-engineering.html">Read <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a><a class="go go-deck" href="context-engineering-deck.html">Present <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2 14 8 3.5 14z" fill="currentColor"/></svg></a></div><small>Context engineering, 9 concepts</small></div></li><li style="--g:#FFB722;--on:#231500;--a:#E5432A;--b:#FFFFFF;--c:#173A8F;--onc:#FFF3D6"><svg class="art" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><circle cx="360" cy="370" r="320" fill="var(--c)"/></g><g class="sh" style="--i:1"><path d="M360 370 V50 A320 320 0 0 1 680 370 Z" fill="var(--a)"/></g><g class="sh" style="--i:2"><path d="M360 370 H680 A320 320 0 0 1 586 596 Z" fill="var(--b)"/></g><g class="sh" style="--i:3"><path d="M360 370 V130" fill="none" stroke="var(--g)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:4"><path d="M360 370 L530 490" fill="none" stroke="var(--g)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:5"><circle cx="360" cy="370" r="40" fill="var(--g)"/></g><g class="sh" style="--i:6"><rect x="560" y="700" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:7"><rect x="560" y="648" width="220" height="42" rx="21" fill="var(--b)"/></g><g class="sh" style="--i:8"><rect x="560" y="596" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:9"><rect x="560" y="544" width="220" height="42" rx="21" fill="var(--b)"/></g><g class="sh" style="--i:10"><rect x="560" y="492" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:11"><rect x="560" y="440" width="220" height="42" rx="21" fill="var(--b)"/></g></svg><div><h2><a href="token-economics.html">The bill is mostly about timing, not brevity</a></h2><p>A rule to "be brief" only trims output tokens. The real 20x swing in your bill comes from something else: did your message land inside the 1-hour cache window, or miss it.</p><div class="goes"><a class="go go-read" href="token-economics.html">Read <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a><a class="go go-deck" href="token-economics-deck.html">Present <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2 14 8 3.5 14z" fill="currentColor"/></svg></a></div><small>Token economics, 4 concepts</small></div></li><li style="--g:#86C8FF;--on:#06182E;--a:#FF5B38;--b:#FFFFFF;--c:#0C2F66;--onc:#E2F1FF"><svg class="art" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><rect x="0" y="0" width="268" height="400" rx="0" fill="var(--c)"/></g><g class="sh" style="--i:1"><rect x="267" y="0" width="268" height="400" rx="0" fill="var(--a)"/></g><g class="sh" style="--i:2"><rect x="534" y="0" width="268" height="400" rx="0" fill="var(--b)"/></g><g class="sh" style="--i:3"><rect x="534" y="400" width="268" height="400" rx="0" fill="var(--c)"/></g><g class="sh" style="--i:4"><rect x="267" y="400" width="268" height="400" rx="0" fill="var(--a)"/></g><g class="sh" style="--i:5"><rect x="0" y="400" width="268" height="400" rx="0" fill="var(--b)"/></g><g class="sh" style="--i:6"><path d="M-20 200 H560 A200 200 0 0 1 560 600 H-20" fill="none" stroke="var(--g)" stroke-width="92" stroke-linecap="butt" stroke-linejoin="round"/></g><g class="sh" style="--i:7"><circle cx="134" cy="200" r="30" fill="var(--b)"/></g><g class="sh" style="--i:8"><circle cx="400" cy="200" r="30" fill="var(--b)"/></g><g class="sh" style="--i:9"><circle cx="400" cy="600" r="30" fill="var(--b)"/></g><g class="sh" style="--i:10"><circle cx="134" cy="600" r="30" fill="var(--a)"/></g></svg><div><h2><a href="skill-design-principles.html">How to design a skill an agent actually follows</a></h2><p>Seven small techniques for turning a fuzzy request into working code, and for keeping the skills and codebase that get you there lean instead of bloated.</p><div class="goes"><a class="go go-read" href="skill-design-principles.html">Read <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a><a class="go go-deck" href="skill-design-principles-deck.html">Present <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2 14 8 3.5 14z" fill="currentColor"/></svg></a></div><small>Skill design, 8 concepts</small></div></li><li style="--g:#2743D2;--on:#FFFFFF;--a:#FF6A48;--b:#FFC93D;--c:#0D1650;--onc:#EAEEFF"><svg class="art" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><rect x="0" y="620" width="800" height="180" rx="0" fill="var(--c)"/></g><g class="sh" style="--i:1"><rect x="200" y="460" width="600" height="170" rx="0" fill="var(--a)"/></g><g class="sh" style="--i:2"><rect x="400" y="300" width="400" height="170" rx="0" fill="var(--b)"/></g><g class="sh" style="--i:3"><rect x="600" y="140" width="200" height="170" rx="0" fill="var(--c)"/></g><g class="sh" style="--i:4"><circle cx="94" cy="526" r="94" fill="var(--b)"/></g><g class="sh" style="--i:5"><circle cx="300" cy="385" r="75" fill="var(--c)"/></g><g class="sh" style="--i:6"><circle cx="500" cy="240" r="60" fill="var(--a)"/></g><g class="sh" style="--i:7"><circle cx="700" cy="92" r="48" fill="var(--b)"/></g></svg><div><h2><a href="claude-code-in-practice.html">Questions, then checks, then context, then pipelines</a></h2><p>The person who built Claude Code teaches it as a ladder, not a feature list: start by asking the codebase questions, give the agent a way to grade its own work, place your context where it belongs, and only then wire it into everything else.</p><div class="goes"><a class="go go-read" href="claude-code-in-practice.html">Read <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a><a class="go go-deck" href="claude-code-in-practice-deck.html">Present <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2 14 8 3.5 14z" fill="currentColor"/></svg></a></div><small>Working with a coding agent, 5 concepts</small></div></li><li style="--g:#5A2A8C;--on:#FFFFFF;--a:#FF7B4F;--b:#B4F0CF;--c:#220B3D;--onc:#F1E6FF"><svg class="art" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><path d="M230 -40 L400 230 L570 -40" fill="none" stroke="var(--a)" stroke-width="64" stroke-linecap="butt" stroke-linejoin="round"/></g><g class="sh" style="--i:1"><rect x="150" y="210" width="500" height="560" rx="46" fill="var(--c)"/></g><g class="sh" style="--i:2"><rect x="330" y="244" width="140" height="34" rx="17" fill="var(--g)"/></g><g class="sh" style="--i:3"><path d="M190 720 A210 210 0 0 1 610 720 Z" fill="var(--a)"/></g><g class="sh" style="--i:4"><circle cx="400" cy="432" r="104" fill="var(--b)"/></g><g class="sh" style="--i:5"><circle cx="610" cy="690" r="92" fill="var(--b)"/></g><g class="sh" style="--i:6"><path d="M568 692 L600 724 L656 660" fill="none" stroke="var(--c)" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/></g></svg><div><h2><a href="ai-employee-setup.html">Set up a coding agent like you'd onboard a new hire</a></h2><p>The same eight things a new employee needs — a workspace, a clear ticket, a way to check their own work, review standards, recurring duties, and boundaries — turn a coding agent from a chat window into something closer to staff.</p><div class="goes"><a class="go go-read" href="ai-employee-setup.html">Read <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a><a class="go go-deck" href="ai-employee-setup-deck.html">Present <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2 14 8 3.5 14z" fill="currentColor"/></svg></a></div><small>Agent operations, 8 concepts</small></div></li><li style="--g:#0C7350;--on:#FFFFFF;--a:#FFB3D1;--b:#FFCB3F;--c:#04301F;--onc:#DDF7EA"><svg class="art" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><path d="M10 800 V430 A390 390 0 0 1 790 430 V800 Z" fill="var(--c)"/></g><g class="sh" style="--i:1"><path d="M90 800 V430 A310 310 0 0 1 710 430 V800 Z" fill="var(--a)"/></g><g class="sh" style="--i:2"><path d="M168 800 V430 A232 232 0 0 1 632 430 V800 Z" fill="var(--b)"/></g><g class="sh" style="--i:3"><path d="M244 800 V430 A156 156 0 0 1 556 430 V800 Z" fill="var(--c)"/></g><g class="sh" style="--i:4"><path d="M316 800 V430 A84 84 0 0 1 484 430 V800 Z" fill="var(--g)"/></g><g class="sh" style="--i:5"><rect x="0" y="742" width="800" height="60" rx="0" fill="var(--c)"/></g><g class="sh" style="--i:6"><circle cx="400" cy="690" r="54" fill="var(--b)"/></g></svg><div><h2><a href="agent-native-engineering.html">Stop steering agents. Build gauntlets instead.</a></h2><p>Uncle Bob spent fifty years writing rules for humans. In the last year, he tested which rules still work for agents, which rules need new limits, and which rules were never real rules at all, just habits built around a human's limits.</p><div class="goes"><a class="go go-read" href="agent-native-engineering.html">Read <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a><a class="go go-deck" href="agent-native-engineering-deck.html">Present <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2 14 8 3.5 14z" fill="currentColor"/></svg></a></div><small>Agent-native engineering practice, 6 concepts</small></div></li><li style="--g:#F4573B;--on:#1D0D08;--a:#FFD045;--b:#FFF4EC;--c:#37100A;--onc:#FFEDE4"><svg class="art" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><path d="M60 330 A340 340 0 0 1 740 330 Z" fill="var(--c)"/></g><g class="sh" style="--i:1"><circle cx="400" cy="330" r="120" fill="var(--a)"/></g><g class="sh" style="--i:2"><path d="M400 330 L90 660" fill="none" stroke="var(--b)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:3"><path d="M400 330 L245 660" fill="none" stroke="var(--b)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:4"><path d="M400 330 L400 660" fill="none" stroke="var(--b)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:5"><path d="M400 330 L555 660" fill="none" stroke="var(--b)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:6"><path d="M400 330 L710 660" fill="none" stroke="var(--b)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:7"><circle cx="90" cy="680" r="66" fill="var(--c)"/></g><g class="sh" style="--i:8"><circle cx="245" cy="680" r="66" fill="var(--a)"/></g><g class="sh" style="--i:9"><circle cx="400" cy="680" r="66" fill="var(--c)"/></g><g class="sh" style="--i:10"><circle cx="555" cy="680" r="66" fill="var(--a)"/></g><g class="sh" style="--i:11"><circle cx="710" cy="680" r="66" fill="var(--c)"/></g><g class="sh" style="--i:12"><circle cx="400" cy="330" r="62" fill="var(--b)"/></g></svg><div><h2><a href="lead-developer.html">You are the lead developer now</a></h2><p>The agent took the tactical half of the job, which promoted everyone to a role nobody applied for. Seven shorts on what that role actually involves: where to put the human check, which dials to turn, and why the codebase became your main lever on output quality.</p><div class="goes"><a class="go go-read" href="lead-developer.html">Read <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a><a class="go go-deck" href="lead-developer-deck.html">Present <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2 14 8 3.5 14z" fill="currentColor"/></svg></a></div><small>Working above the agent, 9 concepts</small></div></li><li style="--g:#5A2A8C;--on:#FFFFFF;--a:#FF7B4F;--b:#B4F0CF;--c:#220B3D;--onc:#F1E6FF"><svg class="art" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><rect x="50" y="40" width="470" height="122" rx="34" fill="var(--b)"/><path d="M50 90 V186 L116 158 Z" fill="var(--b)"/></g><g class="sh" style="--i:1"><rect x="190" y="192" width="560" height="122" rx="34" fill="var(--a)"/><path d="M750 242 V338 L684 310 Z" fill="var(--a)"/></g><g class="sh" style="--i:2"><rect x="50" y="344" width="360" height="122" rx="34" fill="var(--b)"/><path d="M50 394 V490 L116 462 Z" fill="var(--b)"/></g><g class="sh" style="--i:3"><rect x="130" y="496" width="620" height="122" rx="34" fill="var(--c)"/><path d="M750 546 V642 L684 614 Z" fill="var(--c)"/></g><g class="sh" style="--i:4"><rect x="50" y="648" width="430" height="122" rx="34" fill="var(--b)"/><path d="M50 698 V794 L116 766 Z" fill="var(--b)"/></g></svg><div><h2><a href="llm-fundamentals.html">What is actually happening when you talk to an LLM</a></h2><p>Six shorts that take the whole stack apart in order: tokens, then messages, then the window they live in, then tools, then the two ways of chaining calls together. Nothing here is magic once you have seen the list.</p><div class="goes"><a class="go go-read" href="llm-fundamentals.html">Read <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a><a class="go go-deck" href="llm-fundamentals-deck.html">Present <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2 14 8 3.5 14z" fill="currentColor"/></svg></a></div><small>LLM fundamentals, 7 concepts</small></div></li></ul></main>
 </body>
 </html>

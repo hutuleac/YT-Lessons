@@ -10,12 +10,12 @@ any number of lessons, so a single-note lesson published today can be absorbed i
 one later without touching the note.
 
 DESIGN
-Dark-first, light supported. Monospace display / serif body — the machine speaks in mono, the
-teaching speaks in serif. Palette is a signal-degradation axis (teal signal, magenta
-interference) rather than green-good/red-bad, because the subject is quality decaying across a
-gradient. Signature element: a context rail down the left edge that fills with scroll progress
-and crosses into the dumb zone near the end, so the page enacts the thing it explains.
-System font stacks only, all CSS/SVG inline — the page is self-contained with no build step.
+Illustrated editorial. Each lesson is an issue: its own colourway and a flat geometric cover
+(art.py), and every chapter slide zooms into a different part of that cover. Saturated blocks
+carry the covers, chapter openers, numbers and quotes; diagrams and reading text sit on a calm
+paper tinted from the same hue. Bricolage Grotesque for display, Literata for reading, both in
+assets/fonts. Diagrams keep one fixed pair of meanings everywhere: --signal and --interference.
+Everything else (CSS, SVG, JS) is inline. Decks are built to be presented live.
 """
 import html
 import importlib.util
@@ -27,6 +27,8 @@ import sys
 # version whenever an edit keeps the same byte size within the same second — you edit a note,
 # rebuild, and the page doesn't change. Never write bytecode for them.
 sys.dont_write_bytecode = True
+
+import art  # noqa: E402  (after the bytecode switch, so edits to it are never served stale)
 
 ROOT = pathlib.Path(__file__).parent
 NOTES = ROOT / "notes"
@@ -78,436 +80,386 @@ def diagram_body(d):
     return d["svg"]
 
 
-CSS = """
-*,*::before,*::after{box-sizing:border-box}
-:root{
-  --void:#0B0E14; --surface:#121824; --surface-2:#1B2333; --line:#2A3446;
-  --ink:#E7EAF0; --muted:#8A94A8;
-  --signal:#5EEAD4; --interference:#E879A6; --sand:#F2D9A7;
-  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
-  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
-  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-  /* Prose stays near a comfortable line length; boxes/plates/lists are free to use much
-     more of a wide screen, since they don't suffer the way a long paragraph does. */
-  --measure:clamp(560px, 44vw, 900px);
-  --wide:clamp(680px, 66vw, 1360px);
+ICON = {
+    "read": '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>',
+    "deck": '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2 14 8 3.5 14z" fill="currentColor"/></svg>',
+    "tick": '<svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>',
 }
-@media (prefers-color-scheme:light){
-  :root{
-    --void:#F5F7FA; --surface:#FFFFFF; --surface-2:#EDF1F6; --line:#D3DBE6;
-    --ink:#131A26; --muted:#5C6779;
-    --signal:#0B786B; --interference:#BA3A71; --sand:#856621;
-  }
+QUOTE_MARK = ('<svg class="mark" viewBox="0 0 70 52" aria-hidden="true">'
+              '<path d="M0 52V26A26 26 0 0 1 26 0V14A12 12 0 0 0 14 26H30V52zM40 52V26A26 26 0 0 1 66 0V14A12 12 0 0 0 54 26H70V52z"/></svg>')
+
+
+def head(title, css, desc=""):
+    """Everything above <body>, identical for pages, decks and the index."""
+    meta = f'<meta name="description" content="{html.escape(desc)}">\n' if desc else ""
+    return (
+        '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
+        '<meta name="viewport" content="width=device-width,initial-scale=1">\n'
+        '<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">\n'
+        '<link rel="apple-touch-icon" href="assets/icon-180.png">\n'
+        f"<title>{e(title)}</title>\n{meta}<style>{css}</style>\n</head>\n"
+    )
+
+
+def concepts(L):
+    count = len(L["notes"])
+    return f"{count} concept{'s' if count > 1 else ''}"
+
+
+def fit(text, steps):
+    """Type size for a line of unknown length: the first (max characters, size) that holds it."""
+    return next(size for limit, size in steps if len(text) <= limit)
+
+
+CSS = """
+@font-face{font-family:Bricolage; src:url(assets/fonts/bricolage.woff2) format("woff2");
+  font-weight:400 800; font-stretch:75% 100%; font-display:swap}
+@font-face{font-family:Literata; src:url(assets/fonts/literata.woff2) format("woff2");
+  font-weight:400 700; font-display:swap}
+@font-face{font-family:Literata; src:url(assets/fonts/literata-italic.woff2) format("woff2");
+  font-weight:400 700; font-style:italic; font-display:swap}
+*,*::before,*::after{box-sizing:border-box}
+/* --g --on --a --b --c --onc are the lesson's colourway, set inline on <body> (or on a cover) by
+   art.py. The tokens below are the calm half: paper, ink, and the two fixed diagram meanings.
+   --tint is how the paper picks up the lesson's hue without any page repeating the mix. */
+:root{
+  --paper:#FFFFFF; --mix:7%; --ink:#15151C; --muted:#55555F;
+  --signal:#1F45C4; --interference:#C2301A; --sand:#8A5200;
+  --display:Bricolage,"Avenir Next Condensed","Helvetica Neue",Arial,sans-serif;
+  --serif:Literata,"Iowan Old Style",Georgia,serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  --measure:clamp(560px,44vw,820px);
+  --wide:clamp(680px,72vw,1360px);
+}
+@media (prefers-color-scheme:dark){
+  :root{--paper:#121217; --mix:9%; --ink:#F4F4F8; --muted:#B0B0BD;
+        --signal:#8FB0FF; --interference:#FF9478; --sand:#FFCB57}
 }
 /* Explicit override for the deck's D-key toggle: wins over the media query either way
    because it's set after it and matches on attribute rather than system preference. */
-:root[data-theme="dark"]{
-  --void:#0B0E14; --surface:#121824; --surface-2:#1B2333; --line:#2A3446;
-  --ink:#E7EAF0; --muted:#8A94A8;
-  --signal:#5EEAD4; --interference:#E879A6; --sand:#F2D9A7;
-}
-:root[data-theme="light"]{
-  --void:#F5F7FA; --surface:#FFFFFF; --surface-2:#EDF1F6; --line:#D3DBE6;
-  --ink:#131A26; --muted:#5C6779;
-  --signal:#0B786B; --interference:#BA3A71; --sand:#856621;
-}
-html{-webkit-text-size-adjust:100%}
+:root[data-theme="dark"]{--paper:#121217; --mix:9%; --ink:#F4F4F8; --muted:#B0B0BD;
+  --signal:#8FB0FF; --interference:#FF9478; --sand:#FFCB57}
+:root[data-theme="light"]{--paper:#FFFFFF; --mix:7%; --ink:#15151C; --muted:#55555F;
+  --signal:#1F45C4; --interference:#C2301A; --sand:#8A5200}
 body{
+  --void:color-mix(in oklab,var(--g) var(--mix),var(--paper));
+  --surface:var(--void);
+  --surface-2:color-mix(in oklab,var(--g) 9%,color-mix(in oklab,var(--ink) 5%,var(--paper)));
+  --line:color-mix(in oklab,var(--ink) 34%,var(--void));
   margin:0; background:var(--void); color:var(--ink);
-  font-family:var(--serif); font-size:clamp(19px,1.05vw + 14px,22px); line-height:1.62;
+  font-family:var(--serif); font-size:clamp(18px,.55vw + 14px,22px); line-height:1.6;
   -webkit-font-smoothing:antialiased;
 }
+html{-webkit-text-size-adjust:100%}
+::selection{background:var(--g); color:var(--on)}
 .wrap{max-width:var(--measure); margin:0 auto; padding:0 22px}
-.wide{max-width:var(--wide); margin:0 auto; padding:0 22px}
+h1,h2,h3{font-family:var(--display); font-weight:800; font-stretch:82%; letter-spacing:-.022em;
+  line-height:1; margin:0; text-wrap:balance}
+p{margin:0 0 1.35em}
+a{color:inherit; text-underline-offset:.18em; text-decoration-thickness:.07em}
+a:focus-visible,button:focus-visible{outline:3px solid currentColor; outline-offset:4px}
+code{font-family:var(--mono); font-size:.84em; background:color-mix(in oklab,currentColor 11%,transparent);
+  padding:.08em .32em; border-radius:4px; overflow-wrap:anywhere}
+.art{display:block; width:100%; height:100%}
 
-/* ---- signature: the context rail ---- */
-.rail{position:fixed; left:0; top:0; bottom:0; width:3px; background:var(--line); z-index:50}
-.rail i{display:block; width:100%; height:0; background:var(--signal); transition:height .12s linear}
+/* ---- masthead: the cover ---- */
+.cover{background:var(--g); color:var(--on); display:grid; grid-template-columns:1.1fr .9fr; min-height:min(86vh,900px)}
+.cover>div{padding:clamp(28px,5vw,84px); display:flex; flex-direction:column; justify-content:center; gap:26px}
+.cover h1{font-size:clamp(40px,5.2vw,88px)}
+.cover p{margin:0; max-width:38em}
+.cover .standfirst{font-size:1.12em; line-height:1.5}
+.cover .audience{font-size:.88em}
+.home{display:inline-flex; align-items:center; gap:10px; font:700 17px/1 var(--display); text-decoration:none; margin-bottom:auto}
+.home img{display:block; width:30px; height:30px; border-radius:7px}
+.cover .meta{font:600 16px/1.3 var(--display); margin-top:auto}
+
+/* ---- progress rail ---- */
+.rail{position:fixed; left:0; top:0; bottom:0; width:6px; z-index:50}
+.rail i{display:block; width:100%; height:0; background:var(--g)}
 .rail.deep i{background:var(--interference)}
-.rail b{
-  position:absolute; left:12px; top:0; font:500 10px/1 var(--mono);
-  letter-spacing:.14em; text-transform:uppercase; color:var(--muted);
-  white-space:nowrap; transform:translateY(-50%); opacity:0; transition:opacity .2s
-}
+.rail b{position:absolute; left:16px; font:600 13px/1 var(--display); color:var(--muted);
+  white-space:nowrap; transform:translateY(-50%); opacity:0; transition:opacity .2s}
 .rail.on b{opacity:1}
-@media (max-width:820px){ .rail{display:none} }
-
-/* ---- masthead ---- */
-header{padding:16vh 0 9vh; border-bottom:1px solid var(--line)}
-.eyebrow{
-  font:500 11px/1 var(--mono); letter-spacing:.2em; text-transform:uppercase;
-  color:var(--signal); margin:0 0 26px
-}
-h1{
-  font-family:var(--mono); font-size:clamp(30px,5.6vw,52px); line-height:1.06;
-  letter-spacing:-.035em; font-weight:600; margin:0 0 26px; text-wrap:balance
-}
-.standfirst{font-size:21px; color:var(--ink); margin:0 0 22px}
-.audience{
-  font-family:var(--sans); font-size:13px; color:var(--muted);
-  border-left:2px solid var(--interference); padding-left:12px; margin:0
-}
+@media (max-width:1100px){.rail{display:none}}
 
 /* ---- concept sections ---- */
-section{padding:8vh 0 2vh; border-bottom:1px solid var(--line)}
-section:last-of-type{border-bottom:0}
-.bridge{
-  font-size:19px; color:var(--muted); font-style:italic;
-  max-width:var(--measure); margin:0 auto -3vh; padding:6vh 22px 0
-}
-.chead{margin-bottom:34px}
-.cnum{
-  font:500 11px/1 var(--mono); letter-spacing:.18em; text-transform:uppercase;
-  color:var(--muted); display:block; margin-bottom:12px
-}
-.cnum s{text-decoration:none; color:var(--interference)}
-/* A prerequisite taught by another lesson links there instead of being dragged in here. */
-.cnum a.out{color:var(--signal); text-decoration:none; border-bottom:1px solid var(--line)}
-.cnum a.out:hover{border-color:var(--signal)}
-h2{
-  font-family:var(--mono); font-size:clamp(23px,3.4vw,33px); line-height:1.14;
-  letter-spacing:-.03em; font-weight:600; margin:0 0 16px
-}
-.oneline{font-size:20px; color:var(--ink); margin:0}
-p{margin:0 0 30px}
+section{padding:clamp(64px,10vh,120px) 0 0}
+.bridge{font-size:1.1em; line-height:1.5; color:var(--muted); font-style:italic;
+  max-width:var(--measure); margin:clamp(64px,10vh,120px) auto 0; padding:0 22px}
+.bridge + section{padding-top:30px}
+.chead{margin-bottom:36px}
+.chead h2{font-size:clamp(34px,4.2vw,64px); margin-bottom:20px}
+.oneline{font-size:1.18em; line-height:1.45; margin:0 0 14px}
+.chain{font:500 16px/1.4 var(--display); color:var(--muted); margin:0}
+.chain a{color:var(--ink)}
 
 /* ---- numbers ---- */
-.figs{
-  display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
-  gap:1px; background:var(--line); border:1px solid var(--line);
-  border-radius:6px; overflow:hidden; margin:34px auto; max-width:var(--wide)
-}
-.fig{background:var(--surface); padding:18px 16px}
-.fig b{display:block; font:600 25px/1 var(--mono); letter-spacing:-.03em; color:var(--sand)}
-.fig i{display:block; font:400 11px/1 var(--mono); color:var(--muted); margin:6px 0 9px; font-style:normal}
-.fig span{font-family:var(--sans); font-size:12.5px; line-height:1.4; color:var(--muted)}
+.figs{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:10px;
+  margin:44px auto; padding:0 22px; max-width:var(--wide)}
+.fig{background:var(--surface-2); padding:22px 22px 24px; border-radius:12px}
+.fig:first-child{background:var(--g); color:var(--on)}
+.fig b{display:block; font:800 clamp(30px,2.9vw,46px)/1 var(--display); font-stretch:80%; letter-spacing:-.02em}
+.fig i{display:block; font:700 16px/1.2 var(--display); margin-top:4px; font-style:normal}
+.fig i:empty{display:none}
+.fig span{display:block; font:500 16px/1.4 var(--display); margin-top:12px}
 
 /* ---- diagrams ---- */
-figure{margin:44px auto; max-width:var(--wide); padding:0 22px}
-.plate{background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:26px 24px 20px; overflow-x:auto}
-/* Below ~470px the diagrams would shrink until their labels overflow their own boxes,
-   so they scroll inside the plate instead of becoming illegible. SVG text scales with
-   the plate (vector, not raster), so the cap is set high to fill the wide-page plate
-   and keep labels legible rather than near-1:1 with their viewBox. */
-.plate svg{display:block; width:100%; min-width:420px; max-width:820px; margin:0 auto; height:auto; overflow:visible}
-/* A source chart is a citation, not a themed diagram — it keeps its own baked-in
-   background, so it gets a thin frame instead of the SVG plate's padding. */
-.plate.photo{padding:0}
-.plate.photo img{display:block; width:100%; height:auto; border-radius:7px}
-.d-label{font:400 10px var(--mono); fill:var(--muted); letter-spacing:.08em}
-.d-num{font:600 11px var(--mono); fill:var(--sand); letter-spacing:.04em}
-.d-node{font:500 12px var(--mono); fill:var(--ink)}
-.d-fix{font:600 12px var(--mono); fill:var(--signal)}
-figcaption{margin-top:16px}
-figcaption b{display:block; font-family:var(--mono); font-size:14px; font-weight:600; margin-bottom:6px}
-figcaption span{display:block; font-family:var(--sans); font-size:13.5px; line-height:1.5; color:var(--muted)}
+figure{margin:56px auto; max-width:var(--wide); padding:0 22px}
+figcaption{margin-bottom:20px; max-width:46em}
+figcaption b{display:block; font:800 clamp(22px,2vw,30px)/1.1 var(--display); font-stretch:84%; letter-spacing:-.015em; margin-bottom:8px}
+figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--muted)}
+.plate{border-top:3px solid var(--ink); border-bottom:1px solid var(--line); padding:34px 0 30px; overflow-x:auto}
+/* Below ~470px the diagrams would shrink until their labels overflow their own boxes, so they
+   scroll inside the plate instead. SVG text scales with the plate, so the cap is set high. */
+.plate svg{display:block; width:100%; min-width:420px; max-width:940px; margin:0 auto; height:auto; overflow:visible}
+/* A source chart is a citation, not a themed diagram: it keeps its own baked-in background. */
+.plate.photo{padding:0; border:0}
+.plate.photo img{display:block; width:100%; height:auto; border-radius:12px}
+.d-label{font:500 11px var(--display); fill:color-mix(in oklab,var(--ink) 82%,var(--void)); letter-spacing:.01em}
+.d-num{font:700 12px var(--display); fill:var(--sand)}
+.d-node{font:600 12.5px var(--display); fill:var(--ink)}
+.d-fix{font:700 12.5px var(--display); fill:var(--signal)}
 
 /* ---- analogy ---- */
-.analogy{max-width:var(--wide); margin:38px auto; padding:0 22px}
-.analogy q{
-  display:block; font-size:23px; line-height:1.4; quotes:none;
-  border-left:2px solid var(--signal); padding-left:20px
-}
-.analogy p{font-family:var(--sans); font-size:14px; color:var(--muted); margin:14px 0 0 22px}
+.analogy{background:var(--c); color:var(--onc); margin:64px 0; padding:clamp(44px,8vh,90px) 22px}
+.analogy>*{max-width:var(--wide); margin:0 auto; display:block}
+.analogy q{quotes:none; font:700 clamp(27px,3.3vw,52px)/1.12 var(--display); font-stretch:86%; letter-spacing:-.018em; text-wrap:balance}
+.analogy p{margin-top:24px; font-size:1em}
 
 /* ---- practice ---- */
-.do{max-width:var(--wide); margin:40px auto 0; padding:24px; background:var(--surface-2); border-radius:8px}
-.do h3{font:500 11px/1 var(--mono); letter-spacing:.2em; text-transform:uppercase; color:var(--signal); margin:0 0 16px}
-.do ul{margin:0; padding:0; list-style:none}
-.do li{font-family:var(--sans); font-size:15px; line-height:1.5; padding:0 0 0 22px; margin-bottom:12px; position:relative}
-.do li:last-child{margin-bottom:0}
-.do li::before{content:"\\2192"; position:absolute; left:0; color:var(--interference); font-family:var(--mono)}
-
-code{font-family:var(--mono); font-size:.86em; background:var(--surface-2); padding:.1em .35em; border-radius:4px}
-a.ref{color:inherit; text-decoration:none; border-bottom:1px solid var(--signal)}
-a.ref:hover{color:var(--signal)}
+.do{max-width:var(--wide); margin:56px auto 0; padding:0 22px}
+.do>div{background:var(--g); color:var(--on); padding:clamp(26px,3.4vw,52px); border-radius:16px}
+.do h3{font-size:clamp(28px,2.8vw,42px); margin-bottom:24px}
+.do ul{margin:0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr)); gap:0 48px}
+.do li{font:500 18px/1.42 var(--display); padding:16px 0 16px 38px; position:relative;
+  border-top:1px solid color-mix(in oklab,var(--on) 40%,var(--g))}
+.tickbox{position:absolute; left:0; top:17px; width:22px; height:22px}
 
 /* ---- source ---- */
-.src{max-width:var(--wide); margin:26px auto 0; padding:0 22px}
-.src a{
-  font:400 12px var(--mono); color:var(--muted); text-decoration:none;
-  border-bottom:1px solid var(--line)
-}
-.src a:hover{color:var(--signal); border-color:var(--signal)}
-.src a + a{display:table; margin-top:8px}
-.src a + a::before{content:"+ "}
+.src{max-width:var(--wide); margin:26px auto 0; padding:0 22px; display:grid; gap:6px; justify-items:start}
+.src a{font:500 15px/1.4 var(--display); color:var(--muted)}
+.src a:hover{color:var(--ink)}
 
 /* ---- closing ---- */
-.close{padding:10vh 0 14vh}
-.close h2{color:var(--signal)}
-footer{border-top:1px solid var(--line); padding:34px 0; font:400 12px var(--mono); color:var(--muted)}
-footer a{color:var(--muted)}
-
-a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-offset:3px}
+.close{background:var(--g); color:var(--on); margin-top:clamp(80px,12vh,140px); display:grid; grid-template-columns:.8fr 1.2fr}
+.close>div{padding:clamp(48px,8vw,120px) clamp(28px,5vw,84px)}
+.close h2{font-size:clamp(36px,4.6vw,76px); margin-bottom:24px}
+.close p{font-size:1.12em; max-width:36em; margin:0 0 30px}
+.close .art{max-height:640px}
+.go{display:inline-flex; align-items:center; gap:9px; font:700 17px/1 var(--display); text-decoration:none;
+  padding:14px 20px; border-radius:999px; border:2px solid currentColor; transition:background .2s,color .2s}
+.go svg{width:15px; height:15px}
+.go-read{background:var(--on); color:var(--g); border-color:var(--on)}
+.go-read:hover{background:transparent; color:var(--on)}
+.go-deck:hover{background:var(--on); color:var(--g)}
+.goes{display:flex; flex-wrap:wrap; gap:10px}
+@media (max-width:820px){
+  .cover,.close{grid-template-columns:1fr; min-height:0}
+  .cover .art{height:74vw; order:-1}
+  .close .art{display:none}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important; scroll-behavior:auto!important}}
 """
 
 # The deck is the lesson at presenting detail. It reads the slide-shaped fields — `skeleton`,
 # `numbers`, `analogy`, `practice`, `diagrams` — and never `mechanism`, whose paragraphs would
-# turn a slide back into the page. It shares the palette and type tokens above and drops the
-# page's reading measure: a slide uses the whole viewport.
+# turn a slide back into the page.
+#
+# Every size is a multiple of --u, one hundredth of the slide's own width (container units, not
+# vw). That is what lets overview show real miniature slides: shrink the box and the type shrinks
+# with it. Nothing in here may use a bare px or vw size, or thumbnails break.
 DECK_CSS = """
-html{scroll-snap-type:y mandatory; scroll-behavior:smooth}
-body{font-family:var(--sans)}
-.slide{
-  min-height:100dvh; scroll-snap-align:start; scroll-snap-stop:always;
-  display:flex; flex-direction:column; justify-content:center;
-  padding:clamp(58px,7vh,96px) clamp(30px,5vw,86px); position:relative; overflow:hidden
-}
-.slide>*{max-width:none}
+html{scroll-snap-type:y mandatory; scroll-behavior:smooth; scrollbar-width:none}
+html::-webkit-scrollbar{display:none}
+.slide{height:100dvh; scroll-snap-align:start; scroll-snap-stop:always; position:relative;
+  overflow:hidden; container-type:size; padding:0; background:var(--void); color:var(--ink)}
+.slide>*{--u:min(1cqw,1.7778cqh)}
+.in{position:absolute; inset:0 0 calc(var(--u)*4.6)}
+.slide p{margin:0}
 
-/* ---- slide chrome: the same bar on every slide, the way a deck master works ---- */
-.tick{
-  position:absolute; top:clamp(22px,3.4vh,40px); left:clamp(30px,5vw,86px);
-  right:clamp(30px,5vw,86px); display:flex; justify-content:space-between; gap:20px;
-  font:500 clamp(12px,.85vw,18px)/1 var(--mono); letter-spacing:.18em; text-transform:uppercase; color:var(--muted)
-}
-.tick s{text-decoration:none; color:var(--signal)}
-.foot{
-  position:absolute; bottom:clamp(22px,3.4vh,40px); left:clamp(30px,5vw,86px);
-  right:clamp(30px,5vw,86px); display:flex; justify-content:space-between; gap:20px;
-  align-items:center; font:400 clamp(12px,.85vw,18px)/1 var(--mono); color:var(--muted)
-}
-.foot em{font-style:normal; letter-spacing:.06em}
-.bar{position:absolute; left:0; right:0; bottom:0; height:3px; background:var(--line)}
-.bar i{display:block; height:100%; background:var(--signal)}
+/* ---- folio: lesson, steps left on this slide, slide number ---- */
+.folio{position:absolute; left:calc(var(--u)*4.5); right:calc(var(--u)*4.5); bottom:0; height:calc(var(--u)*4.6);
+  display:flex; align-items:center; gap:calc(var(--u)*2); font:600 calc(var(--u)*1.15)/1 var(--display); z-index:3}
+.folio span{flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.4}
+.folio s{text-decoration:none; font-variant-numeric:tabular-nums; flex:1; text-align:right}
+.dots{display:flex; gap:calc(var(--u)*.55)}
+.dots i{width:calc(var(--u)*.75); height:calc(var(--u)*.75); border-radius:50%; border:calc(var(--u)*.14) solid currentColor}
+.dots i.on{background:currentColor}
 
-/* ---- kinds ---- */
-.k-title, .k-section, .k-close{background:var(--surface)}
-/* The divider is the one slide with room to spare, so it splits: number left, concept right. */
-@media (min-width:1000px){
-  .k-section{display:grid; grid-template-columns:minmax(200px,22%) 1fr;
-             gap:clamp(30px,4vw,70px); align-items:center; align-content:center}
-  .k-section .idx{grid-row:1 / span 3; align-self:start; margin:0}
-  .k-section h2, .k-section .lead, .k-section .src{grid-column:2}
-}
-.k-section .idx{
-  font:600 clamp(64px,13vw,180px)/0.82 var(--mono); letter-spacing:-.05em;
-  color:var(--line); margin:0 0 clamp(14px,2vh,26px)
-}
-.slide h1{font-size:clamp(34px,6.4vw,84px); margin:0 0 clamp(18px,3vh,32px)}
-.slide h2{font-size:clamp(28px,5vw,64px); margin:0 0 clamp(16px,2.6vh,28px)}
-.k-bullets h2, .k-do h2, .k-figs h2{font-size:clamp(22px,3.2vw,40px); color:var(--muted)}
-.slide .lead{
-  font-family:var(--serif); font-size:clamp(19px,2.3vw,30px); line-height:1.42;
-  color:var(--muted); margin:0; max-width:36ch
-}
-.k-close .lead{color:var(--ink); max-width:44ch}
-.k-title .audience{margin-top:clamp(20px,3vh,36px); font-size:clamp(12px,1.2vw,15px)}
+/* ---- grounds ---- */
+.k-title,.k-section,.k-close,.k-quote{background:var(--g); color:var(--on)}
+.k-do{background:var(--c); color:var(--onc)}
 
-/* ---- bullets ---- */
-.bul{list-style:none; margin:0; padding:0; display:grid; gap:clamp(14px,2.6vh,30px); counter-reset:b}
-.bul li{
-  font-size:clamp(21px,2.9vw,42px); line-height:1.22; padding-left:1.5em; position:relative;
-  text-wrap:balance; counter-increment:b
-}
-.bul li::before{
-  content:counter(b); position:absolute; left:0; top:.3em;
-  font:500 .42em var(--mono); color:var(--signal); letter-spacing:.1em
-}
+/* ---- cover, chapter and closing: art on one side, words on the other ---- */
+.k-title .in,.k-close .in,.k-section .in{display:grid; grid-template-columns:54% 46%; bottom:0}
+.k-title .words,.k-close .words,.k-section .words{padding:calc(var(--u)*4.5) calc(var(--u)*3.5) calc(var(--u)*6) calc(var(--u)*4.5);
+  display:flex; flex-direction:column; justify-content:center; gap:calc(var(--u)*2.2); min-width:0}
+.k-title .folio,.k-close .folio,.k-section .folio{right:calc(46cqw + var(--u)*3.5)}
+.frame{overflow:hidden; min-width:0; min-height:0; position:relative}
+.frame .art{position:absolute; inset:0}
+.k-title h1{font-size:calc(var(--u)*var(--fs,6.4)); line-height:.96}
+.lead{font-size:calc(var(--u)*1.75); line-height:1.42; text-wrap:pretty}
+.k-title .audience{font-size:calc(var(--u)*1.35); line-height:1.45}
+.k-close h2{font-size:calc(var(--u)*5.4)}
+.k-close .lead{font-size:calc(var(--u)*2)}
+.k-section .in{grid-template-columns:38% 62%}
+.k-section .words{padding-left:calc(var(--u)*5)}
+.k-section .folio{left:calc(38cqw + var(--u)*5); right:calc(var(--u)*4.5)}
+.k-section h2{font-size:calc(var(--u)*6.2); line-height:.98}
+.k-section .lead{font-size:calc(var(--u)*2.15)}
+.k-section .idx{position:absolute; z-index:2; left:calc(var(--u)*2.6); bottom:calc(var(--u)*2.6); margin:0;
+  min-width:calc(var(--u)*9); height:calc(var(--u)*9); display:grid; place-items:center; border-radius:50%;
+  background:var(--on); color:var(--g); font:800 calc(var(--u)*5.2)/1 var(--display); font-stretch:80%}
+.slide .src{max-width:none; margin:0; padding:0; gap:calc(var(--u)*.5)}
+.slide .src a{font-size:calc(var(--u)*1.1); color:inherit}
 
-/* ---- big numbers ---- */
-.nums{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:clamp(20px,3vw,44px)}
-.nums div{border-top:2px solid var(--line); padding-top:clamp(12px,2vh,20px)}
-.nums b{display:block; font:600 clamp(34px,5.4vw,68px)/1 var(--mono); letter-spacing:-.04em; color:var(--sand)}
-.nums i{display:block; font:400 clamp(12px,1.2vw,15px) var(--mono); font-style:normal; color:var(--muted); margin:10px 0 8px}
-.nums span{font-size:clamp(13px,1.3vw,17px); line-height:1.4; color:var(--muted)}
+/* ---- the points: concept held on a block at the left, lines arriving at the right ---- */
+.k-bullets .in{display:grid; grid-template-columns:30% 70%; bottom:0}
+.k-bullets .folio{left:calc(30cqw + var(--u)*4)}
+.k-bullets .side{background:var(--g); color:var(--on); position:relative; overflow:hidden; padding:calc(var(--u)*3.6) calc(var(--u)*2.6)}
+.k-bullets .side h2{font-size:calc(var(--u)*3.3); line-height:1.02; position:relative; z-index:1}
+.k-bullets .side .art{position:absolute; left:0; right:0; bottom:0; height:calc(var(--u)*26)}
+.bul{list-style:none; margin:0; padding:calc(var(--u)*3) calc(var(--u)*4.5) calc(var(--u)*5.4) calc(var(--u)*4);
+  display:flex; flex-direction:column; justify-content:center; gap:calc(var(--u)*var(--fs)*.7)}
+.bul li{font:700 calc(var(--u)*var(--fs))/1.16 var(--display); font-stretch:88%; letter-spacing:-.015em; text-wrap:balance}
+.bul li span{padding:.04em .2em .08em; margin-left:-.2em; border-radius:.14em;
+  -webkit-box-decoration-break:clone; box-decoration-break:clone;
+  background:linear-gradient(var(--g),var(--g)) no-repeat 0 0/0 100%}
+
+/* ---- diagrams: no card, the slide is the plate ---- */
+.k-figs figure{margin:0; max-width:none; height:100%; display:flex; flex-direction:column;
+  padding:calc(var(--u)*3.4) calc(var(--u)*4.5) 0}
+.k-figs figcaption{margin:0; max-width:none; display:grid; grid-template-columns:1fr 1fr; gap:calc(var(--u)*4); align-items:end;
+  padding-bottom:calc(var(--u)*1.6); border-bottom:calc(var(--u)*.28) solid var(--g)}
+.k-figs figcaption b{font-size:calc(var(--u)*3.1); line-height:1.02; margin:0; text-wrap:balance}
+.k-figs figcaption span{font-size:calc(var(--u)*1.4); line-height:1.4; color:var(--ink)}
+.k-figs .plate{flex:1; min-height:0; border:0; padding:calc(var(--u)*2) 0 calc(var(--u)*.6); overflow:visible}
+.k-figs .plate svg{width:100%; height:100%; max-width:none; min-width:0}
+.k-figs .plate.photo{display:grid; place-items:center}
+.k-figs .plate.photo img{width:auto; max-width:100%; height:100%; min-height:0; object-fit:contain; border-radius:calc(var(--u)*.8)}
+.map .d-node{font-size:16px; font-weight:700}
+.map .d-num{font-size:15px}
+
+/* ---- numbers: the figures are the slide, edge to edge ---- */
+.k-nums .in{bottom:calc(var(--u)*4.6)}
+.nums{height:100%; display:grid; grid-template-columns:repeat(var(--cols),1fr); grid-auto-rows:1fr}
+.nums div{padding:calc(var(--u)*3.2); display:flex; flex-direction:column; justify-content:flex-end; min-width:0}
+.nums div:nth-child(4n+1){background:var(--g); color:var(--on)}
+.nums div:nth-child(4n+2){background:var(--c); color:var(--onc)}
+.nums div:nth-child(4n+3){background:var(--surface-2)}
+.nums div:nth-child(4n){background:var(--on); color:var(--g)}
+.nums .wide{grid-column:span 2}
+.nums b{font:800 calc(var(--u)*var(--fs))/.92 var(--display); font-stretch:78%; letter-spacing:-.035em; white-space:nowrap}
+.nums i{font:700 calc(var(--u)*2)/1.1 var(--display); font-style:normal; margin-top:calc(var(--u)*.6)}
+.nums i:empty{display:none}
+.nums span{font:500 calc(var(--u)*1.7)/1.3 var(--display); margin-top:calc(var(--u)*1.3); max-width:30em; text-wrap:pretty}
+.nums.dense div{padding:calc(var(--u)*2)}
+.nums.dense i{font-size:calc(var(--u)*1.5)}
+.nums.dense span{font-size:calc(var(--u)*1.3); margin-top:calc(var(--u)*.8)}
 
 /* ---- quote ---- */
-.k-quote q{
-  display:block; quotes:none; font-family:var(--serif); font-size:clamp(28px,4.6vw,62px);
-  line-height:1.22; border-left:3px solid var(--signal); padding-left:clamp(20px,2.6vw,40px);
-  text-wrap:balance
-}
-.k-quote p{
-  margin:clamp(18px,3vh,32px) 0 0 clamp(23px,2.9vw,43px); color:var(--muted);
-  font-size:clamp(14px,1.5vw,20px); max-width:52ch
-}
+.k-quote .in{display:flex; flex-direction:column; justify-content:center; gap:calc(var(--u)*2.6); padding:calc(var(--u)*3) calc(var(--u)*8)}
+.k-quote .mark{width:calc(var(--u)*7); height:calc(var(--u)*5.2); fill:var(--a)}
+.k-quote q{quotes:none; font:800 calc(var(--u)*var(--fs))/1.06 var(--display); font-stretch:84%; letter-spacing:-.022em; text-wrap:balance}
+.k-quote p{font-size:calc(var(--u)*1.75); line-height:1.42; max-width:48em}
 
 /* ---- what to do ---- */
-.acts{list-style:none; margin:0; padding:0; display:grid; gap:clamp(14px,2.4vh,26px);
-      grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
-.acts li{
-  font-size:clamp(16px,1.8vw,24px); line-height:1.35; padding-left:1.5em; position:relative;
-  background:var(--surface-2); border-radius:8px; padding:clamp(16px,2vh,24px) clamp(18px,2vw,26px)
-              clamp(16px,2vh,24px) clamp(38px,3.4vw,52px)
-}
-.acts li::before{
-  content:"\\2192"; position:absolute; left:clamp(16px,1.6vw,24px); top:clamp(16px,2vh,24px);
-  color:var(--interference); font-family:var(--mono)
-}
-
-/* ---- diagrams ---- */
-/* SVG text is sized in user units, so an unclamped slide plate renders 10px labels at 40px+.
-   Twice the page's cap is the ceiling that stays proportionate on a projector. These are
-   clamp()-based like everything else on the slide, so a window wider than a laptop keeps
-   growing the diagram instead of freezing at a fixed px the moment it's hit. */
-.slide figure{margin:0 auto; padding:0; max-width:clamp(1180px,74vw,1560px); width:100%}
-.slide .plate{padding:clamp(20px,3vw,42px); width:100%}
-.slide .plate svg{max-width:clamp(1040px,65vw,1400px)}
-.slide .plate.photo{padding:0; max-width:clamp(820px,51vw,1100px); margin:0 auto}
-.slide .plate.photo img{width:100%; height:auto; border-radius:9px}
-.slide figcaption{margin:clamp(16px,2.4vh,26px) auto 0; text-align:center}
-.slide figcaption b{font-size:clamp(15px,1.5vw,21px)}
-.slide figcaption span{font-size:clamp(13px,1.2vw,17px)}
-
-.slide .src{max-width:none; margin:clamp(22px,4vh,44px) 0 0; padding:0}
+.k-do .in{display:grid; grid-template-columns:24% 1fr; gap:calc(var(--u)*4); padding:calc(var(--u)*4.5) calc(var(--u)*4.5) 0}
+.k-do h2{font-size:calc(var(--u)*5.4); line-height:.94}
+.acts{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; justify-content:center}
+.acts li{font:600 calc(var(--u)*var(--fs))/1.26 var(--display); position:relative; padding:.66em 0 .66em 2.15em;
+  border-top:calc(var(--u)*.12) solid color-mix(in oklab,var(--onc) 38%,var(--c)); text-wrap:pretty}
+.acts li:first-child{border-top:0}
+.acts .tickbox{width:1.22em; height:1.22em; top:.68em}
 
 /* ---- progressive reveal: the arrow keys walk a list item at a time, then move on ----
    Gated on html.reveal, which the deck script adds at load: if the script never runs, every
    step stays visible instead of the deck rendering as a set of empty slides. A step holds its
-   box from the start and only its ink arrives, so the list never reflows under the reader.
+   box from the start and only its ink arrives, so the list never reflows under the audience.
+   The newest step is marked (a highlighter stroke, a filled tick); the rest step back. */
+html.reveal .step{opacity:0}
+html.reveal .step.on{opacity:1; transition:opacity .25s}
+html.reveal .bul .step.on{color:var(--muted)}
+html.reveal .bul .step.now{color:var(--on)}
+html.reveal .bul .step.now span{background-size:100% 100%; transition:background-size .5s var(--ease)}
+html.reveal .acts .step.on{opacity:.72}
+html.reveal .acts .step.now{opacity:1}
+.tickbox path{stroke-dasharray:30; stroke-dashoffset:0}
+html.reveal .acts .step .tickbox path{stroke-dashoffset:30}
+html.reveal .acts .step.on .tickbox path{stroke-dashoffset:0; transition:stroke-dashoffset .45s var(--ease) .12s}
+html.reveal .nums .step{opacity:1; clip-path:inset(100% 0 0 0)}
+html.reveal .nums .step.on{clip-path:inset(0); transition:clip-path .55s var(--ease)}
 
-   Three states, not two: unrevealed, revealed, and the one that just landed. The newest step
-   keeps full ink and a signal rule; everything already said recedes to muted. That is what
-   makes a bullet list presentable — the audience reads the line you are on, not the line
-   after it. */
-html.reveal .step{opacity:0; transform:translateY(26px) scale(.985); filter:blur(5px)}
-html.reveal .step.on{
-  animation:kf-rise var(--fx) var(--fx-ease) both;
-  color:var(--muted); transition:color .3s ease
-}
-html.reveal .step.now{color:var(--ink)}
-.bul li::after, .acts li::after{
-  content:""; position:absolute; left:-.42em; top:.12em; bottom:.12em; width:2px;
-  background:var(--signal); border-radius:2px; opacity:0; transition:opacity .3s ease
-}
-.acts li::after{left:clamp(6px,.6vw,10px)}
-html.reveal .bul li.now::after, html.reveal .acts li.now::after{opacity:1}
-html.reveal .nums div.now b{color:var(--signal)}
-html.reveal.overview .step{opacity:1; transform:none; filter:none; animation:none; color:inherit}
+/* ---- arrival ----
+   One gesture: the cover assembles. Its shapes land one after another when a cover, chapter or
+   closing slide arrives, and connectors draw themselves on diagrams. Keyed to .seen, which the
+   script adds on arrival, so nothing moves in overview, in print, or with motion turned off. */
+:root{--ease:cubic-bezier(.16,1,.3,1)}
+@keyframes land{from{opacity:0; transform:translateY(16%) scale(.86)} to{opacity:1; transform:none}}
+@keyframes draw{from{stroke-dashoffset:900} to{stroke-dashoffset:0}}
+@keyframes show{from{opacity:0} to{opacity:1}}
+.sh{transform-box:fill-box; transform-origin:50% 100%}
+html.reveal .slide.seen .sh{animation:land .75s var(--ease) calc(var(--i)*45ms) both}
+/* Only path/line/polyline draw: the same dash trick on rect or circle dismantles every box into
+   corner stubs, which reads as a broken render. A line that is already dashed fades in instead,
+   because animating its dash array would turn it solid for good. */
+html.reveal .k-figs.seen .plate svg :is(path,line,polyline):not([stroke-dasharray]){stroke-dasharray:900; animation:draw 1.1s var(--ease) .1s both}
+html.reveal .k-figs.seen .plate svg [stroke-dasharray]{animation:show .6s ease .5s both}
 
-/* ---- step dots: how much is left on this slide, next to the slide counter ----
-   Built by the script from the steps it finds, so a slide with no steps shows nothing and
-   the renderer never has to know about them. */
-.dots{display:flex; gap:6px; align-items:center}
-.dots i{width:7px; height:7px; border-radius:50%; background:var(--line); transition:background .25s ease, transform .25s ease}
-.dots i.on{background:var(--signal)}
-.dots i.now{transform:scale(1.5)}
-
-/* ---- motion vocabulary ----
-   Rise, draw, and pop are adapted from lewislulu/html-ppt-skill's animations.css (fade-up /
-   path-draw / zoom-pop); the sweep and the resolve are this repo's own, built on the palette's
-   signal-versus-interference axis. Everything is keyed to a class the script adds on arrival,
-   so nothing animates in overview, in print, or for a reader who asked for less motion. */
-:root{--fx:.62s; --fx-ease:cubic-bezier(.4,0,.2,1)}
-@keyframes kf-rise{from{opacity:0; transform:translateY(26px) scale(.985); filter:blur(5px)}
-                   to{opacity:1; transform:none; filter:none}}
-@keyframes kf-pop{0%{opacity:0; transform:scale(.72)} 62%{transform:scale(1.04)}
-                  100%{opacity:1; transform:scale(1)}}
-@keyframes kf-draw{to{stroke-dashoffset:0}}
-@keyframes kf-fade{from{opacity:0} to{opacity:1}}
-@keyframes kf-sweep{to{background-position:-220% 0}}
-@keyframes kf-resolve{from{opacity:0; filter:blur(9px); text-shadow:6px 0 var(--interference), -6px 0 var(--signal)}
-                      to{opacity:1; filter:none; text-shadow:none}}
-
-/* The heading of every slide gets one teal pass, left to right, as the slide lands: the deck's
-   own signal-lock gesture rather than a generic fade. */
-html.reveal .slide.seen h1, html.reveal .slide.seen h2{
-  background:linear-gradient(100deg,var(--ink) 40%,var(--signal) 50%,var(--ink) 60%);
-  background-size:220% 100%; background-position:100% 0;
-  -webkit-background-clip:text; background-clip:text; color:transparent;
-  animation:kf-sweep 1.15s var(--fx-ease) both
-}
-html.reveal .k-bullets.seen h2, html.reveal .k-do.seen h2, html.reveal .k-figs.seen h2{
-  background-image:linear-gradient(100deg,var(--muted) 40%,var(--signal) 50%,var(--muted) 60%)
-}
-/* A diagram draws its connectors, the way you would draw it on a whiteboard: the boxes are
-   already there, the lines between them arrive. Deliberately only path/line/polyline — running
-   the same dash trick over rect and circle dismantles every box into corner stubs for a second,
-   which reads as a broken render, not an animation. */
-html.reveal .slide.seen .plate svg :is(path,line,polyline){
-  stroke-dasharray:900; stroke-dashoffset:900;
-  animation:kf-draw 1.1s var(--fx-ease) .12s both
-}
-html.reveal .slide.seen .plate svg :is(rect,circle,text){animation:kf-fade .5s var(--fx-ease) both}
-/* A figure only reads as one number, so the number is what moves. */
-html.reveal .nums div.on b{animation:kf-pop .5s cubic-bezier(.22,1.3,.36,1) both}
-/* The quote is someone speaking: it resolves out of interference instead of sliding in. */
-html.reveal .k-quote.seen q{animation:kf-resolve .9s var(--fx-ease) both}
-html.reveal .k-quote.seen p{animation:kf-rise var(--fx) var(--fx-ease) .35s both}
-/* The divider's big number is the only thing on the slide that should arrive with weight. */
-html.reveal .k-section.seen .idx{animation:kf-pop .7s cubic-bezier(.22,1.3,.36,1) both}
-html.reveal .k-title.seen .lead, html.reveal .k-close.seen .lead{animation:kf-rise .8s var(--fx-ease) .2s both}
-
-/* Thumbnails are a still: no animation, and no half-finished sweep gradient frozen over a
-   heading — reset the fill so an already-seen slide's title reads as plain ink. */
-html.overview *{animation:none !important}
-html.overview .slide h1, html.overview .slide h2{
-  background:none !important; color:var(--ink) !important;
-  -webkit-text-fill-color:var(--ink) !important
-}
-/* A quote slide has no heading, so without this its card is blank. Show the quote itself,
-   clamped, as the card's title. */
-html.overview .k-quote q{
-  display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden;
-  font-size:12px; line-height:1.35; border-left-width:2px; padding-left:8px
-}
-@media (prefers-reduced-motion:reduce){
-  html.reveal .step, html.reveal *{animation:none !important; filter:none !important}
-  html.reveal .step{opacity:0; transform:none}
-  html.reveal .step.on{opacity:1}
-  html.reveal .slide.seen h1, html.reveal .slide.seen h2{
-    background:none; -webkit-text-fill-color:currentColor; color:var(--ink)
-  }
-  html.reveal .slide.seen .plate svg :is(path,line,polyline){
-    stroke-dasharray:none; stroke-dashoffset:0
-  }
-}
-
-@media print{
+/* ---- portrait phones: same slides, stacked, each as tall as its content ---- */
+@media (max-aspect-ratio:1/1){
   html{scroll-snap-type:none}
-  .step{opacity:1 !important; transform:none !important; filter:none !important; animation:none !important}
-  h1, h2{background:none !important; -webkit-text-fill-color:currentColor !important; color:var(--ink) !important}
-  .plate svg :is(path,line,polyline){stroke-dasharray:none !important; stroke-dashoffset:0 !important}
-  .dots{display:none}
-  .slide{min-height:auto; height:auto; page-break-after:always; break-after:page}
-  .bar{display:none}
+  html:not(.overview) .slide{container-type:inline-size; height:auto; display:flex; flex-direction:column}
+  html:not(.overview) .slide>*{--u:2.15cqw}
+  html:not(.overview) .in{position:static; flex:1; padding-bottom:0}
+  html:not(.overview) .folio{position:static; margin:0 calc(var(--u)*3); height:calc(var(--u)*6)}
+  html:not(.overview) :is(.k-title,.k-close,.k-section,.k-bullets) .in{grid-template-columns:1fr; grid-template-rows:auto 1fr}
+  html:not(.overview) .frame{height:72cqw; order:-1}
+  html:not(.overview) .words{justify-content:flex-start!important; padding:calc(var(--u)*3)!important}
+  html:not(.overview) .k-bullets .side{padding:calc(var(--u)*3)}
+  html:not(.overview) .k-bullets .side .art{display:none}
+  html:not(.overview) .bul{padding:calc(var(--u)*3)}
+  html:not(.overview) .nums{grid-template-columns:1fr; height:100%}
+  html:not(.overview) .nums .wide{grid-column:auto}
+  html:not(.overview) .nums b{font-size:calc(var(--u)*min(var(--fs),8)); white-space:normal}
+  html:not(.overview) .k-quote .in{padding:calc(var(--u)*3)}
+  html:not(.overview) .k-quote q{font-size:calc(var(--u)*3.6)}
+  html:not(.overview) .k-do .in{grid-template-columns:1fr; gap:calc(var(--u)*2); padding:calc(var(--u)*3); align-content:start}
+  html:not(.overview) .k-figs figure{padding:calc(var(--u)*3)}
+  html:not(.overview) .k-figs figcaption{grid-template-columns:1fr; gap:calc(var(--u)*1)}
+  html:not(.overview) .k-figs .plate{overflow-x:auto; flex:none}
+  html:not(.overview) .k-figs .plate svg{min-width:560px; height:auto}
 }
 
-/* ---- overview: O shrinks every slide into a clickable grid, click jumps and exits ----
-   clamp() sizes vw off the real viewport, so shrinking the box (grid track, transform,
-   zoom — any of them) never shrinks the text inside it: the same 84px headline that fits
-   a full slide just overflows a thumbnail. Fighting that with overflow:hidden clips text
-   mid-glyph, which reads as broken, not small. Cheaper fix: don't scale the slide down,
-   thin it down — hide the bulky body content (lists, diagrams, quotes) and give the
-   heading its own small fixed size, so every card is a title card. */
-html.overview{scroll-snap-type:none; overflow:hidden; counter-reset:ov}
-html.overview body{
-  height:100dvh; overflow-y:auto; display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); grid-auto-rows:110px;
-  gap:12px; padding:14px; align-content:start
+/* ---- overview: O turns the deck into a contact sheet, click jumps and exits ---- */
+html.overview{scroll-snap-type:none}
+html.overview body{display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr)); gap:16px; padding:16px;
+  align-content:start; min-height:100dvh; background:var(--paper)}
+html.overview .slide{height:auto; aspect-ratio:16/9; cursor:pointer; border-radius:8px; scroll-snap-align:none}
+html.overview .slide:hover,html.overview .slide.here{outline:3px solid var(--ink); outline-offset:3px}
+html.overview .step,html.overview .nums .step{opacity:1!important; clip-path:none!important}
+html.overview .bul .step{color:inherit!important}
+html.overview .bul .step span{background:none!important}
+html.overview .tickbox path{stroke-dashoffset:0!important}
+html.overview *{animation:none!important; transition:none!important}
+html.overview .slide *{pointer-events:none}
+
+@media (prefers-reduced-motion:reduce){html.reveal *{animation:none!important; transition:none!important}}
+@media print{
+  @page{size:1280px 720px; margin:0}
+  html{scroll-snap-type:none}
+  *{print-color-adjust:exact; -webkit-print-color-adjust:exact}
+  .step,.nums .step{opacity:1!important; clip-path:none!important}
+  .bul .step{color:inherit!important}
+  .bul .step span{background:none!important}
+  .slide *{animation:none!important; transition:none!important}
+  .tickbox path{stroke-dashoffset:0!important}
+  .dots{display:none}
+  .slide{height:720px; break-after:page}
 }
-html.overview .slide{
-  min-height:0; cursor:pointer; scroll-snap-align:none; overflow:hidden;
-  border:1px solid var(--line); border-radius:6px; padding:10px 12px;
-  display:flex; flex-direction:column; justify-content:center; counter-increment:ov
-}
-html.overview .slide::after{
-  content:counter(ov); position:absolute; top:6px; right:8px;
-  font:400 10px var(--mono); color:var(--muted)
-}
-html.overview .slide:hover{border-color:var(--signal)}
-html.overview .tick, html.overview .foot, html.overview .bar,
-html.overview .lead, html.overview .audience, html.overview .src,
-html.overview .bul, html.overview .nums, html.overview .acts, html.overview .plate,
-html.overview q, html.overview .k-quote p, html.overview figcaption span{display:none}
-html.overview .slide h1, html.overview .slide h2{
-  font-size:13px; line-height:1.3; margin:0; max-width:none;
-  max-height:3.9em; overflow:hidden
-}
-html.overview .slide .idx{font-size:22px; margin:0 0 4px; line-height:1}
-/* .k-section carries leftover grid-column/grid-row from its >=1000px two-column layout.
-   Those should be inert once display switches to flex above, but a Chromium quirk lets
-   them corrupt a sibling's box (collapses h2 to 0 height) unless block layout is forced
-   instead of flex for this one kind. */
-html.overview .k-section{display:block}
-html.overview .k-section .idx, html.overview .k-section h2{display:block}
-html.overview .slide figcaption{margin:0}
-html.overview .slide figcaption b{font-size:11px; line-height:1.3}
 """
 
-# F fullscreen, D theme, O overview grid, Left/Right step or move. Native scroll-snap already
+# F fullscreen, D theme, O overview grid, Left/Right (or a clicker's PageUp/PageDown) step or move. Native scroll-snap already
 # does the scrolling; this just points it at the right slide and toggles two classes.
 #
 # Right steps through the `.step` items on the current slide before advancing, so a list arrives
@@ -546,13 +498,13 @@ DECK_JS = """
     if(k>0) reveal(s,k-1); else go(current()-1,true);
   }
   document.documentElement.classList.add('reveal');
-  // Step dots live in the top bar next to the counter, built from whatever steps the slide has,
+  // Step dots live in the bottom bar next to the counter, built from whatever steps the slide has,
   // so a slide with none shows none and the renderer never has to know they exist.
   slides.forEach(function(s){
     var n=steps(s).length; if(!n) return;
     var d=document.createElement('div'); d.className='dots';
     for(var i=0;i<n;i++) d.appendChild(document.createElement('i'));
-    var tick=s.querySelector('.tick');
+    var tick=s.querySelector('.folio');
     if(tick) tick.insertBefore(d, tick.lastElementChild);
   });
   // Arrival animations run once per slide, the first time it is actually on screen.
@@ -591,8 +543,8 @@ DECK_JS = """
   addEventListener('keydown',function(e){
     if(e.metaKey||e.ctrlKey||e.altKey) return;
     var k=e.key.toLowerCase();
-    if(k==='arrowright'||k===' '){ e.preventDefault(); next() }
-    else if(k==='arrowleft'){ e.preventDefault(); prev() }
+    if(k==='arrowright'||k==='pagedown'||k===' '){ e.preventDefault(); next() }
+    else if(k==='arrowleft'||k==='pageup'){ e.preventDefault(); prev() }
     else if(k==='f'){
       if(document.fullscreenElement) document.exitFullscreen();
       else document.documentElement.requestFullscreen()
@@ -600,6 +552,7 @@ DECK_JS = """
     else if(k==='d'){ setTheme(theme==='dark'?'light':'dark') }
     else if(k==='o'){
       var i=current();
+      slides.forEach(function(s,n){ s.classList.toggle('here',n===i) });
       document.documentElement.classList.toggle('overview');
       if(!document.documentElement.classList.contains('overview')) slides[i].scrollIntoView();
     }
@@ -615,9 +568,11 @@ RAIL_JS = """
         m=(h.scrollHeight-h.clientHeight)||1,
         p=Math.min(1,Math.max(0,(h.scrollTop||document.body.scrollTop)/m));
     f.style.height=(p*100)+'%';
-    t.style.top=(4+p*92)+'%';
-    t.textContent=p<0.72?'smart zone':'dumb zone';
-    r.classList.toggle('deep',p>=0.72);
+    if(t!==f){
+      t.style.top=(4+p*92)+'%';
+      t.textContent=p<0.72?'smart zone':'dumb zone';
+      r.classList.toggle('deep',p>=0.72);
+    }
     r.classList.toggle('on',p>0.02);
   }
   addEventListener('scroll',u,{passive:true}); addEventListener('resize',u); u();
@@ -651,21 +606,16 @@ def render_note(n, idx, total, bridge, here, where):
     o.append(f'<section id="{e(n["id"])}">')
 
     # Structural device: the prerequisite chain, which is real data from the note.
-    pre = n.get("prerequisites") or []
     parts = []
-    for p in pre:
-        if p in here:
-            parts.append(f"<s>{e(p)}</s>")
-        elif p in where:
-            # Taught elsewhere: link out rather than dragging the note into this lesson.
-            parts.append(f'<a class="out" href="{e(where[p])}.html#{e(p)}">{e(p)}</a>')
-        else:
-            parts.append(f"<s>{e(p)}</s>")
-    chain = f' &middot; builds on {", ".join(parts)}' if parts else " &middot; start here"
+    for p in n.get("prerequisites") or []:
+        name = e(load(NOTES / f"{p}.py", "NOTE")["concept"])
+        # Taught elsewhere: link out rather than dragging the note into this lesson.
+        parts.append(f'<a href="{href(p)}">{name}</a>' if href(p) else name)
+    chain = f'Builds on {", ".join(parts)}' if parts else "Start here, nothing needed first"
     o.append('<div class="wrap"><div class="chead">')
-    o.append(f'<span class="cnum">{idx} / {total}{chain}</span>')
     o.append(f'<h2>{e(n["concept"])}</h2>')
     o.append(f'<p class="oneline">{prose(n["one_liner"], href)}</p>')
+    o.append(f'<p class="chain">Concept {idx} of {total}. {chain}.</p>')
     o.append("</div></div>")
 
     o.append('<div class="wrap">')
@@ -677,17 +627,18 @@ def render_note(n, idx, total, bridge, here, where):
     if figs:
         o.append('<div class="figs">')
         for f in figs:
+            value, unit = figure(f)
             o.append(
-                f'<div class="fig"><b>{e(f["value"])}</b>'
-                f'<i>{e(f.get("unit",""))}</i><span>{e(f["label"])}</span></div>'
+                f'<div class="fig"><b>{e(value)}</b>'
+                f'<i>{e(unit)}</i><span>{e(f["label"])}</span></div>'
             )
         o.append("</div>")
 
     for d in n.get("diagrams") or []:
         plate_cls = "plate photo" if d.get("img") else "plate"
         o.append(
-            f'<figure><div class="{plate_cls}">{diagram_body(d)}</div>'
-            f'<figcaption><b>{e(d["title"])}</b><span>{prose(d["caption"])}</span></figcaption></figure>'
+            f'<figure><figcaption><b>{e(d["title"])}</b><span>{prose(d["caption"])}</span></figcaption>'
+            f'<div class="{plate_cls}">{diagram_body(d)}</div></figure>'
         )
 
     a = n.get("analogy")
@@ -695,10 +646,10 @@ def render_note(n, idx, total, bridge, here, where):
         o.append(f'<div class="analogy"><q>{e(a["text"])}</q><p>{prose(a["note"], href)}</p></div>')
 
     if n.get("practice"):
-        o.append('<div class="do"><h3>What to do</h3><ul>')
+        o.append('<div class="do"><div><h3>What to do</h3><ul>')
         for p in n["practice"]:
-            o.append(f"<li>{prose(p, href)}</li>")
-        o.append("</ul></div>")
+            o.append(f"<li>{ICON['tick']}{prose(p, href)}</li>")
+        o.append("</ul></div></div>")
 
     o.append(src_links(n))
     o.append("</section>")
@@ -711,7 +662,7 @@ def concept_map(L, notes, per_row=3):
     Serpentine layout so consecutive concepts are adjacent, which keeps the common case — a
     straight chain of prerequisites — reading as a straight line.
     """
-    w, h, gx, gy = 230, 72, 40, 54
+    w, h, gx, gy = 230, 94, 40, 48
     pos = {}
     for i, nid in enumerate(L["notes"]):
         row, col = divmod(i, per_row)
@@ -752,11 +703,10 @@ def concept_map(L, notes, per_row=3):
     boxes = []
     for i, nid in enumerate(L["notes"], 1):
         x, y = pos[nid]
-        # Two lines at most — the concept names are short, but "Docs as a second source of
-        # truth" is not, and an overflowing label is worse than a wrapped one.
+        # The box holds three lines, which fits the longest concept name in the library.
         words, lines, cur = notes[nid]["concept"].split(), [], ""
         for word in words:
-            if len(cur) + len(word) + 1 > 24 and cur:
+            if len(cur) + len(word) + 1 > 26 and cur:
                 lines.append(cur)
                 cur = word
             else:
@@ -764,17 +714,17 @@ def concept_map(L, notes, per_row=3):
         lines.append(cur)
         label = "".join(
             f'<tspan x="{x + 16}" dy="{0 if k == 0 else 17}">{e(t)}</tspan>'
-            for k, t in enumerate(lines[:2])
+            for k, t in enumerate(lines)
         )
         boxes.append(
-            f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="6" fill="var(--surface-2)" '
-            f'stroke="var(--signal)"/>'
-            f'<text x="{x + 16}" y="{y + 25}" class="d-num">{i:02d}</text>'
+            f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="var(--surface-2)" '
+            f'stroke="var(--line)"/>'
+            f'<text x="{x + 16}" y="{y + 25}" class="d-num">{i}</text>'
             f'<text x="{x + 16}" y="{y + 47}" class="d-node">{label}</text>'
         )
 
     return (
-        f'<svg viewBox="-2 -2 {vb_w + 4} {vb_h + 4}" role="img" '
+        f'<svg class="map" viewBox="-2 -2 {vb_w + 4} {vb_h + 4}" role="img" '
         f'aria-label="Concept map of the lesson: {e(", ".join(notes[n]["concept"] for n in L["notes"]))},'
         f' joined by arrows showing which concept each one builds on.">'
         '<defs><marker id="cm-a" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">'
@@ -785,98 +735,119 @@ def concept_map(L, notes, per_row=3):
     )
 
 
+def figure(f):
+    """Value and unit of a number. A percent sign belongs to its figure, not on a line below it."""
+    value, unit = str(f["value"]), str(f.get("unit", ""))
+    return (value + "%", unit[1:].strip()) if unit.startswith("%") else (value, unit)
+
+
+def list_size(items, sizes, width, height, gap):
+    """The largest type size at which these lines fit a slide, estimated from their length.
+    All measures are in --u (hundredths of slide width); gap is the space per line item in ems."""
+    for size in sizes:
+        per_line = width / (size * 0.5)
+        lines = sum(-(-len(x) // per_line) for x in items)
+        if lines * size * 1.26 + len(items) * gap * size <= height:
+            return size
+    return sizes[-1]
+
+
+def number_blocks(numbers):
+    """Figures as colour blocks that fill the slide. An odd count gives the first one two cells, so
+    the grid always closes; each figure is set as large as its own length allows."""
+    count = len(numbers)
+    cols = count if count <= 3 else 2 if count == 4 else 3 if count <= 6 else 4 if count <= 8 else 5
+    wide = count in (5, 7, 9)
+    out = []
+    for k, f in enumerate(numbers):
+        span = 2 if wide and k == 0 else 1
+        room = 100 / cols * span - 6.4
+        value, unit = figure(f)
+        size = min(15 if count <= 3 else 7, room / (len(value) * 0.5))
+        out.append(
+            f'<div class="step{" wide" if span == 2 else ""}"><b style="--fs:{size:.1f}">{e(value)}</b>'
+            f'<i>{e(unit)}</i><span>{e(f["label"])}</span></div>'
+        )
+    return f'<div class="nums{" dense" if count > 6 else ""}" style="--cols:{cols}">{"".join(out)}</div>'
+
+
 def build_deck(L, notes):
     """The lesson as slides: one kind of slide per slide-shaped field of the note.
 
     `mechanism` is deliberately absent — its paragraphs are what make a page a page.
     """
-    slides = []  # (label, kind, inner html)
+    slides = []  # (kind, inner html)
+    size = fit(L["title"], ((32, 7.6), (50, 6.2), (66, 5.2), (999, 4.5)))
     slides.append((
-        L["subject"], "title",
-        f'<h1>{e(L["title"])}</h1><p class="lead">{e(L["standfirst"])}</p>'
-        f'<p class="audience">{e(L["audience"])}</p>',
+        "title",
+        f'<div class="words"><h1 style="--fs:{size}">{e(L["title"])}</h1>'
+        f'<p class="lead">{e(L["standfirst"])}</p></div><div class="frame">{art.svg(L["id"])}</div>',
     ))
-
-    slides.append((
-        "Where this goes", "figs",
-        f'<figure><div class="plate">{concept_map(L, notes)}</div>'
-        f'<figcaption><b>The concepts, and what each one needs first</b>'
-        f'<span>Drawn from the prerequisites the build checks, so the map cannot drift from'
-        f' the lesson.</span></figcaption></figure>',
-    ))
+    if len(L["notes"]) > 1:  # a map of one concept shows nothing
+        slides.append((
+            "figs",
+            f'<figure><figcaption><b>Where this goes</b><span>{len(L["notes"])} concepts. An arrow means'
+            f' the second one needs the first.</span></figcaption>'
+            f'<div class="plate">{concept_map(L, notes)}</div></figure>',
+        ))
 
     for i, nid in enumerate(L["notes"], 1):
         n = notes[nid]
         if not n.get("skeleton"):
             raise SystemExit(f"notes/{nid}.py: empty 'skeleton' — the deck has nothing to show")
-        label = n["concept"]
+        crop = art.svg(L["id"], i - 1)
 
         # Divider: the number carries the position so the concept slide doesn't have to.
         slides.append((
-            label, "section",
-            f'<p class="idx">{i:02d}</p><h2>{e(n["concept"])}</h2>'
-            f'<p class="lead">{prose(n["one_liner"])}</p>'
-            + src_links(n),
+            "section",
+            f'<div class="frame">{crop}<p class="idx">{i}</p></div><div class="words"><h2>{e(n["concept"])}</h2>'
+            f'<p class="lead">{prose(n["one_liner"])}</p>{src_links(n)}</div>',
         ))
         slides.append((
-            label, "bullets",
-            f'<h2>{e(n["concept"])}</h2><ol class="bul">'
-            + "".join(f'<li class="step">{prose(x)}</li>' for x in n["skeleton"])
+            "bullets",
+            f'<div class="side"><h2>{e(n["concept"])}</h2>{crop}</div><ol class="bul" style="--fs:{list_size(n["skeleton"], (3, 2.7, 2.4, 2.1, 1.8), 56, 46, .7)}">'
+            + "".join(f'<li class="step"><span>{prose(x)}</span></li>' for x in n["skeleton"])
             + "</ol>",
         ))
         for d in n.get("diagrams") or []:
             plate_cls = "plate photo" if d.get("img") else "plate"
             slides.append((
-                label, "figs",
-                f'<figure><div class="{plate_cls}">{diagram_body(d)}</div>'
-                f'<figcaption><b>{e(d["title"])}</b><span>{prose(d["caption"])}</span>'
-                f"</figcaption></figure>",
+                "figs",
+                f'<figure><figcaption><b>{e(d["title"])}</b><span>{prose(d["caption"])}</span></figcaption>'
+                f'<div class="{plate_cls}">{diagram_body(d)}</div></figure>',
             ))
         if n.get("numbers"):
-            slides.append((
-                label, "nums",
-                '<h2>By the numbers</h2><div class="nums">'
-                + "".join(
-                    f'<div class="step"><b>{e(f["value"])}</b><i>{e(f.get("unit",""))}</i>'
-                    f'<span>{e(f["label"])}</span></div>'
-                    for f in n["numbers"]
-                )
-                + "</div>",
-            ))
+            slides.append(("nums", number_blocks(n["numbers"])))
         a = n.get("analogy")
         if a:
-            slides.append((label, "quote", f'<q>{e(a["text"])}</q><p>{prose(a["note"])}</p>'))
+            size = fit(a["text"], ((90, 5.4), (170, 4.4), (270, 3.5), (9999, 2.8)))
+            slides.append(("quote", f'{QUOTE_MARK}<q style="--fs:{size}">{e(a["text"])}</q><p>{prose(a["note"])}</p>'))
         if n.get("practice"):
+            size = list_size(n["practice"], (2.05, 1.85, 1.65, 1.45, 1.3), 60, 43, 1.32)
             slides.append((
-                label, "do",
-                '<h2>What to do</h2><ul class="acts">'
-                + "".join(f'<li class="step">{prose(x)}</li>' for x in n["practice"])
+                "do",
+                f'<h2>What to do</h2><ul class="acts" style="--fs:{size}">'
+                + "".join(f'<li class="step">{ICON["tick"]}{prose(x)}</li>' for x in n["practice"])
                 + "</ul>",
             ))
 
     c = L.get("closing")
     if c:
         slides.append((
-            "In one move", "close",
-            f'<h2>{e(c["title"])}</h2><p class="lead">{e(c["body"])}</p>',
+            "close",
+            f'<div class="words"><h2>{e(c["title"])}</h2><p class="lead">{e(c["body"])}</p></div>'
+            f'<div class="frame">{art.svg(L["id"])}</div>',
         ))
 
     total = len(slides)
-    body = []
-    for i, (label, kind, inner) in enumerate(slides, 1):
-        body.append(
-            f'<section class="slide k-{kind}">'
-            f'<div class="tick"><span>{e(label)}</span><s>{i} / {total}</s></div>'
-            f"{inner}"
-            f'<div class="foot"><em>{e(L["subject"])}</em><em>{e(L["title"])}</em></div>'
-            f'<div class="bar"><i style="width:{i / total * 100:.1f}%"></i></div></section>'
-        )
-
+    body = [
+        f'<section class="slide k-{kind}"><div class="in">{inner}</div>'
+        f'<div class="folio"><span>{e(L["title"])}</span><s>{i} / {total}</s></div></section>'
+        for i, (kind, inner) in enumerate(slides, 1)
+    ]
     doc = (
-        '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<link rel="icon" href="data:,">\n'
-        '<meta name="viewport" content="width=device-width,initial-scale=1">\n'
-        f"<title>{e(L['title'])} &mdash; deck</title>\n"
-        f"<style>{CSS}{DECK_CSS}</style>\n</head>\n<body>\n"
+        head(f"{L['title']} — deck", CSS + DECK_CSS, L["standfirst"])
+        + f'<body style="{art.colours(L["id"])}">\n'
         + "\n".join(body)
         + f"\n<script>{DECK_JS}</script>\n</body>\n</html>\n"
     )
@@ -934,13 +905,13 @@ def build_lesson(path):
         seen.append(nid)
 
     body = [
-        '<div class="rail" id="rail"><i></i><b></b></div>',
-        "<header><div class='wrap'>",
-        f'<p class="eyebrow">{e(L["subject"])}</p>',
-        f'<h1>{e(L["title"])}</h1>',
-        f'<p class="standfirst">{e(L["standfirst"])}</p>',
-        f'<p class="audience">{e(L["audience"])}</p>',
-        "</div></header>",
+        # The rail's smart zone / dumb zone label only means something where that idea is taught.
+        f'<div class="rail" id="rail"><i></i>{"<b></b>" if "dumb-zone" in L["notes"] else ""}</div>',
+        '<header class="cover"><div><a class="home" href="index.html"><img src="assets/favicon.svg" alt="">Lessons</a>',
+        f'<h1>{e(L["title"])}</h1><p class="standfirst">{e(L["standfirst"])}</p>',
+        f'<p class="audience"><strong>For you if:</strong> {e(L["audience"])}</p>',
+        f'<p class="meta">{e(L["subject"])}, {concepts(L)}</p>',
+        f'</div>{art.svg(L["id"])}</header>',
     ]
     total = len(L["notes"])
     for i, nid in enumerate(L["notes"], 1):
@@ -951,20 +922,14 @@ def build_lesson(path):
     c = L.get("closing")
     if c:
         body.append(
-            f'<div class="close"><div class="wrap"><h2>{e(c["title"])}</h2>'
-            f'<p>{e(c["body"])}</p></div></div>'
+            f'<div class="close">{art.svg(L["id"], 1)}<div><h2>{e(c["title"])}</h2><p>{e(c["body"])}</p>'
+            f'<div class="goes"><a class="go go-read" href="{e(L["id"])}-deck.html">Present it {ICON["deck"]}</a>'
+            f'<a class="go go-deck" href="index.html">All lessons {ICON["read"]}</a></div></div></div>'
         )
-    body.append(
-        '<footer><div class="wrap">Built from short-form video. '
-        '<a href="index.html">All lessons</a></div></footer>'
-    )
 
     doc = (
-        "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<link rel=\"icon\" href=\"data:,\">\n"
-        '<meta name="viewport" content="width=device-width,initial-scale=1">\n'
-        f"<title>{e(L['title'])}</title>\n"
-        f'<meta name="description" content="{e(L["standfirst"])}">\n'
-        f"<style>{CSS}</style>\n</head>\n<body>\n"
+        head(L["title"], CSS, L["standfirst"])
+        + f'<body style="{art.colours(L["id"])}">\n'
         + "\n".join(body)
         + f"\n<script>{RAIL_JS}</script>\n</body>\n</html>\n"
     )
@@ -975,52 +940,54 @@ def build_lesson(path):
     return L
 
 
+INDEX_CSS = """
+body{--mix:0%}
+.top{padding:clamp(28px,4vw,64px) clamp(16px,2.6vw,44px) clamp(26px,3vw,44px); display:grid; grid-template-columns:1.5fr 1fr; gap:24px 60px; align-items:end}
+.top h1{font-size:clamp(40px,6.2vw,96px)}
+.top img{display:block; width:clamp(48px,5vw,76px); height:auto; margin-bottom:24px}
+.top p{margin:0; font-size:1.08em; line-height:1.5; max-width:34em}
+.wall{list-style:none; margin:0; padding:0 clamp(16px,2.6vw,44px) 80px; display:grid; gap:14px;
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+.wall li{background:var(--g); color:var(--on); border-radius:14px; overflow:hidden; display:flex; flex-direction:column}
+.wall .art{height:auto; aspect-ratio:4/3; transition:transform .6s cubic-bezier(.16,1,.3,1)}
+.wall li:hover .art{transform:scale(1.04)}
+.wall li>div{padding:24px 24px 26px; display:flex; flex-direction:column; gap:16px; flex:1; background:var(--g); position:relative}
+.wall h2{font-size:clamp(27px,2.1vw,34px); line-height:1.03}
+.wall h2 a{text-decoration:none}
+.wall h2 a:hover{text-decoration:underline}
+.wall p{margin:0; font:500 16px/1.42 var(--display)}
+.wall small{font:600 15px/1.3 var(--display)}
+.wall .goes{margin-top:auto}
+/* The newest lesson leads, as a spread: art one side, words the other. */
+@media (min-width:900px){
+  .wall li:first-child{grid-column:1/-1; flex-direction:row; min-height:480px}
+  .wall li:first-child .art{width:50%; aspect-ratio:auto; height:auto}
+  .wall li:first-child>div{width:50%; padding:clamp(30px,3.4vw,60px); justify-content:center; gap:22px}
+  .wall li:first-child h2{font-size:clamp(44px,4.6vw,76px)}
+  .wall li:first-child p{font-size:20px; max-width:32em}
+  .wall li:first-child .goes{margin:0}
+}
+@media (max-width:820px){.top{grid-template-columns:1fr}}
+"""
+
+
 def build_index(all_lessons):
     cards = []
     for L in sorted(all_lessons, key=lambda x: (LESSONS / f"{x['id']}.py").stat().st_mtime, reverse=True):
         cards.append(
-            f'<li><span class="k">{e(L["subject"])}</span>'
-            f'<b>{e(L["title"])}</b><i>{e(L["standfirst"])}</i>'
-            f'<div class="ix-foot"><u>{len(L["notes"])} concepts</u>'
-            f'<div class="ix-go">'
-            f'<a class="go go-read" href="{e(L["id"])}.html">Read &#8594;</a>'
-            f'<a class="go go-deck" href="{e(L["id"])}-deck.html">Deck &#8599;</a>'
-            f"</div></div></li>"
+            f'<li style="{art.colours(L["id"])}">{art.svg(L["id"])}<div>'
+            f'<h2><a href="{e(L["id"])}.html">{e(L["title"])}</a></h2><p>{e(L["standfirst"])}</p>'
+            f'<div class="goes"><a class="go go-read" href="{e(L["id"])}.html">Read {ICON["read"]}</a>'
+            f'<a class="go go-deck" href="{e(L["id"])}-deck.html">Present {ICON["deck"]}</a></div>'
+            f'<small>{e(L["subject"])}, {concepts(L)}</small></div></li>'
         )
     doc = (
-        '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<link rel="icon" href="data:,">\n'
-        '<meta name="viewport" content="width=device-width,initial-scale=1">\n'
-        "<title>Lessons</title>\n<style>"
-        + CSS
-        + """
-        .ix{max-width:var(--wide);margin:0 auto;padding:14vh 22px 12vh}
-        .ix ul{list-style:none;margin:44px 0 0;padding:0}
-        .ix li{border-top:1px solid var(--line);padding:30px 0}
-        .k{font:500 11px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--interference)}
-        .ix b{display:block;font-family:var(--mono);font-size:26px;font-weight:600;
-              letter-spacing:-.03em;margin:12px 0 10px}
-        .ix i{display:block;font-style:normal;color:var(--muted);font-size:17px;max-width:60ch}
-        .ix u{display:block;text-decoration:none;font:400 11px var(--mono);color:var(--muted)}
-        .ix-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
-                 gap:16px;margin-top:22px}
-        .ix-go{display:flex;gap:10px}
-        /* Two equal-weight actions, not one primary link with a footnote — reading and presenting
-           are both first-class outputs of the same source, so neither gets buried. */
-        .go{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;
-            text-decoration:none;padding:11px 18px;border-radius:999px;border:1px solid var(--line)}
-        .go-read{color:var(--void);background:var(--signal);border-color:var(--signal)}
-        .go-read:hover{opacity:.85}
-        .go-deck{color:var(--ink);background:transparent}
-        .go-deck:hover{border-color:var(--interference);color:var(--interference)}
-        </style>\n</head>\n<body>\n<div class="ix">
-        <p class="eyebrow">Lessons</p>
-        <h1>Ideas worth more than 60 seconds</h1>
-        <p class="standfirst">Short-form video, taken apart and put back together as something you
-        can actually learn from. Every lesson comes in two shapes: read it end to end, or open it
-        as a deck for presenting.</p>
-        <ul>"""
-        + "".join(cards)
-        + "</ul></div>\n</body>\n</html>\n"
+        head("Lessons", CSS + INDEX_CSS, "Short-form video, taken apart and put back together as lessons.")
+        + '<body style="--g:#F4573B;--on:#1D0D08">\n<header class="top">'
+        '<h1><img src="assets/favicon.svg" alt="">Ideas worth more than 60 seconds</h1>'
+        "<p>Short-form video, taken apart and put back together as something you can actually learn"
+        " from. Read a lesson end to end, or open it as a deck and present it.</p></header>\n"
+        f'<main><ul class="wall">{"".join(cards)}</ul></main>\n</body>\n</html>\n'
     )
     (ROOT / "index.html").write_text(doc, encoding="utf-8")
     print(f"wrote index.html  ({len(cards)} lessons)")

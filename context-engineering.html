@@ -2,187 +2,173 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
 <title>Everything is competing for the same window</title>
 <meta name="description" content="One pool of tokens, one mechanism that degrades as it fills, and six different things quietly spending it — the tools you added, the ones your harness shipped, the memories your agent saved itself, the docs nobody tests. Same resource, same fix.">
 <style>
+@font-face{font-family:Bricolage; src:url(assets/fonts/bricolage.woff2) format("woff2");
+  font-weight:400 800; font-stretch:75% 100%; font-display:swap}
+@font-face{font-family:Literata; src:url(assets/fonts/literata.woff2) format("woff2");
+  font-weight:400 700; font-display:swap}
+@font-face{font-family:Literata; src:url(assets/fonts/literata-italic.woff2) format("woff2");
+  font-weight:400 700; font-style:italic; font-display:swap}
 *,*::before,*::after{box-sizing:border-box}
+/* --g --on --a --b --c --onc are the lesson's colourway, set inline on <body> (or on a cover) by
+   art.py. The tokens below are the calm half: paper, ink, and the two fixed diagram meanings.
+   --tint is how the paper picks up the lesson's hue without any page repeating the mix. */
 :root{
-  --void:#0B0E14; --surface:#121824; --surface-2:#1B2333; --line:#2A3446;
-  --ink:#E7EAF0; --muted:#8A94A8;
-  --signal:#5EEAD4; --interference:#E879A6; --sand:#F2D9A7;
+  --paper:#FFFFFF; --mix:7%; --ink:#15151C; --muted:#55555F;
+  --signal:#1F45C4; --interference:#C2301A; --sand:#8A5200;
+  --display:Bricolage,"Avenir Next Condensed","Helvetica Neue",Arial,sans-serif;
+  --serif:Literata,"Iowan Old Style",Georgia,serif;
   --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
-  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
-  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-  /* Prose stays near a comfortable line length; boxes/plates/lists are free to use much
-     more of a wide screen, since they don't suffer the way a long paragraph does. */
-  --measure:clamp(560px, 44vw, 900px);
-  --wide:clamp(680px, 66vw, 1360px);
+  --measure:clamp(560px,44vw,820px);
+  --wide:clamp(680px,72vw,1360px);
 }
-@media (prefers-color-scheme:light){
-  :root{
-    --void:#F5F7FA; --surface:#FFFFFF; --surface-2:#EDF1F6; --line:#D3DBE6;
-    --ink:#131A26; --muted:#5C6779;
-    --signal:#0B786B; --interference:#BA3A71; --sand:#856621;
-  }
+@media (prefers-color-scheme:dark){
+  :root{--paper:#121217; --mix:9%; --ink:#F4F4F8; --muted:#B0B0BD;
+        --signal:#8FB0FF; --interference:#FF9478; --sand:#FFCB57}
 }
 /* Explicit override for the deck's D-key toggle: wins over the media query either way
    because it's set after it and matches on attribute rather than system preference. */
-:root[data-theme="dark"]{
-  --void:#0B0E14; --surface:#121824; --surface-2:#1B2333; --line:#2A3446;
-  --ink:#E7EAF0; --muted:#8A94A8;
-  --signal:#5EEAD4; --interference:#E879A6; --sand:#F2D9A7;
-}
-:root[data-theme="light"]{
-  --void:#F5F7FA; --surface:#FFFFFF; --surface-2:#EDF1F6; --line:#D3DBE6;
-  --ink:#131A26; --muted:#5C6779;
-  --signal:#0B786B; --interference:#BA3A71; --sand:#856621;
-}
-html{-webkit-text-size-adjust:100%}
+:root[data-theme="dark"]{--paper:#121217; --mix:9%; --ink:#F4F4F8; --muted:#B0B0BD;
+  --signal:#8FB0FF; --interference:#FF9478; --sand:#FFCB57}
+:root[data-theme="light"]{--paper:#FFFFFF; --mix:7%; --ink:#15151C; --muted:#55555F;
+  --signal:#1F45C4; --interference:#C2301A; --sand:#8A5200}
 body{
+  --void:color-mix(in oklab,var(--g) var(--mix),var(--paper));
+  --surface:var(--void);
+  --surface-2:color-mix(in oklab,var(--g) 9%,color-mix(in oklab,var(--ink) 5%,var(--paper)));
+  --line:color-mix(in oklab,var(--ink) 34%,var(--void));
   margin:0; background:var(--void); color:var(--ink);
-  font-family:var(--serif); font-size:clamp(19px,1.05vw + 14px,22px); line-height:1.62;
+  font-family:var(--serif); font-size:clamp(18px,.55vw + 14px,22px); line-height:1.6;
   -webkit-font-smoothing:antialiased;
 }
+html{-webkit-text-size-adjust:100%}
+::selection{background:var(--g); color:var(--on)}
 .wrap{max-width:var(--measure); margin:0 auto; padding:0 22px}
-.wide{max-width:var(--wide); margin:0 auto; padding:0 22px}
+h1,h2,h3{font-family:var(--display); font-weight:800; font-stretch:82%; letter-spacing:-.022em;
+  line-height:1; margin:0; text-wrap:balance}
+p{margin:0 0 1.35em}
+a{color:inherit; text-underline-offset:.18em; text-decoration-thickness:.07em}
+a:focus-visible,button:focus-visible{outline:3px solid currentColor; outline-offset:4px}
+code{font-family:var(--mono); font-size:.84em; background:color-mix(in oklab,currentColor 11%,transparent);
+  padding:.08em .32em; border-radius:4px; overflow-wrap:anywhere}
+.art{display:block; width:100%; height:100%}
 
-/* ---- signature: the context rail ---- */
-.rail{position:fixed; left:0; top:0; bottom:0; width:3px; background:var(--line); z-index:50}
-.rail i{display:block; width:100%; height:0; background:var(--signal); transition:height .12s linear}
+/* ---- masthead: the cover ---- */
+.cover{background:var(--g); color:var(--on); display:grid; grid-template-columns:1.1fr .9fr; min-height:min(86vh,900px)}
+.cover>div{padding:clamp(28px,5vw,84px); display:flex; flex-direction:column; justify-content:center; gap:26px}
+.cover h1{font-size:clamp(40px,5.2vw,88px)}
+.cover p{margin:0; max-width:38em}
+.cover .standfirst{font-size:1.12em; line-height:1.5}
+.cover .audience{font-size:.88em}
+.home{display:inline-flex; align-items:center; gap:10px; font:700 17px/1 var(--display); text-decoration:none; margin-bottom:auto}
+.home img{display:block; width:30px; height:30px; border-radius:7px}
+.cover .meta{font:600 16px/1.3 var(--display); margin-top:auto}
+
+/* ---- progress rail ---- */
+.rail{position:fixed; left:0; top:0; bottom:0; width:6px; z-index:50}
+.rail i{display:block; width:100%; height:0; background:var(--g)}
 .rail.deep i{background:var(--interference)}
-.rail b{
-  position:absolute; left:12px; top:0; font:500 10px/1 var(--mono);
-  letter-spacing:.14em; text-transform:uppercase; color:var(--muted);
-  white-space:nowrap; transform:translateY(-50%); opacity:0; transition:opacity .2s
-}
+.rail b{position:absolute; left:16px; font:600 13px/1 var(--display); color:var(--muted);
+  white-space:nowrap; transform:translateY(-50%); opacity:0; transition:opacity .2s}
 .rail.on b{opacity:1}
-@media (max-width:820px){ .rail{display:none} }
-
-/* ---- masthead ---- */
-header{padding:16vh 0 9vh; border-bottom:1px solid var(--line)}
-.eyebrow{
-  font:500 11px/1 var(--mono); letter-spacing:.2em; text-transform:uppercase;
-  color:var(--signal); margin:0 0 26px
-}
-h1{
-  font-family:var(--mono); font-size:clamp(30px,5.6vw,52px); line-height:1.06;
-  letter-spacing:-.035em; font-weight:600; margin:0 0 26px; text-wrap:balance
-}
-.standfirst{font-size:21px; color:var(--ink); margin:0 0 22px}
-.audience{
-  font-family:var(--sans); font-size:13px; color:var(--muted);
-  border-left:2px solid var(--interference); padding-left:12px; margin:0
-}
+@media (max-width:1100px){.rail{display:none}}
 
 /* ---- concept sections ---- */
-section{padding:8vh 0 2vh; border-bottom:1px solid var(--line)}
-section:last-of-type{border-bottom:0}
-.bridge{
-  font-size:19px; color:var(--muted); font-style:italic;
-  max-width:var(--measure); margin:0 auto -3vh; padding:6vh 22px 0
-}
-.chead{margin-bottom:34px}
-.cnum{
-  font:500 11px/1 var(--mono); letter-spacing:.18em; text-transform:uppercase;
-  color:var(--muted); display:block; margin-bottom:12px
-}
-.cnum s{text-decoration:none; color:var(--interference)}
-/* A prerequisite taught by another lesson links there instead of being dragged in here. */
-.cnum a.out{color:var(--signal); text-decoration:none; border-bottom:1px solid var(--line)}
-.cnum a.out:hover{border-color:var(--signal)}
-h2{
-  font-family:var(--mono); font-size:clamp(23px,3.4vw,33px); line-height:1.14;
-  letter-spacing:-.03em; font-weight:600; margin:0 0 16px
-}
-.oneline{font-size:20px; color:var(--ink); margin:0}
-p{margin:0 0 30px}
+section{padding:clamp(64px,10vh,120px) 0 0}
+.bridge{font-size:1.1em; line-height:1.5; color:var(--muted); font-style:italic;
+  max-width:var(--measure); margin:clamp(64px,10vh,120px) auto 0; padding:0 22px}
+.bridge + section{padding-top:30px}
+.chead{margin-bottom:36px}
+.chead h2{font-size:clamp(34px,4.2vw,64px); margin-bottom:20px}
+.oneline{font-size:1.18em; line-height:1.45; margin:0 0 14px}
+.chain{font:500 16px/1.4 var(--display); color:var(--muted); margin:0}
+.chain a{color:var(--ink)}
 
 /* ---- numbers ---- */
-.figs{
-  display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
-  gap:1px; background:var(--line); border:1px solid var(--line);
-  border-radius:6px; overflow:hidden; margin:34px auto; max-width:var(--wide)
-}
-.fig{background:var(--surface); padding:18px 16px}
-.fig b{display:block; font:600 25px/1 var(--mono); letter-spacing:-.03em; color:var(--sand)}
-.fig i{display:block; font:400 11px/1 var(--mono); color:var(--muted); margin:6px 0 9px; font-style:normal}
-.fig span{font-family:var(--sans); font-size:12.5px; line-height:1.4; color:var(--muted)}
+.figs{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:10px;
+  margin:44px auto; padding:0 22px; max-width:var(--wide)}
+.fig{background:var(--surface-2); padding:22px 22px 24px; border-radius:12px}
+.fig:first-child{background:var(--g); color:var(--on)}
+.fig b{display:block; font:800 clamp(30px,2.9vw,46px)/1 var(--display); font-stretch:80%; letter-spacing:-.02em}
+.fig i{display:block; font:700 16px/1.2 var(--display); margin-top:4px; font-style:normal}
+.fig i:empty{display:none}
+.fig span{display:block; font:500 16px/1.4 var(--display); margin-top:12px}
 
 /* ---- diagrams ---- */
-figure{margin:44px auto; max-width:var(--wide); padding:0 22px}
-.plate{background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:26px 24px 20px; overflow-x:auto}
-/* Below ~470px the diagrams would shrink until their labels overflow their own boxes,
-   so they scroll inside the plate instead of becoming illegible. SVG text scales with
-   the plate (vector, not raster), so the cap is set high to fill the wide-page plate
-   and keep labels legible rather than near-1:1 with their viewBox. */
-.plate svg{display:block; width:100%; min-width:420px; max-width:820px; margin:0 auto; height:auto; overflow:visible}
-/* A source chart is a citation, not a themed diagram — it keeps its own baked-in
-   background, so it gets a thin frame instead of the SVG plate's padding. */
-.plate.photo{padding:0}
-.plate.photo img{display:block; width:100%; height:auto; border-radius:7px}
-.d-label{font:400 10px var(--mono); fill:var(--muted); letter-spacing:.08em}
-.d-num{font:600 11px var(--mono); fill:var(--sand); letter-spacing:.04em}
-.d-node{font:500 12px var(--mono); fill:var(--ink)}
-.d-fix{font:600 12px var(--mono); fill:var(--signal)}
-figcaption{margin-top:16px}
-figcaption b{display:block; font-family:var(--mono); font-size:14px; font-weight:600; margin-bottom:6px}
-figcaption span{display:block; font-family:var(--sans); font-size:13.5px; line-height:1.5; color:var(--muted)}
+figure{margin:56px auto; max-width:var(--wide); padding:0 22px}
+figcaption{margin-bottom:20px; max-width:46em}
+figcaption b{display:block; font:800 clamp(22px,2vw,30px)/1.1 var(--display); font-stretch:84%; letter-spacing:-.015em; margin-bottom:8px}
+figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--muted)}
+.plate{border-top:3px solid var(--ink); border-bottom:1px solid var(--line); padding:34px 0 30px; overflow-x:auto}
+/* Below ~470px the diagrams would shrink until their labels overflow their own boxes, so they
+   scroll inside the plate instead. SVG text scales with the plate, so the cap is set high. */
+.plate svg{display:block; width:100%; min-width:420px; max-width:940px; margin:0 auto; height:auto; overflow:visible}
+/* A source chart is a citation, not a themed diagram: it keeps its own baked-in background. */
+.plate.photo{padding:0; border:0}
+.plate.photo img{display:block; width:100%; height:auto; border-radius:12px}
+.d-label{font:500 11px var(--display); fill:color-mix(in oklab,var(--ink) 82%,var(--void)); letter-spacing:.01em}
+.d-num{font:700 12px var(--display); fill:var(--sand)}
+.d-node{font:600 12.5px var(--display); fill:var(--ink)}
+.d-fix{font:700 12.5px var(--display); fill:var(--signal)}
 
 /* ---- analogy ---- */
-.analogy{max-width:var(--wide); margin:38px auto; padding:0 22px}
-.analogy q{
-  display:block; font-size:23px; line-height:1.4; quotes:none;
-  border-left:2px solid var(--signal); padding-left:20px
-}
-.analogy p{font-family:var(--sans); font-size:14px; color:var(--muted); margin:14px 0 0 22px}
+.analogy{background:var(--c); color:var(--onc); margin:64px 0; padding:clamp(44px,8vh,90px) 22px}
+.analogy>*{max-width:var(--wide); margin:0 auto; display:block}
+.analogy q{quotes:none; font:700 clamp(27px,3.3vw,52px)/1.12 var(--display); font-stretch:86%; letter-spacing:-.018em; text-wrap:balance}
+.analogy p{margin-top:24px; font-size:1em}
 
 /* ---- practice ---- */
-.do{max-width:var(--wide); margin:40px auto 0; padding:24px; background:var(--surface-2); border-radius:8px}
-.do h3{font:500 11px/1 var(--mono); letter-spacing:.2em; text-transform:uppercase; color:var(--signal); margin:0 0 16px}
-.do ul{margin:0; padding:0; list-style:none}
-.do li{font-family:var(--sans); font-size:15px; line-height:1.5; padding:0 0 0 22px; margin-bottom:12px; position:relative}
-.do li:last-child{margin-bottom:0}
-.do li::before{content:"\2192"; position:absolute; left:0; color:var(--interference); font-family:var(--mono)}
-
-code{font-family:var(--mono); font-size:.86em; background:var(--surface-2); padding:.1em .35em; border-radius:4px}
-a.ref{color:inherit; text-decoration:none; border-bottom:1px solid var(--signal)}
-a.ref:hover{color:var(--signal)}
+.do{max-width:var(--wide); margin:56px auto 0; padding:0 22px}
+.do>div{background:var(--g); color:var(--on); padding:clamp(26px,3.4vw,52px); border-radius:16px}
+.do h3{font-size:clamp(28px,2.8vw,42px); margin-bottom:24px}
+.do ul{margin:0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr)); gap:0 48px}
+.do li{font:500 18px/1.42 var(--display); padding:16px 0 16px 38px; position:relative;
+  border-top:1px solid color-mix(in oklab,var(--on) 40%,var(--g))}
+.tickbox{position:absolute; left:0; top:17px; width:22px; height:22px}
 
 /* ---- source ---- */
-.src{max-width:var(--wide); margin:26px auto 0; padding:0 22px}
-.src a{
-  font:400 12px var(--mono); color:var(--muted); text-decoration:none;
-  border-bottom:1px solid var(--line)
-}
-.src a:hover{color:var(--signal); border-color:var(--signal)}
-.src a + a{display:table; margin-top:8px}
-.src a + a::before{content:"+ "}
+.src{max-width:var(--wide); margin:26px auto 0; padding:0 22px; display:grid; gap:6px; justify-items:start}
+.src a{font:500 15px/1.4 var(--display); color:var(--muted)}
+.src a:hover{color:var(--ink)}
 
 /* ---- closing ---- */
-.close{padding:10vh 0 14vh}
-.close h2{color:var(--signal)}
-footer{border-top:1px solid var(--line); padding:34px 0; font:400 12px var(--mono); color:var(--muted)}
-footer a{color:var(--muted)}
-
-a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-offset:3px}
+.close{background:var(--g); color:var(--on); margin-top:clamp(80px,12vh,140px); display:grid; grid-template-columns:.8fr 1.2fr}
+.close>div{padding:clamp(48px,8vw,120px) clamp(28px,5vw,84px)}
+.close h2{font-size:clamp(36px,4.6vw,76px); margin-bottom:24px}
+.close p{font-size:1.12em; max-width:36em; margin:0 0 30px}
+.close .art{max-height:640px}
+.go{display:inline-flex; align-items:center; gap:9px; font:700 17px/1 var(--display); text-decoration:none;
+  padding:14px 20px; border-radius:999px; border:2px solid currentColor; transition:background .2s,color .2s}
+.go svg{width:15px; height:15px}
+.go-read{background:var(--on); color:var(--g); border-color:var(--on)}
+.go-read:hover{background:transparent; color:var(--on)}
+.go-deck:hover{background:var(--on); color:var(--g)}
+.goes{display:flex; flex-wrap:wrap; gap:10px}
+@media (max-width:820px){
+  .cover,.close{grid-template-columns:1fr; min-height:0}
+  .cover .art{height:74vw; order:-1}
+  .close .art{display:none}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important; scroll-behavior:auto!important}}
 </style>
 </head>
-<body>
+<body style="--g:#2743D2;--on:#FFFFFF;--a:#FF6A48;--b:#FFC93D;--c:#0D1650;--onc:#EAEEFF">
 <div class="rail" id="rail"><i></i><b></b></div>
-<header><div class='wrap'>
-<p class="eyebrow">Context engineering</p>
-<h1>Everything is competing for the same window</h1>
-<p class="standfirst">One pool of tokens, one mechanism that degrades as it fills, and six different things quietly spending it — the tools you added, the ones your harness shipped, the memories your agent saved itself, the docs nobody tests. Same resource, same fix.</p>
-<p class="audience">You use a coding agent daily and have watched it get worse mid-session without knowing why — or what was in the window before you typed anything.</p>
-</div></header>
+<header class="cover"><div><a class="home" href="index.html"><img src="assets/favicon.svg" alt="">Lessons</a>
+<h1>Everything is competing for the same window</h1><p class="standfirst">One pool of tokens, one mechanism that degrades as it fills, and six different things quietly spending it — the tools you added, the ones your harness shipped, the memories your agent saved itself, the docs nobody tests. Same resource, same fix.</p>
+<p class="audience"><strong>For you if:</strong> You use a coding agent daily and have watched it get worse mid-session without knowing why — or what was in the window before you typed anything.</p>
+<p class="meta">Context engineering, 9 concepts</p>
+</div><svg class="art" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><rect x="130" y="130" width="540" height="540" rx="0" fill="var(--c)"/></g><g class="sh" style="--i:1"><circle cx="290" cy="290" r="130" fill="var(--a)"/></g><g class="sh" style="--i:2"><rect x="430" y="160" width="210" height="210" rx="0" fill="var(--b)"/></g><g class="sh" style="--i:3"><rect x="160" y="440" width="250" height="200" rx="0" fill="var(--g)"/></g><g class="sh" style="--i:4"><path d="M430 640 L540 400 L650 640 Z" fill="var(--a)"/></g><g class="sh" style="--i:5"><circle cx="690" cy="420" r="120" fill="var(--b)"/></g><g class="sh" style="--i:6"><rect x="470" y="590" width="200" height="200" rx="0" fill="var(--a)"/></g><g class="sh" style="--i:7"><circle cx="130" cy="690" r="104" fill="var(--b)"/></g><g class="sh" style="--i:8"><rect x="20" y="40" width="170" height="170" rx="0" fill="var(--a)"/></g><g class="sh" style="--i:9"><path d="M600 20 H780 V200 A180 180 0 0 1 600 20 Z" fill="var(--g)"/></g><g class="sh" style="--i:10"><path d="M130 130 H670 V670 H130 Z" fill="none" stroke="var(--b)" stroke-width="16" stroke-linecap="butt" stroke-linejoin="round"/></g></svg></header>
 <section id="context-window">
 <div class="wrap"><div class="chead">
-<span class="cnum">1 / 9 &middot; builds on <a class="out" href="llm-fundamentals.html#tokens">tokens</a></span>
 <h2>The context window</h2>
 <p class="oneline">The context window is the whole conversation — input and output tokens together — capped by a hard per-model limit, and the fuller it gets the less attention the middle of it receives.</p>
+<p class="chain">Concept 1 of 9. Builds on <a href="llm-fundamentals.html#tokens">Tokens, encoding and decoding</a>.</p>
 </div></div>
 <div class="wrap">
 <p>The common confusion is thinking the window is the input, or the output, or the model's memory. It is all of it: system prompt, user messages, reasoning tokens and the assistant's replies are one pool of tokens, and that pool is the context window.</p>
@@ -194,7 +180,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
 <div class="figs">
 <div class="fig"><b>40-50%</b><i>context used</i><span>Ross Mike's rule of thumb for when to start a fresh session, on Opus 4.5's 200k-token window</span></div>
 </div>
-<figure><div class="plate"><svg viewBox="0 0 460 200" role="img"
+<figure><figcaption><b>Attention is U-shaped across a long history</b><span>Start and end land; the middle thins out. The effect gets stronger as the window gets bigger, which is why huge contexts disappoint.</span></figcaption><div class="plate"><svg viewBox="0 0 460 200" role="img"
   aria-label="A curve showing attention high at the beginning of a conversation, dipping through the middle, and rising again at the end, over a row of message markers.">
   <line x1="34" y1="150" x2="440" y2="150" stroke="var(--line)" stroke-width="1"/>
   <line x1="34" y1="20" x2="34" y2="150" stroke="var(--line)" stroke-width="1"/>
@@ -210,29 +196,29 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
   <text x="14" y="88" class="d-label" text-anchor="middle" transform="rotate(-90 14 88)">attention</text>
   <text x="60" y="192" class="d-label">oldest message</text>
   <text x="440" y="192" class="d-label" text-anchor="end">newest message</text>
-</svg></div><figcaption><b>Attention is U-shaped across a long history</b><span>Start and end land; the middle thins out. The effect gets stronger as the window gets bigger, which is why huge contexts disappoint.</span></figcaption></figure>
+</svg></div></figure>
 <div class="analogy"><q>The context window is not any part of this — it's the whole thing.</q><p>Holding input and output in one pool is what makes the later maths work: every tool definition, every reasoning token and every reply is competing for the same ceiling.</p></div>
-<div class="do"><h3>What to do</h3><ul>
-<li>Count the whole conversation against the limit, not just what you typed.</li>
-<li>Put what matters at the start or the end; the middle is where attention thins.</li>
-<li>Read a big advertised window as headroom, not as usable capacity.</li>
-<li>Expect mid-generation failures on long replies and leave room for the output.</li>
-</ul></div>
+<div class="do"><div><h3>What to do</h3><ul>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Count the whole conversation against the limit, not just what you typed.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Put what matters at the start or the end; the middle is where attention thins.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Read a big advertised window as headroom, not as usable capacity.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Expect mid-generation failures on long replies and leave room for the output.</li>
+</ul></div></div>
 <div class="src"><a href="https://www.youtube.com/shorts/9P36wMntNSI" target="_blank" rel="noopener">Matt Pocock &middot; Stop stuffing your context window (here's why) &middot; 2:09 &#8599;</a></div>
 </section>
 <p class="bridge">Not everything that fills the window is useless once it's served its purpose — sometimes the fix is knowing which part to keep and which part was only scaffolding.</p>
 <section id="plan-exploration-discard">
 <div class="wrap"><div class="chead">
-<span class="cnum">2 / 9 &middot; builds on <s>context-window</s></span>
 <h2>The plan survives, the exploration doesn't have to</h2>
 <p class="oneline">Planning burns context reading files to figure out what to do, but once a plan is accepted only the plan itself is worth keeping — the reads that produced it can be dropped from the window.</p>
+<p class="chain">Concept 2 of 9. Builds on <a href="#context-window">The context window</a>.</p>
 </div></div>
 <div class="wrap">
 <p>Plan mode has to do real work before it can propose anything: reading files, checking how things connect, ruling out approaches. All of that reasoning and every file it read lands in the conversation as normal turns, because that's how the model produced the plan in the first place. Once the plan is accepted, though, none of that discovery process is still doing anything for you — only the conclusion is.</p>
 <p>The two are separable because the plan doesn't actually live in the chat transcript. Accepting a plan writes it to its own file, so the conclusion persists independently of the conversation that produced it. That's what makes the setting safe: clearing the context afterward looks like it should throw away the plan along with the exploration, but the plan was never only in the chat to begin with — the exploration was.</p>
 <p>The practical effect is that a feature that costs a large planning conversation to design doesn't have to cost a large context budget to build. Turn the setting on (<code>show clear context on plan accept</code> set to true in settings.json), and accepting a plan offers to bin the file reads and side-exploration while carrying the plan forward into the next turn — you get the answer without paying rent on how it was found.</p>
 </div>
-<figure><div class="plate"><svg viewBox="0 0 480 210" role="img"
+<figure><figcaption><b>One output, two different lifespans</b><span>The plan is written to its own file. The exploration that produced it only ever lived in the chat, so only it needs clearing.</span></figcaption><div class="plate"><svg viewBox="0 0 480 210" role="img"
   aria-label="Plan mode produces two things: exploration, made of many file reads, which stays only in the chat window; and a plan, written to its own file. After accepting the plan, the exploration can be cleared from context while the plan file persists independently."
        >
   <rect x="175" y="0" width="130" height="34" rx="4" fill="var(--surface-2)" stroke="var(--line)" stroke-width="2"/>
@@ -264,20 +250,20 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
     <marker id="ped-a" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="var(--interference)"/></marker>
     <marker id="ped-b" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="var(--signal)"/></marker>
   </defs>
-</svg></div><figcaption><b>One output, two different lifespans</b><span>The plan is written to its own file. The exploration that produced it only ever lived in the chat, so only it needs clearing.</span></figcaption></figure>
-<div class="do"><h3>What to do</h3><ul>
-<li>Set <code>show clear context on plan accept: true</code> in settings.json.</li>
-<li>Take the offer to clear when a plan is accepted — the plan file survives it.</li>
-<li>Don't hand-copy plan-mode findings into notes before accepting; the plan file already keeps them.</li>
-</ul></div>
+</svg></div></figure>
+<div class="do"><div><h3>What to do</h3><ul>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Set <code>show clear context on plan accept: true</code> in settings.json.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Take the offer to clear when a plan is accepted — the plan file survives it.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Don't hand-copy plan-mode findings into notes before accepting; the plan file already keeps them.</li>
+</ul></div></div>
 <div class="src"><a href="https://youtu.be/RDeofKimDxo" target="_blank" rel="noopener">Simon Scrapes &middot; 37 Cheat Codes to Level Up In Claude Code in 19 Minutes &middot; 20:06 &#8599;</a></div>
 </section>
 <p class="bridge">That was a case where you could tell the two apart. Most of the time the budget just fills, and the hard limit is the boring failure — it errors, so you see it. The interesting one starts long before the limit and never announces itself.</p>
 <section id="dumb-zone">
 <div class="wrap"><div class="chead">
-<span class="cnum">3 / 9 &middot; start here</span>
 <h2>The dumb zone</h2>
 <p class="oneline">Every model degrades as its context window fills, so a large window has a usable region and a wasteful one — the dumb zone is where you stop getting your tokens' worth.</p>
+<p class="chain">Concept 3 of 9. Start here, nothing needed first.</p>
 </div></div>
 <div class="wrap">
 <p>Models now ship with a million tokens of context, and it is shocking how little of that is usable for real work. The cause is attention degradation. When you add a token to the context window, the model does not simply store it — it has to track that token's relationship to every other token already there.</p>
@@ -291,7 +277,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
 <div class="fig"><b>10</b><i>relationships</i><span>produced by just 5 tokens</span></div>
 <div class="fig"><b>~50M</b><i>relationships</i><span>produced by 10,000 tokens</span></div>
 </div>
-<figure><div class="plate"><svg viewBox="0 0 340 190" role="img"
+<figure><figcaption><b>Tokens grow in a line. Relationships grow as a square.</b><span>5 tokens → 10 relationships. 10 tokens → 45. The model tracks the edges, not the dots, and the edges are what run out.</span></figcaption><div class="plate"><svg viewBox="0 0 340 190" role="img"
   aria-label="Two node graphs. Five nodes joined by ten lines; ten nodes joined by forty-five lines.">
   <g><line x1="78.0" y1="34.0" x2="127.5" y2="69.9" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="78.0" y1="34.0" x2="108.6" y2="128.1" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="78.0" y1="34.0" x2="47.4" y2="128.1" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="78.0" y1="34.0" x2="28.5" y2="69.9" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="127.5" y1="69.9" x2="108.6" y2="128.1" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="127.5" y1="69.9" x2="47.4" y2="128.1" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="127.5" y1="69.9" x2="28.5" y2="69.9" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="108.6" y1="128.1" x2="47.4" y2="128.1" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="108.6" y1="128.1" x2="28.5" y2="69.9" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="47.4" y1="128.1" x2="28.5" y2="69.9" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><circle cx="78.0" cy="34.0" r="5.5" fill="var(--signal)"/><circle cx="127.5" cy="69.9" r="5.5" fill="var(--signal)"/><circle cx="108.6" cy="128.1" r="5.5" fill="var(--signal)"/><circle cx="47.4" cy="128.1" r="5.5" fill="var(--signal)"/><circle cx="28.5" cy="69.9" r="5.5" fill="var(--signal)"/></g>
   <g><line x1="250.0" y1="24.0" x2="286.4" y2="35.8" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="250.0" y1="24.0" x2="309.0" y2="66.8" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="250.0" y1="24.0" x2="309.0" y2="105.2" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="250.0" y1="24.0" x2="286.4" y2="136.2" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="250.0" y1="24.0" x2="250.0" y2="148.0" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="250.0" y1="24.0" x2="213.6" y2="136.2" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="250.0" y1="24.0" x2="191.0" y2="105.2" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="250.0" y1="24.0" x2="191.0" y2="66.8" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="250.0" y1="24.0" x2="213.6" y2="35.8" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="286.4" y1="35.8" x2="309.0" y2="66.8" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="286.4" y1="35.8" x2="309.0" y2="105.2" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="286.4" y1="35.8" x2="286.4" y2="136.2" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="286.4" y1="35.8" x2="250.0" y2="148.0" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="286.4" y1="35.8" x2="213.6" y2="136.2" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="286.4" y1="35.8" x2="191.0" y2="105.2" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="286.4" y1="35.8" x2="191.0" y2="66.8" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="286.4" y1="35.8" x2="213.6" y2="35.8" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="309.0" y1="66.8" x2="309.0" y2="105.2" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="309.0" y1="66.8" x2="286.4" y2="136.2" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="309.0" y1="66.8" x2="250.0" y2="148.0" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="309.0" y1="66.8" x2="213.6" y2="136.2" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="309.0" y1="66.8" x2="191.0" y2="105.2" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="309.0" y1="66.8" x2="191.0" y2="66.8" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="309.0" y1="66.8" x2="213.6" y2="35.8" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="309.0" y1="105.2" x2="286.4" y2="136.2" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="309.0" y1="105.2" x2="250.0" y2="148.0" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="309.0" y1="105.2" x2="213.6" y2="136.2" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="309.0" y1="105.2" x2="191.0" y2="105.2" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="309.0" y1="105.2" x2="191.0" y2="66.8" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="309.0" y1="105.2" x2="213.6" y2="35.8" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="286.4" y1="136.2" x2="250.0" y2="148.0" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="286.4" y1="136.2" x2="213.6" y2="136.2" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="286.4" y1="136.2" x2="191.0" y2="105.2" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="286.4" y1="136.2" x2="191.0" y2="66.8" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="286.4" y1="136.2" x2="213.6" y2="35.8" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="250.0" y1="148.0" x2="213.6" y2="136.2" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="250.0" y1="148.0" x2="191.0" y2="105.2" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="250.0" y1="148.0" x2="191.0" y2="66.8" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="250.0" y1="148.0" x2="213.6" y2="35.8" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="213.6" y1="136.2" x2="191.0" y2="105.2" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="213.6" y1="136.2" x2="191.0" y2="66.8" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="213.6" y1="136.2" x2="213.6" y2="35.8" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="191.0" y1="105.2" x2="191.0" y2="66.8" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="191.0" y1="105.2" x2="213.6" y2="35.8" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><line x1="191.0" y1="66.8" x2="213.6" y2="35.8" stroke="var(--interference)" stroke-width="1" opacity="0.42"/><circle cx="250.0" cy="24.0" r="5.5" fill="var(--signal)"/><circle cx="286.4" cy="35.8" r="5.5" fill="var(--signal)"/><circle cx="309.0" cy="66.8" r="5.5" fill="var(--signal)"/><circle cx="309.0" cy="105.2" r="5.5" fill="var(--signal)"/><circle cx="286.4" cy="136.2" r="5.5" fill="var(--signal)"/><circle cx="250.0" cy="148.0" r="5.5" fill="var(--signal)"/><circle cx="213.6" cy="136.2" r="5.5" fill="var(--signal)"/><circle cx="191.0" cy="105.2" r="5.5" fill="var(--signal)"/><circle cx="191.0" cy="66.8" r="5.5" fill="var(--signal)"/><circle cx="213.6" cy="35.8" r="5.5" fill="var(--signal)"/></g>
@@ -299,8 +285,8 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
   <text x="78" y="182" class="d-num" text-anchor="middle">10 relationships</text>
   <text x="250" y="168" class="d-label" text-anchor="middle">10 tokens</text>
   <text x="250" y="182" class="d-num" text-anchor="middle">45 relationships</text>
-</svg></div><figcaption><b>Tokens grow in a line. Relationships grow as a square.</b><span>5 tokens → 10 relationships. 10 tokens → 45. The model tracks the edges, not the dots, and the edges are what run out.</span></figcaption></figure>
-<figure><div class="plate"><svg viewBox="0 0 420 200" role="img"
+</svg></div></figure>
+<figure><figcaption><b>There is no cliff, which is the problem</b><span>Quality sinks gradually as the window fills. Nothing errors and nothing warns you — you simply stop getting your tokens' worth.</span></figcaption><div class="plate"><svg viewBox="0 0 420 200" role="img"
   aria-label="A curve of agent quality descending as context fills, with a smart zone on the left and a dumb zone on the right divided near 150k tokens.">
   <defs>
     <linearGradient id="zoneFade" x1="0" x2="1">
@@ -322,21 +308,21 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
   <text x="322" y="160" class="d-label" text-anchor="middle">dumb zone</text>
   <text x="14" y="82" class="d-label" text-anchor="middle" transform="rotate(-90 14 82)">quality</text>
   <text x="216" y="186" class="d-label" text-anchor="middle">context window filling &#8594;</text>
-</svg></div><figcaption><b>There is no cliff, which is the problem</b><span>Quality sinks gradually as the window fills. Nothing errors and nothing warns you — you simply stop getting your tokens' worth.</span></figcaption></figure>
-<div class="do"><h3>What to do</h3><ul>
-<li>Break work into small chunks and run each in a fresh context window — fewer tokens spent, better results.</li>
-<li>Treat arrival in the dumb zone as a signal to clear, compact, or hand off to a new session.</li>
-<li>Not every task needs the smart zone. Cheap, mechanical work can run in the dumb zone on purpose.</li>
-<li>Redesign workflows so tasks don't need that much context in the first place.</li>
-</ul></div>
+</svg></div></figure>
+<div class="do"><div><h3>What to do</h3><ul>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Break work into small chunks and run each in a fresh context window — fewer tokens spent, better results.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Treat arrival in the dumb zone as a signal to clear, compact, or hand off to a new session.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Not every task needs the smart zone. Cheap, mechanical work can run in the dumb zone on purpose.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Redesign workflows so tasks don't need that much context in the first place.</li>
+</ul></div></div>
 <div class="src"><a href="https://www.youtube.com/shorts/sOd7svdu_1I" target="_blank" rel="noopener">Matt Pocock &middot; What is the dumb zone? &middot; 1:47 &#8599;</a></div>
 </section>
 <p class="bridge">So the window is a budget that degrades as it fills. The first thing spending it is the one you added on purpose, believing it made the agent more capable.</p>
 <section id="tool-overload">
 <div class="wrap"><div class="chead">
-<span class="cnum">4 / 9 &middot; builds on <s>dumb-zone</s></span>
 <h2>Tool definitions are context</h2>
 <p class="oneline">Every tool you hand an agent is text pinned to the top of its system prompt, so more tools means less room and worse tool choice — the opposite of what adding a tool is meant to do.</p>
+<p class="chain">Concept 4 of 9. Builds on <a href="#dumb-zone">The dumb zone</a>.</p>
 </div></div>
 <div class="wrap">
 <p>It helps to know what a tool actually is from the model's side. It is not a function the model can call into — it is a definition injected into the system prompt: a title, a description, and a JSON schema for the arguments. Everything else in your system prompt sits underneath that block.</p>
@@ -348,7 +334,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
 <div class="fig"><b>6–8</b><i>tools</i><span>roughly where it still works, depending on the model</span></div>
 <div class="fig"><b>12</b><i>tools</i><span>enough to start causing selection problems</span></div>
 </div>
-<figure><div class="plate"><svg viewBox="0 0 420 176" role="img"
+<figure><figcaption><b>What a tool costs before it does anything</b><span>Definitions are pinned above your actual prompt. Add enough of them and the task arrives already deep in the window.</span></figcaption><div class="plate"><svg viewBox="0 0 420 176" role="img"
   aria-label="Two stacked bars representing a system prompt. With eight tools, definitions take a small top slice and most space is left for work. With forty tools, definitions consume most of the bar.">
   <text x="0" y="14" class="d-label">8 tools</text>
   <rect x="0" y="22" width="420" height="34" rx="3" fill="var(--surface-2)"/>
@@ -362,20 +348,20 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
   <text x="165" y="123" class="d-num" text-anchor="middle">tool definitions</text>
   <text x="375" y="123" class="d-label" text-anchor="middle">what's left</text>
   <text x="0" y="164" class="d-label">Same window. The task now starts 78% of the way in.</text>
-</svg></div><figcaption><b>What a tool costs before it does anything</b><span>Definitions are pinned above your actual prompt. Add enough of them and the task arrives already deep in the window.</span></figcaption></figure>
-<div class="do"><h3>What to do</h3><ul>
-<li>Keep only the tools a task actually needs in the system prompt.</li>
-<li>Disable unused MCP tools — VS Code and Cursor both let you toggle them per tool, not just per server.</li>
-<li>Audit after connecting a new MCP server: assume it added more than you think.</li>
-</ul></div>
+</svg></div></figure>
+<div class="do"><div><h3>What to do</h3><ul>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Keep only the tools a task actually needs in the system prompt.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Disable unused MCP tools — VS Code and Cursor both let you toggle them per tool, not just per server.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Audit after connecting a new MCP server: assume it added more than you think.</li>
+</ul></div></div>
 <div class="src"><a href="https://www.youtube.com/shorts/_1KrC_5Xv4s" target="_blank" rel="noopener">Matt Pocock &middot; Stop giving your LLM more tools &middot; 1:12 &#8599;</a></div>
 </section>
 <p class="bridge">You did not add most of what is in there. The tool you code in shipped with its own tools, and they are re-sent on every request.</p>
 <section id="harness-bloat">
 <div class="wrap"><div class="chead">
-<span class="cnum">5 / 9 &middot; builds on <s>tool-overload</s></span>
 <h2>Harness bloat</h2>
 <p class="oneline">The tool you code in ships thousands of tokens of features you never use, all of it in the system prompt on every request — and most of it can be switched off in settings.</p>
+<p class="chain">Concept 5 of 9. Builds on <a href="#tool-overload">Tool definitions are context</a>.</p>
 </div></div>
 <div class="wrap">
 <p>Most harnesses, Claude Code especially, ship with a large system prompt covering every feature they offer. Pocock's audit found whole blocks for things he never touched — workflows, design sync, monitor — on the order of eight to ten thousand tokens per request.</p>
@@ -388,7 +374,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
 <div class="fig"><b>~8K</b><i>tokens</i><span>after disabling the unused features</span></div>
 <div class="fig"><b>8–10K</b><i>tokens</i><span>in blocks for three features he never used</span></div>
 </div>
-<figure><div class="plate"><svg viewBox="0 0 460 172" role="img"
+<figure><figcaption><b>25K down to 8K, on every request</b><span>The bar is the system prompt before your task starts. Everything shaded is shipped features, re-sent on every single call.</span></figcaption><div class="plate"><svg viewBox="0 0 460 172" role="img"
   aria-label="Two bars. Before: 25 thousand tokens of shipped system tools filling most of the bar. After: about 8 thousand tokens, leaving far more room for the task.">
   <text x="0" y="14" class="d-label">BEFORE</text>
   <rect x="0" y="24" width="460" height="34" rx="3" fill="var(--surface-2)"/>
@@ -403,21 +389,21 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
   <text x="290" y="125" class="d-label" text-anchor="middle">room to actually work</text>
 
   <text x="0" y="164" class="d-label">a settings change, not a prompt trick &#8212; and it applies to every request</text>
-</svg></div><figcaption><b>25K down to 8K, on every request</b><span>The bar is the system prompt before your task starts. Everything shaded is shipped features, re-sent on every single call.</span></figcaption></figure>
-<div class="do"><h3>What to do</h3><ul>
-<li>Run a proxy once to see what your harness actually sends — don't estimate it.</li>
-<li>Disable features you never use in global settings; the definitions leave the prompt.</li>
-<li>Re-audit after upgrades: new features arrive switched on.</li>
-<li>Judge the saving per request, not per session — the system prompt is re-sent every time.</li>
-</ul></div>
+</svg></div></figure>
+<div class="do"><div><h3>What to do</h3><ul>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Run a proxy once to see what your harness actually sends — don't estimate it.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Disable features you never use in global settings; the definitions leave the prompt.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Re-audit after upgrades: new features arrive switched on.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Judge the saving per request, not per session — the system prompt is re-sent every time.</li>
+</ul></div></div>
 <div class="src"><a href="https://www.youtube.com/shorts/oLx4yCbeklQ" target="_blank" rel="noopener">Matt Pocock &middot; Claude Code's system tools are SO BLOATED &middot; 1:38 &#8599;</a></div>
 </section>
 <p class="bridge">Tools are not the only thing that arrives in bulk. The same overload comes through process, and it now has a name.</p>
 <section id="skill-hell">
 <div class="wrap"><div class="chead">
-<span class="cnum">6 / 9 &middot; builds on <s>dumb-zone</s></span>
 <h2>Skill hell</h2>
 <p class="oneline">Stacking every agent framework you can find into one context window at once — the same overload as tool bloat, arriving through process instead of tools.</p>
+<p class="chain">Concept 6 of 9. Builds on <a href="#dumb-zone">The dumb zone</a>.</p>
 </div></div>
 <div class="wrap">
 <p>Pocock puts this in a lineage developers already recognise. There was framework hell, then tutorial hell, and now skill hell: trying several agent frameworks at once — he names GSD, Spec Kit, BMAD — and cobbling them into something that works, which it doesn't. He notes he has contributed to the problem himself, having published a set of skills.</p>
@@ -425,7 +411,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
 <p>His diagnosis of the cause is a control inversion. People are trying to take software development processes and encode them directly into the agent. He argues the opposite: skills should empower the user, not the agent — your hand stays on the steering wheel, and a skill is your process made repeatable rather than autonomy handed over.</p>
 <p>The practical difference is sequencing. When you drive the skills, you understand each stage, you can guide the agent, and only what the current stage needs is loaded. That does not mean staying in the loop for everything — you can still delegate and go AFK — but you own the shape of the process rather than hoping a stack of frameworks agrees.</p>
 </div>
-<figure><div class="plate"><svg viewBox="0 0 520 214" role="img"
+<figure><figcaption><b>Same skills, two ways of loading them</b><span>Stacked, they compete for one window and push the work into the dumb zone. Sequenced, each stage gets a window that fits it.</span></figcaption><div class="plate"><svg viewBox="0 0 520 214" role="img"
   aria-label="Top: five skills loaded into a single context window that overflows. Bottom: the same skills run as three sequential stages, each in its own small context window.">
   <text x="0" y="12" class="d-label">ALL AT ONCE</text>
   <rect x="0" y="22" width="520" height="40" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
@@ -450,8 +436,8 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
   <rect x="374" y="140" width="60" height="32" rx="3" fill="var(--signal)" opacity="0.45"/>
   <text x="473" y="160" class="d-label" text-anchor="middle">room</text>
   <text x="0" y="196" class="d-label">one stage at a time, each in a window that fits it</text>
-</svg></div><figcaption><b>Same skills, two ways of loading them</b><span>Stacked, they compete for one window and push the work into the dumb zone. Sequenced, each stage gets a window that fits it.</span></figcaption></figure>
-<figure><div class="plate"><svg viewBox="0 0 460 210" role="img"
+</svg></div></figure>
+<figure><figcaption><b>Who holds the steering wheel</b><span>The same skill, two directions. Encoded into the agent it replaces your judgement; driven by you it makes your judgement repeatable.</span></figcaption><div class="plate"><svg viewBox="0 0 460 210" role="img"
   aria-label="Top: your process is encoded into the agent, which then drives all stages while you wait for the result. Bottom: your process becomes a skill you drive, running one stage at a time with the option to delegate each stage.">
   <text x="0" y="12" class="d-label">PROCESS ENCODED INTO THE AGENT</text>
   <rect x="0" y="24" width="104" height="40" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
@@ -480,22 +466,22 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
   <text x="386" y="165" class="d-label">delegate</text>
   <text x="386" y="178" class="d-label">a stage, go AFK</text>
   <text x="0" y="202" class="d-label">each stage loads only what it needs &#8212; the window never has to hold all of it</text>
-</svg></div><figcaption><b>Who holds the steering wheel</b><span>The same skill, two directions. Encoded into the agent it replaces your judgement; driven by you it makes your judgement repeatable.</span></figcaption></figure>
+</svg></div></figure>
 <div class="analogy"><q>You should have your hand on the steering wheel.</q><p>The test for any skill or framework: does it give you a repeatable version of your own process, or does it hand the process to the agent and ask you to trust the result?</p></div>
-<div class="do"><h3>What to do</h3><ul>
-<li>Run one framework properly instead of three partially — overlap is what floods the window.</li>
-<li>Read a skill before installing it. Loading it to see if it works is the whole failure mode.</li>
-<li>Judge a skill by whether it makes your process repeatable, not by how autonomous it is.</li>
-<li>Sequence stages so each loads only what it needs, then delegate the stage and step away.</li>
-</ul></div>
+<div class="do"><div><h3>What to do</h3><ul>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Run one framework properly instead of three partially — overlap is what floods the window.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Read a skill before installing it. Loading it to see if it works is the whole failure mode.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Judge a skill by whether it makes your process repeatable, not by how autonomous it is.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Sequence stages so each loads only what it needs, then delegate the stage and step away.</li>
+</ul></div></div>
 <div class="src"><a href="https://www.youtube.com/shorts/32LyZyFQhCQ" target="_blank" rel="noopener">Matt Pocock &middot; Framework Hell, Tutorial Hell... now Skill Hell &middot; 1:30 &#8599;</a></div>
 </section>
 <p class="bridge">Tool definitions and skills at least do something you asked for. The next occupant is material the agent chose to keep on your behalf.</p>
 <section id="agent-memory">
 <div class="wrap"><div class="chead">
-<span class="cnum">7 / 9 &middot; builds on <s>context-window</s></span>
 <h2>Kill the auto-memory</h2>
 <p class="oneline">Letting an agent save its own memories trades predictability for convenience — a stateless agent starts from the same base every time, and anything worth keeping belongs in a file you wrote.</p>
+<p class="chain">Concept 7 of 9. Builds on <a href="#context-window">The context window</a>.</p>
 </div></div>
 <div class="wrap">
 <p>Pocock's position is blunt: turn auto-memory off completely and delete almost everything the agent has saved into its own memory banks. In Claude Code that is a setting, and the memories live in an uppercase MEMORY.md.</p>
@@ -503,7 +489,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
 <p>The gain from switching it off is predictability. A stateless agent remembers nothing between sessions, so every session starts from the same base and you know how it will behave. With memory accumulating, the behaviour drifts: each use is slightly different and slightly less predictable than the last, and none of that drift is visible to you.</p>
 <p>The alternative is not to have no preferences — it is to write them down deliberately. Edit your CLAUDE.md, add a doc in the repo. You stay in control of the steering, and the preference exists because you decided it should, not because the agent inferred it.</p>
 </div>
-<figure><div class="plate"><svg viewBox="0 0 520 238" role="img"
+<figure><figcaption><b>Four sessions, with and without saved memory</b><span>Stateless, every session starts from the same base you wrote. With auto-memory, the base is different each time and nothing shows you how.</span></figcaption><div class="plate"><svg viewBox="0 0 520 238" role="img"
   aria-label="Top row: four stateless sessions, each starting from an identical small base. Bottom row: four sessions where saved memory accumulates, so each base is larger and different from the last.">
   <text x="0" y="12" class="d-label">STATELESS &#183; same base every time</text>
   <g>
@@ -544,22 +530,22 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
     <text x="464" y="214" class="d-label" text-anchor="middle">session 4</text>
   </g>
   <text x="0" y="234" class="d-label">a preference about one feature, saved once, now shapes every conversation after it</text>
-</svg></div><figcaption><b>Four sessions, with and without saved memory</b><span>Stateless, every session starts from the same base you wrote. With auto-memory, the base is different each time and nothing shows you how.</span></figcaption></figure>
+</svg></div></figure>
 <div class="analogy"><q>You should be in control of the steering.</q><p>The same test as any other agent feature: does it make your process repeatable, or does it quietly change the starting conditions on you?</p></div>
-<div class="do"><h3>What to do</h3><ul>
-<li>Turn auto-memory off in settings and clear what has already accumulated.</li>
-<li>Put durable preferences in CLAUDE.md or a repo doc — deliberately, by hand.</li>
-<li>Treat a stateless agent as the feature: a consistent base is what makes results comparable.</li>
-<li>If behaviour drifts between sessions, look at saved memory before blaming the model.</li>
-</ul></div>
+<div class="do"><div><h3>What to do</h3><ul>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Turn auto-memory off in settings and clear what has already accumulated.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Put durable preferences in CLAUDE.md or a repo doc — deliberately, by hand.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Treat a stateless agent as the feature: a consistent base is what makes results comparable.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>If behaviour drifts between sessions, look at saved memory before blaming the model.</li>
+</ul></div></div>
 <div class="src"><a href="https://www.youtube.com/shorts/A0scuiiGBC4" target="_blank" rel="noopener">Matt Pocock &middot; Kill your MEMORY.md &middot; 1:29 &#8599;</a></div>
 </section>
 <p class="bridge">The last one you wrote yourself, with the best intentions — and it is the only one that can also be wrong.</p>
 <section id="docs-drift">
 <div class="wrap"><div class="chead">
-<span class="cnum">8 / 9 &middot; builds on <s>context-window</s></span>
 <h2>Docs as a second source of truth</h2>
 <p class="oneline">A layer of markdown written to explain your code becomes a second source of truth that nothing tests, and when it drifts the agent cannot tell which one is real.</p>
+<p class="chain">Concept 8 of 9. Builds on <a href="#context-window">The context window</a>.</p>
 </div></div>
 <div class="wrap">
 <p>When an agent explores a codebase, the code is normally all it has to go on. That puts the burden on the code: formatted well, in sensible files, organised into reasonable chunks, interfaces separated from implementations so the agent can take what it needs.</p>
@@ -567,7 +553,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
 <p>This is not an argument against all docs. Code genuinely cannot record what alternatives were considered and rejected — that is what architecture decision records are for. It cannot define your domain language either: whether the agent knows what an "order" means in your codebase is a question a glossary answers. And a thin navigational layer speeds up exploration.</p>
 <p>The line is docs as the source of truth. A doc that captures something the code cannot express is worth keeping. A doc that restates what the code already says is a liability that starts accurate and ends misleading.</p>
 </div>
-<figure><div class="plate"><svg viewBox="0 0 460 184" role="img"
+<figure><figcaption><b>Two sources of truth, drifting apart</b><span>The code changes because it has to. The doc changes when someone remembers. Nothing fails when the gap opens.</span></figcaption><div class="plate"><svg viewBox="0 0 460 184" role="img"
   aria-label="Two parallel timelines starting together. The code line advances through several commits. The docs line stops early, and the gap between them is labelled drift.">
   <text x="0" y="14" class="d-label">CODE &#183; tested, executed, forced to stay true</text>
   <line x1="0" y1="44" x2="440" y2="44" stroke="var(--signal)" stroke-width="2.5"/>
@@ -585,22 +571,22 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
   <line x1="320" y1="44" x2="320" y2="134" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 3"/>
   <text x="330" y="94" class="d-num">drift</text>
   <text x="0" y="174" class="d-label">both still claim to be true, and the agent has no way to break the tie</text>
-</svg></div><figcaption><b>Two sources of truth, drifting apart</b><span>The code changes because it has to. The doc changes when someone remembers. Nothing fails when the gap opens.</span></figcaption></figure>
+</svg></div></figure>
 <div class="analogy"><q>If there are two sources of truth and they conflict, AI won't know which one is the real one.</q><p>It reframes the choice: the question is not whether docs are useful, but whether this doc can ever be checked against the thing it describes.</p></div>
-<div class="do"><h3>What to do</h3><ul>
-<li>Delete docs that restate the code — invest that effort in making the code readable instead.</li>
-<li>Keep architecture decision records: alternatives considered are not recoverable from code.</li>
-<li>Keep a glossary of domain terms; the agent cannot infer what your nouns mean.</li>
-<li>Keep the navigational layer thin — a map, not a mirror.</li>
-</ul></div>
+<div class="do"><div><h3>What to do</h3><ul>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Delete docs that restate the code — invest that effort in making the code readable instead.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Keep architecture decision records: alternatives considered are not recoverable from code.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Keep a glossary of domain terms; the agent cannot infer what your nouns mean.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Keep the navigational layer thin — a map, not a mirror.</li>
+</ul></div></div>
 <div class="src"><a href="https://www.youtube.com/shorts/Fj8DKMbdIzU" target="_blank" rel="noopener">Matt Pocock &middot; Delete (most of) your docs &middot; 2:04 &#8599;</a></div>
 </section>
 <p class="bridge">That is the audit. The mechanism also turns a vague complaint into a diagnosis: not all hallucinations are the same failure, and one question separates them.</p>
 <section id="hallucination-types">
 <div class="wrap"><div class="chead">
-<span class="cnum">9 / 9 &middot; builds on <s>dumb-zone</s></span>
 <h2>Factuality vs faithfulness</h2>
 <p class="oneline">One question splits every hallucination into two kinds with two different fixes: was the information in the context window at all?</p>
+<p class="chain">Concept 9 of 9. Builds on <a href="#dumb-zone">The dumb zone</a>.</p>
 </div></div>
 <div class="wrap">
 <p>The diagnosis starts with a correction about what a model is. People treat them as databases that store and retrieve, and that is the wrong model entirely.</p>
@@ -608,7 +594,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
 <p>The harder case is when you did pass the right context and it still went wrong. That is a faithfulness hallucination: the model was unfaithful to material it actually had. The usual cause is attention degradation — the window grew long, the attention relationships got strained, and it lost the thread.</p>
 <p>Which makes the cure structural rather than a matter of prompting harder. You are in the dumb zone, so the fix is to leave it: clear the context, run compact, or hand the work to a fresh session. And it works in reverse as a diagnostic — persistent faithfulness hallucinations are good evidence you are already deep in the window.</p>
 </div>
-<figure><div class="plate"><svg viewBox="0 0 420 232" role="img"
+<figure><figcaption><b>One question, two hallucinations</b><span>The split is diagnostic, not academic — the two branches have entirely different fixes, and re-prompting only helps on the left.</span></figcaption><div class="plate"><svg viewBox="0 0 420 232" role="img"
   aria-label="Decision tree. Starting from a hallucination, ask whether the information was in the context window. If no, it is a factuality hallucination, fixed by loading the information. If yes, it is a faithfulness hallucination, fixed by leaving the dumb zone.">
   <rect x="128" y="4" width="164" height="34" rx="17" fill="var(--surface-2)" stroke="var(--line)"/>
   <text x="210" y="26" class="d-node" text-anchor="middle">a hallucination</text>
@@ -637,8 +623,8 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
   <rect x="212" y="180" width="196" height="40" rx="6" fill="none" stroke="var(--signal)"/>
   <text x="310" y="199" class="d-fix" text-anchor="middle">leave the dumb zone</text>
   <text x="310" y="213" class="d-label" text-anchor="middle">clear · compact · hand off</text>
-</svg></div><figcaption><b>One question, two hallucinations</b><span>The split is diagnostic, not academic — the two branches have entirely different fixes, and re-prompting only helps on the left.</span></figcaption></figure>
-<figure><div class="plate"><svg viewBox="0 0 460 186" role="img"
+</svg></div></figure>
+<figure><figcaption><b>Why a model can be confidently wrong about specifics</b><span>A database returns the row or nothing. A model returns the shape of the row, which is why the invented API looks exactly like a real one.</span></figcaption><div class="plate"><svg viewBox="0 0 460 186" role="img"
   aria-label="Left: a database with three crisp rows, returning an exact match or nothing. Right: the same three rows blurred, returning a plausible but wrong result that looks like the real thing.">
   <defs>
     <filter id="fz" x="-20%" y="-20%" width="140%" height="140%">
@@ -673,18 +659,17 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
   <text x="362" y="156" class="d-node" text-anchor="middle">createUsr()</text>
 
   <text x="0" y="182" class="d-label">the shapes survive, the details do not &#8212; that is what an unsourced answer is</text>
-</svg></div><figcaption><b>Why a model can be confidently wrong about specifics</b><span>A database returns the row or nothing. A model returns the shape of the row, which is why the invented API looks exactly like a real one.</span></figcaption></figure>
+</svg></div></figure>
 <div class="analogy"><q>It's more like they have a fuzzy JPEG of the entirety of human knowledge.</q><p>They know the basic shapes of things and cannot give you specifics — which is exactly the failure mode you see when a model invents a plausible API that does not exist.</p></div>
-<div class="do"><h3>What to do</h3><ul>
-<li>Before fixing anything, check whether the information was ever in the context window.</li>
-<li>Factuality: load the source. Never trust an unsourced answer.</li>
-<li>Faithfulness: clear, compact, or hand off — don't re-prompt into the same long window.</li>
-<li>Read repeated faithfulness failures as a dumb-zone signal, not a model-quality signal.</li>
-</ul></div>
+<div class="do"><div><h3>What to do</h3><ul>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Before fixing anything, check whether the information was ever in the context window.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Factuality: load the source. Never trust an unsourced answer.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Faithfulness: clear, compact, or hand off — don't re-prompt into the same long window.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Read repeated faithfulness failures as a dumb-zone signal, not a model-quality signal.</li>
+</ul></div></div>
 <div class="src"><a href="https://www.youtube.com/shorts/H-JHumbpORI" target="_blank" rel="noopener">Matt Pocock &middot; My agent hallucinated - what do I do? &middot; 1:32 &#8599;</a></div>
 </section>
-<div class="close"><div class="wrap"><h2>The whole lesson in one move</h2><p>There is one resource, it degrades as it fills, and almost every fix is the same fix: put less in the window. Fewer tools, fewer shipped features, no saved memories, thinner docs, smaller tasks, fresh sessions. Audit what is in the request once — a proxy, a settings page, a MEMORY.md — and you will usually find more to delete than to tune. The threshold moves as models improve; the mechanism doesn't.</p></div></div>
-<footer><div class="wrap">Built from short-form video. <a href="index.html">All lessons</a></div></footer>
+<div class="close"><svg class="art" viewBox="380 360 420 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><rect x="130" y="130" width="540" height="540" rx="0" fill="var(--c)"/></g><g class="sh" style="--i:1"><circle cx="290" cy="290" r="130" fill="var(--a)"/></g><g class="sh" style="--i:2"><rect x="430" y="160" width="210" height="210" rx="0" fill="var(--b)"/></g><g class="sh" style="--i:3"><rect x="160" y="440" width="250" height="200" rx="0" fill="var(--g)"/></g><g class="sh" style="--i:4"><path d="M430 640 L540 400 L650 640 Z" fill="var(--a)"/></g><g class="sh" style="--i:5"><circle cx="690" cy="420" r="120" fill="var(--b)"/></g><g class="sh" style="--i:6"><rect x="470" y="590" width="200" height="200" rx="0" fill="var(--a)"/></g><g class="sh" style="--i:7"><circle cx="130" cy="690" r="104" fill="var(--b)"/></g><g class="sh" style="--i:8"><rect x="20" y="40" width="170" height="170" rx="0" fill="var(--a)"/></g><g class="sh" style="--i:9"><path d="M600 20 H780 V200 A180 180 0 0 1 600 20 Z" fill="var(--g)"/></g><g class="sh" style="--i:10"><path d="M130 130 H670 V670 H130 Z" fill="none" stroke="var(--b)" stroke-width="16" stroke-linecap="butt" stroke-linejoin="round"/></g></svg><div><h2>The whole lesson in one move</h2><p>There is one resource, it degrades as it fills, and almost every fix is the same fix: put less in the window. Fewer tools, fewer shipped features, no saved memories, thinner docs, smaller tasks, fresh sessions. Audit what is in the request once — a proxy, a settings page, a MEMORY.md — and you will usually find more to delete than to tune. The threshold moves as models improve; the mechanism doesn't.</p><div class="goes"><a class="go go-read" href="context-engineering-deck.html">Present it <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2 14 8 3.5 14z" fill="currentColor"/></svg></a><a class="go go-deck" href="index.html">All lessons <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a></div></div></div>
 <script>
 (function(){
   var r=document.getElementById('rail'),f=r.firstElementChild,t=r.lastElementChild;
@@ -693,9 +678,11 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
         m=(h.scrollHeight-h.clientHeight)||1,
         p=Math.min(1,Math.max(0,(h.scrollTop||document.body.scrollTop)/m));
     f.style.height=(p*100)+'%';
-    t.style.top=(4+p*92)+'%';
-    t.textContent=p<0.72?'smart zone':'dumb zone';
-    r.classList.toggle('deep',p>=0.72);
+    if(t!==f){
+      t.style.top=(4+p*92)+'%';
+      t.textContent=p<0.72?'smart zone':'dumb zone';
+      r.classList.toggle('deep',p>=0.72);
+    }
     r.classList.toggle('on',p>0.02);
   }
   addEventListener('scroll',u,{passive:true}); addEventListener('resize',u); u();
