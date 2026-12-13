@@ -53,6 +53,10 @@ NOTE = {
         " reruns, passes, and only then shows you — you read evidence instead of running the"
         " checks yourself. The check doesn't have to be code (a brand-voice doc a draft is graded"
         " against counts), but the more deterministic it is, the more it catches.",
+
+        "Anthropic has since put a number on the first point: forcing Opus 5.5 to re-check an"
+        " order after every refund or escalation raised cost per ticket about 23% with no"
+        " performance gain ([[expiring-rules]]).",
     ],
 
     "numbers": [
@@ -120,6 +124,12 @@ NOTE = {
             "channel": "Simon Scrapes",
             "title": "How the Top 1% Use Claude Code Differently",
             "duration": "18:09",
+        },
+        {
+            "url": "https://www.youtube.com/watch?v=YafF4wKPeJ0",
+            "channel": "Better Stack",
+            "title": "Anthropic: \"Your CLAUDE.md Is Making Claude Worse\"",
+            "duration": "11:27",
         },
     ],
 }

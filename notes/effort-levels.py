@@ -43,6 +43,10 @@ NOTE = {
         " high for coding and knowledge work, so his advice is to leave it on the recommendation."
         " The two disagree on the floor, not the direction — neither raises effort by default,"
         " and both treat a better-specified task as the thing that actually buys quality.",
+
+        "Urging has a measured cost too. In Anthropic's support-desk test, \"be extra careful on"
+        " every ticket\" didn't deepen the thinking; it added an extra check and about 11% to the"
+        " cost, with no added benefit ([[visible-limits]]).",
     ],
 
     "numbers": [
@@ -82,6 +86,12 @@ NOTE = {
             "channel": "Simon Scrapes",
             "title": "How the Top 1% Use Claude Code Differently",
             "duration": "18:09",
+        },
+        {
+            "url": "https://www.youtube.com/watch?v=YafF4wKPeJ0",
+            "channel": "Better Stack",
+            "title": "Anthropic: \"Your CLAUDE.md Is Making Claude Worse\"",
+            "duration": "11:27",
         },
     ],
 }

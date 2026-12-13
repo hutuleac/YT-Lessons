@@ -439,6 +439,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
 <p>That is the substitution worth understanding. High-quality information given to the agent up front does the work that reasoning tokens would otherwise have to do. The better the spec, the less effort the same job requires — so effort is a knob you reach for when your specification has run out, not the first thing you turn up.</p>
 <p>The practical recommendation is to start at the lowest effort level you have access to and raise it from there. Not zero: some thinking tokens are worth having, because chain of thought is a genuinely useful way to work with agents.</p>
 <p>The old in-prompt version of this dial is gone, per Simon Scrapes. Claude Code once mapped "think", "think hard", "think harder" and "ultrathink" to bigger thinking budgets; it now reads them as ordinary words, and effort is a separate setting with a recommended level per model. Simon Scrapes, relaying Anthropic, puts the default further up than Pocock does: Opus 5.5 recommends medium, and Anthropic says medium matches or beats Opus 5 on high for coding and knowledge work, so his advice is to leave it on the recommendation. The two disagree on the floor, not the direction — neither raises effort by default, and both treat a better-specified task as the thing that actually buys quality.</p>
+<p>Urging has a measured cost too. In Anthropic's support-desk test, "be extra careful on every ticket" didn't deepen the thinking; it added an extra check and about 11% to the cost, with no added benefit (<a class="ref" href="expired-rules.html#visible-limits">Claude plans around the limits it can see</a>).</p>
 </div>
 <div class="figs">
 <div class="fig"><b>medium</b><i></i><span>Opus 5.5's recommended effort — which Anthropic says matches or beats Opus 5 on high for coding and knowledge work</span></div>
@@ -452,7 +453,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal); outline-of
 <li>Drop "think hard" / "ultrathink" from prompts — set effort in the setting instead.</li>
 <li>If you don't want to tune it, leave it on the model's recommended level, never above.</li>
 </ul></div>
-<div class="src"><a href="https://www.youtube.com/shorts/iQb3F9UzBR4" target="_blank" rel="noopener">Matt Pocock &middot; Your effort level is TOO DAMN HIGH &middot; 1:17 &#8599;</a><a href="https://www.youtube.com/watch?v=J9NQTYUP6k0" target="_blank" rel="noopener">Simon Scrapes &middot; How the Top 1% Use Claude Code Differently &middot; 18:09 &#8599;</a></div>
+<div class="src"><a href="https://www.youtube.com/shorts/iQb3F9UzBR4" target="_blank" rel="noopener">Matt Pocock &middot; Your effort level is TOO DAMN HIGH &middot; 1:17 &#8599;</a><a href="https://www.youtube.com/watch?v=J9NQTYUP6k0" target="_blank" rel="noopener">Simon Scrapes &middot; How the Top 1% Use Claude Code Differently &middot; 18:09 &#8599;</a><a href="https://www.youtube.com/watch?v=YafF4wKPeJ0" target="_blank" rel="noopener">Better Stack &middot; Anthropic: "Your CLAUDE.md Is Making Claude Worse" &middot; 11:27 &#8599;</a></div>
 </section>
 <p class="bridge">Effort has a price, and it is legible. Plotted properly, the point where paying more stops buying anything is visible on a chart.</p>
 <section id="model-cost-curve">

@@ -49,6 +49,10 @@ NOTE = {
         " is a request; as a hook that blocks any email to a client, it is a guarantee. That"
         " gives a mechanical audit: every all-caps line is either something Claude does anyway,"
         " so delete it, or something that must never happen, so make it a hook.",
+
+        "Better Stack's video, citing Anthropic's audit guide, adds two reasons. When every rule"
+        " is critical, the label stops meaning anything. And current models follow instructions"
+        " so literally that shouting makes them over-apply the rule, not just notice it.",
     ],
 
     "numbers": [
@@ -127,6 +131,12 @@ NOTE = {
             "channel": "Simon Scrapes",
             "title": "How the Top 1% Use Claude Code Differently",
             "duration": "18:09",
+        },
+        {
+            "url": "https://www.youtube.com/watch?v=YafF4wKPeJ0",
+            "channel": "Better Stack",
+            "title": "Anthropic: \"Your CLAUDE.md Is Making Claude Worse\"",
+            "duration": "11:27",
         },
     ],
 }

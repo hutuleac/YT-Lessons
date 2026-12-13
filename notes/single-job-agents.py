@@ -51,7 +51,8 @@ NOTE = {
         " capping how many sub agents it may spawn and letting it choose the split. The one place"
         " to still say it explicitly is inside a skill: a heavy research step or an MCP call"
         " belongs in a sub agent so the main context stays clean, which is the original reason"
-        " for splitting work at all.",
+        " for splitting work at all. Anthropic later measured the cost of making delegation"
+        " mandatory: about 55% more per ticket ([[forced-delegation]]).",
     ],
 
     "numbers": [
@@ -138,6 +139,12 @@ NOTE = {
             "channel": "Simon Scrapes",
             "title": "How the Top 1% Use Claude Code Differently",
             "duration": "18:09",
+        },
+        {
+            "url": "https://www.youtube.com/watch?v=YafF4wKPeJ0",
+            "channel": "Better Stack",
+            "title": "Anthropic: \"Your CLAUDE.md Is Making Claude Worse\"",
+            "duration": "11:27",
         },
     ],
 }
