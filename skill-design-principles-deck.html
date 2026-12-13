@@ -23,7 +23,7 @@
   :root{
     --void:#F5F7FA; --surface:#FFFFFF; --surface-2:#EDF1F6; --line:#D3DBE6;
     --ink:#131A26; --muted:#5C6779;
-    --signal:#0E9C8A; --interference:#C4437A; --sand:#8A6A22;
+    --signal:#0B786B; --interference:#BA3A71; --sand:#856621;
   }
 }
 /* Explicit override for the deck's D-key toggle: wins over the media query either way
@@ -36,7 +36,7 @@
 :root[data-theme="light"]{
   --void:#F5F7FA; --surface:#FFFFFF; --surface-2:#EDF1F6; --line:#D3DBE6;
   --ink:#131A26; --muted:#5C6779;
-  --signal:#0E9C8A; --interference:#C4437A; --sand:#8A6A22;
+  --signal:#0B786B; --interference:#BA3A71; --sand:#856621;
 }
 html{-webkit-text-size-adjust:100%}
 body{
@@ -181,13 +181,13 @@ body{font-family:var(--sans)}
 .tick{
   position:absolute; top:clamp(22px,3.4vh,40px); left:clamp(30px,5vw,86px);
   right:clamp(30px,5vw,86px); display:flex; justify-content:space-between; gap:20px;
-  font:500 11px/1 var(--mono); letter-spacing:.18em; text-transform:uppercase; color:var(--muted)
+  font:500 clamp(12px,.85vw,18px)/1 var(--mono); letter-spacing:.18em; text-transform:uppercase; color:var(--muted)
 }
 .tick s{text-decoration:none; color:var(--signal)}
 .foot{
   position:absolute; bottom:clamp(22px,3.4vh,40px); left:clamp(30px,5vw,86px);
   right:clamp(30px,5vw,86px); display:flex; justify-content:space-between; gap:20px;
-  align-items:center; font:400 11px/1 var(--mono); color:var(--muted)
+  align-items:center; font:400 clamp(12px,.85vw,18px)/1 var(--mono); color:var(--muted)
 }
 .foot em{font-style:normal; letter-spacing:.06em}
 .bar{position:absolute; left:0; right:0; bottom:0; height:3px; background:var(--line)}
