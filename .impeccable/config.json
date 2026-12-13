@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "*-deck.html"
+        ],
+        "createdAt": "2026-12-13T17:06:20.455Z",
+        "reason": "Agent: .slide is a full-viewport stage, edge to edge by design; its inner blocks carry the padding and every slide was measured for fit"
+      },
+      {
+        "rule": "shape-assembled-illustration",
+        "value": "*",
+        "files": [
+          "*.html"
+        ],
+        "createdAt": "2026-12-13T17:06:20.478Z",
+        "reason": "User chose the illustrated editorial direction with large drawn graphics; covers are flat geometry from art.py"
+      }
+    ]
+  }
+}
