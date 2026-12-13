@@ -73,3 +73,13 @@ light and dark. Fonts and the favicon are in `assets/`, which must be served bes
 and a stale `.pyc` will silently serve the previous version whenever an edit keeps the same byte
 size within the same second — you edit a note, rebuild, and the page doesn't change. Don't remove
 that line.
+
+## The skill
+
+`skill/youtube-lessons/` is the Claude Code skill that turns a video link into notes and a lesson:
+ingesting transcripts, writing notes, drawing diagrams and covers, and checking the result. To install
+it, link it into your skills folder from the repo root, so a pull also updates the skill:
+
+```bash
+ln -s "$PWD/skill/youtube-lessons" ~/.claude/skills/youtube-lessons
+```

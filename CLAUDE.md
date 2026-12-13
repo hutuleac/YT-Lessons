@@ -16,7 +16,8 @@ through the brief's theme structure.
   Transcripts live in `source-data/<lesson-id>/`.
 
 ## Creating notes and lessons
-Use the **youtube-lessons** skill (`~/.claude/skills/youtube-lessons/SKILL.md`) for every new
+Use the **youtube-lessons** skill (source in `skill/youtube-lessons/`, linked from
+`~/.claude/skills/`, so edit it here and commit it with the repo) for every new
 short. Read it fresh each time. It handles batch ingestion (`ingest.py`), the note schema, when a
 diagram earns its place, and the verification checklist.
 
