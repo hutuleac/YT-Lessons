@@ -119,6 +119,10 @@ text sit on calm paper tinted from the same hue, light and dark.
   `.d-fix` and never hardcodes font-size.
 - No small label above a heading, no gradient text. Both were removed on purpose.
 
+**Fit check:** serve the repo, open `/index.html`, evaluate
+`() => import('/tools/fit_check.js').then(m => m.default())`. It measures every slide at four sizes;
+`problems` must be empty. Run it after any `build.py` or note change, then look at the overview.
+
 Verify rendering with the **/browse** skill (never the Chrome MCP tools) — console errors, page
 overflow at 390px, wide-monitor space usage at 1920px+, and both themes.
 
