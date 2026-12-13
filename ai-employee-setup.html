@@ -168,7 +168,7 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
 <div class="wrap"><div class="chead">
 <h2>The repo as an onboarding packet</h2>
 <p class="oneline">Give an agent the same things you'd give a new hire — a workspace, and written context about the business — instead of re-explaining the project in every prompt.</p>
-<p class="chain">Concept 1 of 8. Start here, nothing needed first.</p>
+<p class="chain">Concept 1 of 8. Stands on its own.</p>
 </div></div>
 <div class="wrap">
 <p>An agent that only sees code has no way to know who the product is for, what's already been tried, or what counts as done. The fix demonstrated here is structural, not conversational: a folder layout that separates product code (/app) from business context (/context), sales input (/customers), and recurring work (/routines), plus three root files that carry the parts a codebase alone can't — claude.md for working style, roadmap.md for the current goal and what's explicitly out of scope, and review.md for the standard changes get judged against.</p>
@@ -215,7 +215,7 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
 <div class="wrap"><div class="chead">
 <h2>The ticket needs a visible finish line</h2>
 <p class="oneline">A vague prompt makes the agent guess what matters, and once it's guessing you're no longer managing the work, you're cleaning it up — a real ticket names the scope and the finish line.</p>
-<p class="chain">Concept 2 of 8. Start here, nothing needed first.</p>
+<p class="chain">Concept 2 of 8. Stands on its own.</p>
 </div></div>
 <div class="wrap">
 <p>The failure mode isn't the agent's competence, it's the size and shape of what it was given. 'Make this pop' has no finish line, so the agent supplies one — its own guess at what matters — and a guess you didn't make is a guess you now have to check line by line. A ticket like 'add a waitlist form with name, email, company, and a success state, matching the current brand' has a scope an agent can actually finish and a reviewer can actually check against.</p>
@@ -258,7 +258,7 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
 <div class="wrap"><div class="chead">
 <h2>Give the agent eyes</h2>
 <p class="oneline">An agent that only edits files can't tell you a form is awkward or a headline misses the buyer's pain — having it open, click through, and judge its own work closes a loop that reading code alone can't.</p>
-<p class="chain">Concept 3 of 8. Start here, nothing needed first.</p>
+<p class="chain">Concept 3 of 8. Stands on its own.</p>
 </div></div>
 <div class="wrap">
 <p>Most of what makes a product page bad is invisible to a diff: a form that submits but feels awkward, a button that's present but easy to miss, a headline that's accurate but misses the buyer's actual pain. None of that shows up by reading changed lines — it only shows up by using the thing the way a customer would.</p>
@@ -334,7 +334,7 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
 <div class="wrap"><div class="chead">
 <h2>Scheduled routines</h2>
 <p class="oneline">Give an agent recurring, low-stakes responsibilities on a schedule — a morning brief, a weekly review — before ever letting it ship unsupervised, so the boring-but-essential work happens without you remembering to ask for it.</p>
-<p class="chain">Concept 5 of 8. Start here, nothing needed first.</p>
+<p class="chain">Concept 5 of 8. Stands on its own.</p>
 </div></div>
 <div class="wrap">
 <p>The instinct once an agent can run on a schedule is to reach for the most dramatic version — shipping code while you sleep. The safer and more useful starting point is the opposite: hand it the kind of recurring work that's low-stakes precisely because it doesn't touch production, but that a business quietly depends on someone doing — reading customer notes, noticing which issues keep coming up, deciding what's worth working on next.</p>
@@ -379,7 +379,7 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
 <div class="wrap"><div class="chead">
 <h2>One session, one assignment</h2>
 <p class="oneline">Worktree-isolated sessions let several agents work at once without their changes mixing — but only if each session gets one clear job, or you end up with a pile of tangled work to sort out at the end of the day.</p>
-<p class="chain">Concept 6 of 8. Start here, nothing needed first.</p>
+<p class="chain">Concept 6 of 8. Stands on its own.</p>
 </div></div>
 <div class="wrap">
 <p>Running several agent sessions at once is only useful if the isolation is real: with worktree isolation, each session gets its own context and its own set of changes, so a debugging session and a copy-editing session don't collide on the same files. That mechanical guarantee is what makes parallel work safe to attempt at all.</p>
@@ -428,7 +428,7 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
 <div class="wrap"><div class="chead">
 <h2>Three tiers of permission</h2>
 <p class="oneline">Split what an agent can do into safe, ask-first, and human-owned — the same delegation model you'd use for a new hire, so autonomy grows with trust instead of being all-or-nothing.</p>
-<p class="chain">Concept 7 of 8. Start here, nothing needed first.</p>
+<p class="chain">Concept 7 of 8. Stands on its own.</p>
 </div></div>
 <div class="wrap">
 <p>Treating agent permissions as a single on/off switch forces a bad trade: either the agent can do nothing without approval, which defeats the point, or it can do everything, which is how a small task turns into an unreviewed production incident. Splitting actions into three tiers by blast radius avoids both — most work stays fully autonomous, risky work pauses for a yes, and a defined set of decisions never leaves the human's hands regardless of how much trust has been built up.</p>
@@ -461,7 +461,7 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
 <div class="wrap"><div class="chead">
 <h2>Skills, connectors, and hooks</h2>
 <p class="oneline">Three different jobs get confused under "make the agent smarter" — a skill makes a prompt repeatable, a connector gives it access to a tool, a hook enforces a rule automatically. Naming which one you need keeps the setup from turning into one big pile of instructions.</p>
-<p class="chain">Concept 8 of 8. Start here, nothing needed first.</p>
+<p class="chain">Concept 8 of 8. Stands on its own.</p>
 </div></div>
 <div class="wrap">
 <p>These three solve different problems and get reached for interchangeably, which is how setups turn into an unstructured pile of instructions. A skill is a saved, repeatable way of doing a specific task — a landing-page teardown that checks five-second clarity and trust signals, a customer-notes pass that pulls out the exact language customers use. The signal that something should become a skill is noticing you've typed a version of the same prompt more than once.</p>

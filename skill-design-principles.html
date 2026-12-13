@@ -168,7 +168,7 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
 <div class="wrap"><div class="chead">
 <h2>The skill description is the router</h2>
 <p class="oneline">Claude picks which skill to load off the description field alone, before reading the skill itself — so two similar descriptions mean the wrong one fires, or none does.</p>
-<p class="chain">Concept 1 of 8. Start here, nothing needed first.</p>
+<p class="chain">Concept 1 of 8. Stands on its own.</p>
 </div></div>
 <div class="wrap">
 <p>Claude never reads a skill's full body to decide whether to use it — it matches the request against the short description every skill exposes, and loads the body only after that match picks a winner. That makes the description the entire routing layer: a skill with a vague or overlapping description can be perfectly built and still never fire, or fire when it shouldn't, because the router never gets far enough to see the good part.</p>
@@ -215,7 +215,7 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
 <div class="wrap"><div class="chead">
 <h2>The grooming skill</h2>
 <p class="oneline">A skill that turns a vague request into a shared understanding by interviewing you one branch, one question at a time — never acting until you confirm.</p>
-<p class="chain">Concept 2 of 8. Start here, nothing needed first.</p>
+<p class="chain">Concept 2 of 8. Stands on its own.</p>
 </div></div>
 <div class="wrap">
 <p>The problem it answers is that an agent given everything at once — colours, copy, functionality — has no way to build any of it with real accuracy, and asking the user to dump all of that context up front does not work because the user does not know what context the agent needs. The grooming skill inverts the direction: the agent interviews the user instead of the user briefing the agent.</p>
@@ -260,7 +260,7 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
 <div class="wrap"><div class="chead">
 <h2>No code blocks in the spec</h2>
 <p class="oneline">A spec should point at the code, not paste it — a pasted snippet goes stale the moment implementation starts, and an agent will follow stale code over the live codebase in front of it.</p>
-<p class="chain">Concept 3 of 8. Start here, nothing needed first.</p>
+<p class="chain">Concept 3 of 8. Stands on its own.</p>
 </div></div>
 <div class="wrap">
 <p>Once a grooming interview reaches a shared understanding, that understanding only exists in the conversation — close it without writing it down and every question, every answer, every decision is gone. The spec is that write-down: a design plan converted from the conversation into a document the next step can build from.</p>
@@ -279,7 +279,7 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
 <div class="wrap"><div class="chead">
 <h2>Slice tickets by feature, not by layer</h2>
 <p class="oneline">Group tickets by feature — login, checkout — instead of by layer — database, API, UI — so each ticket lands as something you can actually test end to end.</p>
-<p class="chain">Concept 4 of 8. Start here, nothing needed first.</p>
+<p class="chain">Concept 4 of 8. Stands on its own.</p>
 </div></div>
 <div class="wrap">
 <p>Once a spec exists, it has to be broken into tickets an agent can pick up one at a time. The default most spec-driven frameworks use is to slice by layer: one ticket for the database schema, one for the API, one for the UI. That grouping mirrors how a team is often organised, but it has a specific cost for agent-driven work — after the database ticket ships, the only thing that exists is a database. There is nothing to run, click, or test until the API and UI tickets land too.</p>
@@ -368,7 +368,7 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
 <div class="wrap"><div class="chead">
 <h2>Named vocabulary instead of instructions</h2>
 <p class="oneline">A code review checklist built from named smells — shotgun surgery, feature envy, data clumps — packs a whole diagnostic step into one word the model already knows, instead of a paragraph explaining what to look for.</p>
-<p class="chain">Concept 6 of 8. Start here, nothing needed first.</p>
+<p class="chain">Concept 6 of 8. Stands on its own.</p>
 </div></div>
 <div class="wrap">
 <p>A skill that spells out every review step in plain instructions grows long, and every extra word in a skill is something that can distract the model rather than help it. The fix demonstrated here is to replace instructions with names: instead of writing out what counts as a review problem, the skill points at twelve terms lifted from Martin Fowler's Refactoring — shotgun surgery, feature envy, data clumps, and others — and tells the model to check for them.</p>
@@ -461,7 +461,7 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
 <div class="wrap"><div class="chead">
 <h2>The deletion test</h2>
 <p class="oneline">To find out if a function still earns its place, delete it and run the tests — if nothing breaks, it wasn't load-bearing.</p>
-<p class="chain">Concept 8 of 8. Start here, nothing needed first.</p>
+<p class="chain">Concept 8 of 8. Stands on its own.</p>
 </div></div>
 <div class="wrap">
 <p>A codebase accumulates functions that stop being called anywhere except by a chain that no longer matters, and no amount of reading the code tells you for certain whether one of them is safe to remove — a reference could be hiding somewhere unglamorous. The deletion test turns that uncertainty into a fact by running an experiment instead of reasoning about it: delete the function, run every test, and see what happens.</p>

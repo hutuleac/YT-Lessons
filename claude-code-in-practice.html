@@ -168,7 +168,7 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
 <div class="wrap"><div class="chead">
 <h2>Start with codebase Q&amp;A</h2>
 <p class="oneline">Before letting an agent edit anything, use it to ask questions about the codebase — it answers by exploring the repo the way an engineer would, and asking teaches you where its competence ends.</p>
-<p class="chain">Concept 1 of 5. Start here, nothing needed first.</p>
+<p class="chain">Concept 1 of 5. Stands on its own.</p>
 </div></div>
 <div class="wrap">
 <p>Boris, who built Claude Code, gives this as his first recommendation in his Claude Code talk at Anthropic's Code w/ Claude (the video is a re-upload of that conference session). A free-form agent opens on an empty prompt bar and it is not obvious what to type. Questions are the answer, because a question is the one request where a wrong answer costs nothing — no diff to review, no state changed.</p>
@@ -221,7 +221,7 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
 <div class="wrap"><div class="chead">
 <h2>Give it a way to check its work</h2>
 <p class="oneline">Hand the agent something that can objectively score its own output — a test suite, a screenshot, a simulator — and it stops needing you between attempts, because it can tell for itself whether the last one was closer.</p>
-<p class="chain">Concept 2 of 5. Start here, nothing needed first.</p>
+<p class="chain">Concept 2 of 5. Stands on its own.</p>
 </div></div>
 <div class="wrap">
 <p>Boris, who built Claude Code, describes this as the workflow that separates a good result from a nearly correct one. Give the agent a mock and ask for the web UI and it gets close on the first attempt. The gap between close and right is not more instruction — it is more attempts, and attempts are only worth anything if something tells the agent which direction it moved in.</p>
@@ -275,7 +275,7 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
 <div class="wrap"><div class="chead">
 <h2>The context hierarchy</h2>
 <p class="oneline">Agent context is not one file but a stack of scopes — enterprise, user, project, directory — and the useful question about any piece of context is which scope owns it and whether it loads every session or only on demand.</p>
-<p class="chain">Concept 3 of 5. Start here, nothing needed first.</p>
+<p class="chain">Concept 3 of 5. Stands on its own.</p>
 </div></div>
 <div class="wrap">
 <p>Boris's framing in his Claude Code talk is that the more context the agent has, the better its decisions, because an engineer working in a codebase carries a large amount of unwritten history that the agent starts without. But context is not free and not uniform, so the design question is placement: which scope owns this fact, and does it need to be present always or only sometimes.</p>
@@ -334,7 +334,7 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
 <div class="wrap"><div class="chead">
 <h2>A super intelligent Unix utility</h2>
 <p class="oneline">Run the agent headless with a prompt in and structured data out, and it stops being an app you sit in front of — it becomes a filter you can put in the middle of any pipeline.</p>
-<p class="chain">Concept 4 of 5. Start here, nothing needed first.</p>
+<p class="chain">Concept 4 of 5. Stands on its own.</p>
 </div></div>
 <div class="wrap">
 <p>The interactive terminal session is the visible half of the product. The other half is the same engine with no interface: a prompt goes in as an argument, the answer comes back on stdout. Boris, who built Claude Code, points out this is not a lesser mode — it is exactly what the interactive tool is built on, exposed for you to build on too.</p>
@@ -385,7 +385,7 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
 <div class="wrap"><div class="chead">
 <h2>One session, one assignment</h2>
 <p class="oneline">Worktree-isolated sessions let several agents work at once without their changes mixing — but only if each session gets one clear job, or you end up with a pile of tangled work to sort out at the end of the day.</p>
-<p class="chain">Concept 5 of 5. Start here, nothing needed first.</p>
+<p class="chain">Concept 5 of 5. Stands on its own.</p>
 </div></div>
 <div class="wrap">
 <p>Running several agent sessions at once is only useful if the isolation is real: with worktree isolation, each session gets its own context and its own set of changes, so a debugging session and a copy-editing session don't collide on the same files. That mechanical guarantee is what makes parallel work safe to attempt at all.</p>

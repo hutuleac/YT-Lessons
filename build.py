@@ -611,7 +611,7 @@ def render_note(n, idx, total, bridge, here, where):
         name = e(load(NOTES / f"{p}.py", "NOTE")["concept"])
         # Taught elsewhere: link out rather than dragging the note into this lesson.
         parts.append(f'<a href="{href(p)}">{name}</a>' if href(p) else name)
-    chain = f'Builds on {", ".join(parts)}' if parts else "Start here, nothing needed first"
+    chain = f'Builds on {", ".join(parts)}' if parts else "Stands on its own"
     o.append('<div class="wrap"><div class="chead">')
     o.append(f'<h2>{e(n["concept"])}</h2>')
     o.append(f'<p class="oneline">{prose(n["one_liner"], href)}</p>')
