@@ -53,7 +53,7 @@ h1,h2,h3{font-family:var(--display); font-weight:800; font-stretch:82%; letter-s
   line-height:1; margin:0; text-wrap:balance}
 p{margin:0 0 1.35em}
 a{color:inherit; text-underline-offset:.18em; text-decoration-thickness:.07em}
-a:focus-visible,button:focus-visible{outline:3px solid currentColor; outline-offset:4px}
+a:focus-visible,button:focus-visible,.plate:focus-visible{outline:3px solid currentColor; outline-offset:4px}
 code{font-family:var(--mono); font-size:.84em; background:color-mix(in oklab,currentColor 11%,transparent);
   padding:.08em .32em; border-radius:4px; overflow-wrap:anywhere}
 .art{display:block; width:100%; height:100%}
@@ -164,6 +164,7 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
 <p class="audience"><strong>For you if:</strong> You've used Claude Code for months and your setup has grown by accretion — plan-mode habits, a long CLAUDE.md, a folder of skills — and you're not sure which of it still earns its tokens.</p>
 <p class="meta">Claude Code setup, 8 concepts</p>
 </div><svg class="art" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><circle cx="400" cy="400" r="370" fill="var(--c)"/></g><g class="sh" style="--i:1"><circle cx="400" cy="400" r="280" fill="var(--b)"/></g><g class="sh" style="--i:2"><circle cx="400" cy="400" r="190" fill="var(--a)"/></g><g class="sh" style="--i:3"><circle cx="400" cy="400" r="96" fill="var(--c)"/></g><g class="sh" style="--i:4"><path d="M170 420 L350 600 L760 120" fill="none" stroke="var(--g)" stroke-width="104" stroke-linecap="butt" stroke-linejoin="round"/></g></svg></header>
+<main>
 <section id="ticket-scoping">
 <div class="wrap"><div class="chead">
 <h2>The ticket needs a visible finish line</h2>
@@ -554,6 +555,7 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
 <div class="src"><a href="https://www.youtube.com/watch?v=SkY-tR9kf-k" target="_blank" rel="noopener">Greg Isenberg &middot; Claude Code New Features, Explained &middot; 48:10 &#8599;</a><a href="https://www.youtube.com/watch?v=J9NQTYUP6k0" target="_blank" rel="noopener">Simon Scrapes &middot; How the Top 1% Use Claude Code Differently &middot; 18:09 &#8599;</a></div>
 </section>
 <div class="close"><svg class="art" viewBox="380 360 420 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><circle cx="400" cy="400" r="370" fill="var(--c)"/></g><g class="sh" style="--i:1"><circle cx="400" cy="400" r="280" fill="var(--b)"/></g><g class="sh" style="--i:2"><circle cx="400" cy="400" r="190" fill="var(--a)"/></g><g class="sh" style="--i:3"><circle cx="400" cy="400" r="96" fill="var(--c)"/></g><g class="sh" style="--i:4"><path d="M170 420 L350 600 L760 120" fill="none" stroke="var(--g)" stroke-width="104" stroke-linecap="butt" stroke-linejoin="round"/></g></svg><div><h2>Leave it alone until it fails</h2><p>Every move here is the same move: give Claude the outcome and a way to prove it, watch where it actually goes wrong, and add infrastructure — a line in CLAUDE.md, a correction in a skill, a hook — only there. Re-run that audit each time the model changes, because the failures are a property of the model, not of your process.</p><div class="goes"><a class="go go-read" href="brief-and-verify-deck.html">Present it <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2 14 8 3.5 14z" fill="currentColor"/></svg></a><a class="go go-deck" href="index.html">All lessons <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a></div></div></div>
+</main>
 <script>
 (function(){
   var r=document.getElementById('rail'),f=r.firstElementChild,t=r.lastElementChild;
@@ -570,6 +572,19 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
     r.classList.toggle('on',p>0.02);
   }
   addEventListener('scroll',u,{passive:true}); addEventListener('resize',u); u();
+})();
+</script>
+<script>
+(function(){
+  function u(){
+    Array.prototype.forEach.call(document.querySelectorAll('.plate'),function(p){
+      if(p.scrollWidth>p.clientWidth+1){
+        p.setAttribute('tabindex','0'); p.setAttribute('role','group');
+        p.setAttribute('aria-label','Diagram, scrolls sideways');
+      } else ['tabindex','role','aria-label'].forEach(function(a){ p.removeAttribute(a) });
+    });
+  }
+  addEventListener('resize',u); addEventListener('load',u); u();
 })();
 </script>
 </body>

@@ -53,7 +53,7 @@ h1,h2,h3{font-family:var(--display); font-weight:800; font-stretch:82%; letter-s
   line-height:1; margin:0; text-wrap:balance}
 p{margin:0 0 1.35em}
 a{color:inherit; text-underline-offset:.18em; text-decoration-thickness:.07em}
-a:focus-visible,button:focus-visible{outline:3px solid currentColor; outline-offset:4px}
+a:focus-visible,button:focus-visible,.plate:focus-visible{outline:3px solid currentColor; outline-offset:4px}
 code{font-family:var(--mono); font-size:.84em; background:color-mix(in oklab,currentColor 11%,transparent);
   padding:.08em .32em; border-radius:4px; overflow-wrap:anywhere}
 .art{display:block; width:100%; height:100%}
@@ -164,6 +164,7 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
 <p class="audience"><strong>For you if:</strong> You run a coding agent on a real product and want it doing more than one-off edits: recurring work, parallel tasks, and changes you can actually trust without reading every line.</p>
 <p class="meta">Agent operations, 8 concepts</p>
 </div><svg class="art" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><path d="M230 -40 L400 230 L570 -40" fill="none" stroke="var(--a)" stroke-width="64" stroke-linecap="butt" stroke-linejoin="round"/></g><g class="sh" style="--i:1"><rect x="150" y="210" width="500" height="560" rx="46" fill="var(--c)"/></g><g class="sh" style="--i:2"><rect x="330" y="244" width="140" height="34" rx="17" fill="var(--g)"/></g><g class="sh" style="--i:3"><path d="M190 720 A210 210 0 0 1 610 720 Z" fill="var(--a)"/></g><g class="sh" style="--i:4"><circle cx="400" cy="432" r="104" fill="var(--b)"/></g><g class="sh" style="--i:5"><circle cx="610" cy="690" r="92" fill="var(--b)"/></g><g class="sh" style="--i:6"><path d="M568 692 L600 724 L656 660" fill="none" stroke="var(--c)" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/></g></svg></header>
+<main>
 <section id="repo-as-onboarding-packet">
 <div class="wrap"><div class="chead">
 <h2>The repo as an onboarding packet</h2>
@@ -503,6 +504,7 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
 <div class="src"><a href="https://www.youtube.com/watch?v=SkY-tR9kf-k" target="_blank" rel="noopener">Greg Isenberg &middot; Claude Code New Features, Explained &middot; 48:10 &#8599;</a></div>
 </section>
 <div class="close"><svg class="art" viewBox="380 360 420 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><path d="M230 -40 L400 230 L570 -40" fill="none" stroke="var(--a)" stroke-width="64" stroke-linecap="butt" stroke-linejoin="round"/></g><g class="sh" style="--i:1"><rect x="150" y="210" width="500" height="560" rx="46" fill="var(--c)"/></g><g class="sh" style="--i:2"><rect x="330" y="244" width="140" height="34" rx="17" fill="var(--g)"/></g><g class="sh" style="--i:3"><path d="M190 720 A210 210 0 0 1 610 720 Z" fill="var(--a)"/></g><g class="sh" style="--i:4"><circle cx="400" cy="432" r="104" fill="var(--b)"/></g><g class="sh" style="--i:5"><circle cx="610" cy="690" r="92" fill="var(--b)"/></g><g class="sh" style="--i:6"><path d="M568 692 L600 724 L656 660" fill="none" stroke="var(--c)" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/></g></svg><div><h2>The whole loop</h2><p>Customer feedback goes into /customers. Direction goes into roadmap.md. Working style goes into claude.md. Standards go into review.md. Small tasks get a brief with a finish line. Changes go through preview and review. Recurring work becomes a scheduled routine. None of these pieces is impressive alone — the leverage is in running them as one loop instead of reaching for whichever one you remember that day.</p><div class="goes"><a class="go go-read" href="ai-employee-setup-deck.html">Present it <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2 14 8 3.5 14z" fill="currentColor"/></svg></a><a class="go go-deck" href="index.html">All lessons <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a></div></div></div>
+</main>
 <script>
 (function(){
   var r=document.getElementById('rail'),f=r.firstElementChild,t=r.lastElementChild;
@@ -519,6 +521,19 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
     r.classList.toggle('on',p>0.02);
   }
   addEventListener('scroll',u,{passive:true}); addEventListener('resize',u); u();
+})();
+</script>
+<script>
+(function(){
+  function u(){
+    Array.prototype.forEach.call(document.querySelectorAll('.plate'),function(p){
+      if(p.scrollWidth>p.clientWidth+1){
+        p.setAttribute('tabindex','0'); p.setAttribute('role','group');
+        p.setAttribute('aria-label','Diagram, scrolls sideways');
+      } else ['tabindex','role','aria-label'].forEach(function(a){ p.removeAttribute(a) });
+    });
+  }
+  addEventListener('resize',u); addEventListener('load',u); u();
 })();
 </script>
 </body>

@@ -124,6 +124,9 @@ text sit on calm paper tinted from the same hue, light and dark.
 `() => import('/tools/fit_check.js').then(m => m.default())`. It measures every slide at four sizes;
 `problems` must be empty. Run it after any `build.py` or note change, then look at the overview.
 
+**Access check:** same way with `/tools/a11y_check.js`: page `<main>`, keyboard reach for scrolling
+diagrams and overview slides, and the overview/theme buttons that only touch screens show.
+
 Verify rendering with the **/browse** skill (never the Chrome MCP tools) — console errors, page
 overflow at 390px, wide-monitor space usage at 1920px+, and both themes.
 

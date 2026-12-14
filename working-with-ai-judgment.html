@@ -53,7 +53,7 @@ h1,h2,h3{font-family:var(--display); font-weight:800; font-stretch:82%; letter-s
   line-height:1; margin:0; text-wrap:balance}
 p{margin:0 0 1.35em}
 a{color:inherit; text-underline-offset:.18em; text-decoration-thickness:.07em}
-a:focus-visible,button:focus-visible{outline:3px solid currentColor; outline-offset:4px}
+a:focus-visible,button:focus-visible,.plate:focus-visible{outline:3px solid currentColor; outline-offset:4px}
 code{font-family:var(--mono); font-size:.84em; background:color-mix(in oklab,currentColor 11%,transparent);
   padding:.08em .32em; border-radius:4px; overflow-wrap:anywhere}
 .art{display:block; width:100%; height:100%}
@@ -164,6 +164,7 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
 <p class="audience"><strong>For you if:</strong> You use AI daily and want to know whether you are building skill or just forwarding output.</p>
 <p class="meta">Working with AI, 4 concepts</p>
 </div><svg class="art" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><circle cx="275" cy="400" r="255" fill="var(--a)"/></g><g class="sh" style="--i:1"><circle cx="525" cy="400" r="255" fill="var(--c)"/></g><g class="sh" style="--i:2"><path d="M400 177.7 A255 255 0 0 1 400 622.3 A255 255 0 0 1 400 177.7 Z" fill="var(--b)"/></g><g class="sh" style="--i:3"><circle cx="400" cy="400" r="74" fill="var(--c)"/></g><g class="sh" style="--i:4"><circle cx="422" cy="378" r="22" fill="var(--b)"/></g></svg></header>
+<main>
 <section id="work-modes">
 <div class="wrap"><div class="chead">
 <h2>Cyborg, centaur, self-automator</h2>
@@ -244,6 +245,7 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
 <div class="src"><a href="https://www.youtube.com/watch?v=vFOnDsy58NU" target="_blank" rel="noopener">Silicon Valley Girl &middot; Harvard AI Professor: The People Most at Risk From AI Aren’t Who You Think &middot; 51:35 &#8599;</a></div>
 </section>
 <div class="close"><svg class="art" viewBox="380 360 420 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><circle cx="275" cy="400" r="255" fill="var(--a)"/></g><g class="sh" style="--i:1"><circle cx="525" cy="400" r="255" fill="var(--c)"/></g><g class="sh" style="--i:2"><path d="M400 177.7 A255 255 0 0 1 400 622.3 A255 255 0 0 1 400 177.7 Z" fill="var(--b)"/></g><g class="sh" style="--i:3"><circle cx="400" cy="400" r="74" fill="var(--c)"/></g><g class="sh" style="--i:4"><circle cx="422" cy="378" r="22" fill="var(--b)"/></g></svg><div><h2>The burden of taste goes back to the human</h2><p>Per the speaker, he has fired people who told him "the AI gave me that." Use the machine for reps, never for judgment, and re-draw the line every time the model improves.</p><div class="goes"><a class="go go-read" href="working-with-ai-judgment-deck.html">Present it <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2 14 8 3.5 14z" fill="currentColor"/></svg></a><a class="go go-deck" href="index.html">All lessons <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a></div></div></div>
+</main>
 <script>
 (function(){
   var r=document.getElementById('rail'),f=r.firstElementChild,t=r.lastElementChild;
@@ -260,6 +262,19 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
     r.classList.toggle('on',p>0.02);
   }
   addEventListener('scroll',u,{passive:true}); addEventListener('resize',u); u();
+})();
+</script>
+<script>
+(function(){
+  function u(){
+    Array.prototype.forEach.call(document.querySelectorAll('.plate'),function(p){
+      if(p.scrollWidth>p.clientWidth+1){
+        p.setAttribute('tabindex','0'); p.setAttribute('role','group');
+        p.setAttribute('aria-label','Diagram, scrolls sideways');
+      } else ['tabindex','role','aria-label'].forEach(function(a){ p.removeAttribute(a) });
+    });
+  }
+  addEventListener('resize',u); addEventListener('load',u); u();
 })();
 </script>
 </body>

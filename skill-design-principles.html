@@ -53,7 +53,7 @@ h1,h2,h3{font-family:var(--display); font-weight:800; font-stretch:82%; letter-s
   line-height:1; margin:0; text-wrap:balance}
 p{margin:0 0 1.35em}
 a{color:inherit; text-underline-offset:.18em; text-decoration-thickness:.07em}
-a:focus-visible,button:focus-visible{outline:3px solid currentColor; outline-offset:4px}
+a:focus-visible,button:focus-visible,.plate:focus-visible{outline:3px solid currentColor; outline-offset:4px}
 code{font-family:var(--mono); font-size:.84em; background:color-mix(in oklab,currentColor 11%,transparent);
   padding:.08em .32em; border-radius:4px; overflow-wrap:anywhere}
 .art{display:block; width:100%; height:100%}
@@ -164,6 +164,7 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
 <p class="audience"><strong>For you if:</strong> You write skills or specs for a coding agent, or maintain a codebase agents work in, and want fewer rewrites and less wasted context per request.</p>
 <p class="meta">Skill design, 8 concepts</p>
 </div><svg class="art" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><rect x="0" y="0" width="268" height="400" rx="0" fill="var(--c)"/></g><g class="sh" style="--i:1"><rect x="267" y="0" width="268" height="400" rx="0" fill="var(--a)"/></g><g class="sh" style="--i:2"><rect x="534" y="0" width="268" height="400" rx="0" fill="var(--b)"/></g><g class="sh" style="--i:3"><rect x="534" y="400" width="268" height="400" rx="0" fill="var(--c)"/></g><g class="sh" style="--i:4"><rect x="267" y="400" width="268" height="400" rx="0" fill="var(--a)"/></g><g class="sh" style="--i:5"><rect x="0" y="400" width="268" height="400" rx="0" fill="var(--b)"/></g><g class="sh" style="--i:6"><path d="M-20 200 H560 A200 200 0 0 1 560 600 H-20" fill="none" stroke="var(--g)" stroke-width="92" stroke-linecap="butt" stroke-linejoin="round"/></g><g class="sh" style="--i:7"><circle cx="134" cy="200" r="30" fill="var(--b)"/></g><g class="sh" style="--i:8"><circle cx="400" cy="200" r="30" fill="var(--b)"/></g><g class="sh" style="--i:9"><circle cx="400" cy="600" r="30" fill="var(--b)"/></g><g class="sh" style="--i:10"><circle cx="134" cy="600" r="30" fill="var(--a)"/></g></svg></header>
+<main>
 <section id="skill-description-routing">
 <div class="wrap"><div class="chead">
 <h2>The skill description is the router</h2>
@@ -191,7 +192,7 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
   <text x="184" y="82" class="d-fix">overlap &#8594; wrong pick or no pick</text>
 
   <rect x="184" y="104" width="150" height="30" rx="4" fill="var(--signal)" opacity="0.4"/>
-  <text x="259" y="123" class="d-fix" text-anchor="middle" style="font-size:9px">does / triggers / not</text>
+  <text x="259" y="123" class="d-fix" text-anchor="middle">does / triggers / not</text>
 
   <path d="M334 119 H400" stroke="var(--signal)" stroke-width="2" fill="none" marker-end="url(#sdr-a)"/>
   <rect x="404" y="98" width="90" height="42" rx="4" fill="var(--surface-2)" stroke="var(--signal)" stroke-width="2"/>
@@ -496,6 +497,7 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
 <div class="src"><a href="https://www.youtube.com/watch?v=8D8ewFBJfFM" target="_blank" rel="noopener">Eric Tech &middot; Matt Pocock's Claude Code Skills Beat Superpowers Now &middot; 24:17 &#8599;</a></div>
 </section>
 <div class="close"><svg class="art" viewBox="380 360 420 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><rect x="0" y="0" width="268" height="400" rx="0" fill="var(--c)"/></g><g class="sh" style="--i:1"><rect x="267" y="0" width="268" height="400" rx="0" fill="var(--a)"/></g><g class="sh" style="--i:2"><rect x="534" y="0" width="268" height="400" rx="0" fill="var(--b)"/></g><g class="sh" style="--i:3"><rect x="534" y="400" width="268" height="400" rx="0" fill="var(--c)"/></g><g class="sh" style="--i:4"><rect x="267" y="400" width="268" height="400" rx="0" fill="var(--a)"/></g><g class="sh" style="--i:5"><rect x="0" y="400" width="268" height="400" rx="0" fill="var(--b)"/></g><g class="sh" style="--i:6"><path d="M-20 200 H560 A200 200 0 0 1 560 600 H-20" fill="none" stroke="var(--g)" stroke-width="92" stroke-linecap="butt" stroke-linejoin="round"/></g><g class="sh" style="--i:7"><circle cx="134" cy="200" r="30" fill="var(--b)"/></g><g class="sh" style="--i:8"><circle cx="400" cy="200" r="30" fill="var(--b)"/></g><g class="sh" style="--i:9"><circle cx="400" cy="600" r="30" fill="var(--b)"/></g><g class="sh" style="--i:10"><circle cx="134" cy="600" r="30" fill="var(--a)"/></g></svg><div><h2>The pattern under all six</h2><p>Every technique here trades a bigger, vaguer thing for a smaller, sharper one: one question instead of a brief, one word instead of a paragraph, one door instead of five. None of it is about the agent getting smarter — it's about giving it less to wade through before it can do the part only it can do.</p><div class="goes"><a class="go go-read" href="skill-design-principles-deck.html">Present it <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2 14 8 3.5 14z" fill="currentColor"/></svg></a><a class="go go-deck" href="index.html">All lessons <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a></div></div></div>
+</main>
 <script>
 (function(){
   var r=document.getElementById('rail'),f=r.firstElementChild,t=r.lastElementChild;
@@ -512,6 +514,19 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
     r.classList.toggle('on',p>0.02);
   }
   addEventListener('scroll',u,{passive:true}); addEventListener('resize',u); u();
+})();
+</script>
+<script>
+(function(){
+  function u(){
+    Array.prototype.forEach.call(document.querySelectorAll('.plate'),function(p){
+      if(p.scrollWidth>p.clientWidth+1){
+        p.setAttribute('tabindex','0'); p.setAttribute('role','group');
+        p.setAttribute('aria-label','Diagram, scrolls sideways');
+      } else ['tabindex','role','aria-label'].forEach(function(a){ p.removeAttribute(a) });
+    });
+  }
+  addEventListener('resize',u); addEventListener('load',u); u();
 })();
 </script>
 </body>

@@ -53,7 +53,7 @@ h1,h2,h3{font-family:var(--display); font-weight:800; font-stretch:82%; letter-s
   line-height:1; margin:0; text-wrap:balance}
 p{margin:0 0 1.35em}
 a{color:inherit; text-underline-offset:.18em; text-decoration-thickness:.07em}
-a:focus-visible,button:focus-visible{outline:3px solid currentColor; outline-offset:4px}
+a:focus-visible,button:focus-visible,.plate:focus-visible{outline:3px solid currentColor; outline-offset:4px}
 code{font-family:var(--mono); font-size:.84em; background:color-mix(in oklab,currentColor 11%,transparent);
   padding:.08em .32em; border-radius:4px; overflow-wrap:anywhere}
 .art{display:block; width:100%; height:100%}
@@ -164,6 +164,7 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
 <p class="audience"><strong>For you if:</strong> You use a coding agent daily and have watched it get worse mid-session without knowing why — or what was in the window before you typed anything.</p>
 <p class="meta">Context engineering, 9 concepts</p>
 </div><svg class="art" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><rect x="130" y="130" width="540" height="540" rx="0" fill="var(--c)"/></g><g class="sh" style="--i:1"><circle cx="290" cy="290" r="130" fill="var(--a)"/></g><g class="sh" style="--i:2"><rect x="430" y="160" width="210" height="210" rx="0" fill="var(--b)"/></g><g class="sh" style="--i:3"><rect x="160" y="440" width="250" height="200" rx="0" fill="var(--g)"/></g><g class="sh" style="--i:4"><path d="M430 640 L540 400 L650 640 Z" fill="var(--a)"/></g><g class="sh" style="--i:5"><circle cx="690" cy="420" r="120" fill="var(--b)"/></g><g class="sh" style="--i:6"><rect x="470" y="590" width="200" height="200" rx="0" fill="var(--a)"/></g><g class="sh" style="--i:7"><circle cx="130" cy="690" r="104" fill="var(--b)"/></g><g class="sh" style="--i:8"><rect x="20" y="40" width="170" height="170" rx="0" fill="var(--a)"/></g><g class="sh" style="--i:9"><path d="M600 20 H780 V200 A180 180 0 0 1 600 20 Z" fill="var(--g)"/></g><g class="sh" style="--i:10"><path d="M130 130 H670 V670 H130 Z" fill="none" stroke="var(--b)" stroke-width="16" stroke-linecap="butt" stroke-linejoin="round"/></g></svg></header>
+<main>
 <section id="context-window">
 <div class="wrap"><div class="chead">
 <h2>The context window</h2>
@@ -670,6 +671,7 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
 <div class="src"><a href="https://www.youtube.com/shorts/H-JHumbpORI" target="_blank" rel="noopener">Matt Pocock &middot; My agent hallucinated - what do I do? &middot; 1:32 &#8599;</a></div>
 </section>
 <div class="close"><svg class="art" viewBox="380 360 420 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><rect x="130" y="130" width="540" height="540" rx="0" fill="var(--c)"/></g><g class="sh" style="--i:1"><circle cx="290" cy="290" r="130" fill="var(--a)"/></g><g class="sh" style="--i:2"><rect x="430" y="160" width="210" height="210" rx="0" fill="var(--b)"/></g><g class="sh" style="--i:3"><rect x="160" y="440" width="250" height="200" rx="0" fill="var(--g)"/></g><g class="sh" style="--i:4"><path d="M430 640 L540 400 L650 640 Z" fill="var(--a)"/></g><g class="sh" style="--i:5"><circle cx="690" cy="420" r="120" fill="var(--b)"/></g><g class="sh" style="--i:6"><rect x="470" y="590" width="200" height="200" rx="0" fill="var(--a)"/></g><g class="sh" style="--i:7"><circle cx="130" cy="690" r="104" fill="var(--b)"/></g><g class="sh" style="--i:8"><rect x="20" y="40" width="170" height="170" rx="0" fill="var(--a)"/></g><g class="sh" style="--i:9"><path d="M600 20 H780 V200 A180 180 0 0 1 600 20 Z" fill="var(--g)"/></g><g class="sh" style="--i:10"><path d="M130 130 H670 V670 H130 Z" fill="none" stroke="var(--b)" stroke-width="16" stroke-linecap="butt" stroke-linejoin="round"/></g></svg><div><h2>The whole lesson in one move</h2><p>There is one resource, it degrades as it fills, and almost every fix is the same fix: put less in the window. Fewer tools, fewer shipped features, no saved memories, thinner docs, smaller tasks, fresh sessions. Audit what is in the request once — a proxy, a settings page, a MEMORY.md — and you will usually find more to delete than to tune. The threshold moves as models improve; the mechanism doesn't.</p><div class="goes"><a class="go go-read" href="context-engineering-deck.html">Present it <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2 14 8 3.5 14z" fill="currentColor"/></svg></a><a class="go go-deck" href="index.html">All lessons <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a></div></div></div>
+</main>
 <script>
 (function(){
   var r=document.getElementById('rail'),f=r.firstElementChild,t=r.lastElementChild;
@@ -686,6 +688,19 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
     r.classList.toggle('on',p>0.02);
   }
   addEventListener('scroll',u,{passive:true}); addEventListener('resize',u); u();
+})();
+</script>
+<script>
+(function(){
+  function u(){
+    Array.prototype.forEach.call(document.querySelectorAll('.plate'),function(p){
+      if(p.scrollWidth>p.clientWidth+1){
+        p.setAttribute('tabindex','0'); p.setAttribute('role','group');
+        p.setAttribute('aria-label','Diagram, scrolls sideways');
+      } else ['tabindex','role','aria-label'].forEach(function(a){ p.removeAttribute(a) });
+    });
+  }
+  addEventListener('resize',u); addEventListener('load',u); u();
 })();
 </script>
 </body>

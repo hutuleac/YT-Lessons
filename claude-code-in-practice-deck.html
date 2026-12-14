@@ -53,7 +53,7 @@ h1,h2,h3{font-family:var(--display); font-weight:800; font-stretch:82%; letter-s
   line-height:1; margin:0; text-wrap:balance}
 p{margin:0 0 1.35em}
 a{color:inherit; text-underline-offset:.18em; text-decoration-thickness:.07em}
-a:focus-visible,button:focus-visible{outline:3px solid currentColor; outline-offset:4px}
+a:focus-visible,button:focus-visible,.plate:focus-visible{outline:3px solid currentColor; outline-offset:4px}
 code{font-family:var(--mono); font-size:.84em; background:color-mix(in oklab,currentColor 11%,transparent);
   padding:.08em .32em; border-radius:4px; overflow-wrap:anywhere}
 .art{display:block; width:100%; height:100%}
@@ -318,6 +318,15 @@ html.reveal .k-figs.seen .plate svg [stroke-dasharray]{animation:show .6s ease .
   html:not(.overview) .k-figs .plate svg{min-width:560px; height:auto}
 }
 
+/* ---- touch screens have no O or D key, so they get two buttons ---- */
+.touch{position:fixed; top:10px; right:10px; z-index:10; display:none; gap:8px; transition:transform .2s var(--ease)}
+/* Out of the way while reading down, back on the first swipe up, so they never sit on a title. */
+.touch.away:not(:focus-within){transform:translateY(-70px)}
+.touch button{width:44px; height:44px; display:grid; place-items:center; padding:0; border-radius:12px;
+  border:1px solid var(--line); background:var(--paper); color:var(--ink); cursor:pointer}
+.touch svg{width:20px; height:20px}
+@media (any-pointer:coarse){.touch{display:flex} html.overview.reveal body{padding-top:64px}}
+
 /* ---- overview: O turns the deck into a contact sheet, click jumps and exits ---- */
 html.overview{scroll-snap-type:none}
 html.overview body{display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr)); gap:16px; padding:16px;
@@ -341,7 +350,7 @@ html.overview .slide *{pointer-events:none}
   .bul .step span{background:none!important}
   .slide *{animation:none!important; transition:none!important}
   .tickbox path{stroke-dashoffset:0!important}
-  .dots{display:none}
+  .dots,.touch{display:none}
   .slide{height:720px; break-after:page}
 }
 </style>
@@ -566,13 +575,47 @@ html.overview .slide *{pointer-events:none}
     if(saved) setTheme(saved);
     else if(matchMedia('(prefers-color-scheme:light)').matches) theme='light';
   }catch(e){}
-  slides.forEach(function(s){ s.addEventListener('click',function(){
-    if(document.documentElement.classList.contains('overview')){
-      document.documentElement.classList.remove('overview');
-      reveal(s, steps(s).length);
-      s.scrollIntoView();
-    }
-  }) });
+  function inOverview(){ return document.documentElement.classList.contains('overview') }
+  // In overview every slide is a button: focusable, named, and its own links out of the tab order.
+  function overview(on){
+    var i=current();
+    document.documentElement.classList.toggle('overview',on);
+    slides.forEach(function(s,n){
+      s.classList.toggle('here',on&&n===i);
+      Array.prototype.forEach.call(s.children,function(c){ c.inert=on });
+      if(on){
+        var h=s.querySelector('h1,h2,h3,figcaption b,q');
+        s.setAttribute('tabindex','0'); s.setAttribute('role','button');
+        s.setAttribute('aria-label','Slide '+(n+1)+(h?': '+h.textContent.trim():''));
+      } else ['tabindex','role','aria-label'].forEach(function(a){ s.removeAttribute(a) });
+    });
+    if(on) slides[i].focus(); else slides[i].scrollIntoView();
+  }
+  function open(s){
+    overview(false);
+    reveal(s, steps(s).length);
+    s.scrollIntoView();
+  }
+  slides.forEach(function(s){ s.addEventListener('click',function(){ if(inOverview()) open(s) }) });
+  var touch=document.createElement('div'); touch.className='touch';
+  [['overview','All slides',function(){ overview(!inOverview()) },
+    '<path fill="currentColor" d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/>'],
+   ['theme','Light or dark',function(){ setTheme(theme==='dark'?'light':'dark') },
+    '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path fill="currentColor" d="M12 4a8 8 0 0 1 0 16z"/>']
+  ].forEach(function(b){
+    var el=document.createElement('button');
+    el.type='button'; el.setAttribute('data-act',b[0]); el.setAttribute('aria-label',b[1]);
+    el.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+b[3]+'</svg>';
+    el.addEventListener('click',b[2]);
+    touch.appendChild(el);
+  });
+  document.body.appendChild(touch);
+  var lastY=scrollY;
+  addEventListener('scroll',function(){
+    if(Math.abs(scrollY-lastY)<8) return;
+    touch.classList.toggle('away', scrollY>lastY && scrollY>40);
+    lastY=scrollY;
+  },{passive:true});
   var settled=current(), tid;
   addEventListener('scroll',function(){
     clearTimeout(tid);
@@ -584,6 +627,10 @@ html.overview .slide *{pointer-events:none}
   addEventListener('keydown',function(e){
     if(e.metaKey||e.ctrlKey||e.altKey) return;
     var k=e.key.toLowerCase();
+    if((k==='enter'||k===' ')&&e.target.closest){
+      if(e.target.closest('a,button')) return;  // let the control do its own job
+      if(inOverview()&&e.target.classList.contains('slide')){ e.preventDefault(); open(e.target); return }
+    }
     if(k==='arrowright'||k==='pagedown'||k===' '){ e.preventDefault(); next() }
     else if(k==='arrowleft'||k==='pageup'){ e.preventDefault(); prev() }
     else if(k==='f'){
@@ -591,13 +638,21 @@ html.overview .slide *{pointer-events:none}
       else document.documentElement.requestFullscreen()
     }
     else if(k==='d'){ setTheme(theme==='dark'?'light':'dark') }
-    else if(k==='o'){
-      var i=current();
-      slides.forEach(function(s,n){ s.classList.toggle('here',n===i) });
-      document.documentElement.classList.toggle('overview');
-      if(!document.documentElement.classList.contains('overview')) slides[i].scrollIntoView();
-    }
+    else if(k==='o'){ overview(!inOverview()) }
   });
+})();
+</script>
+<script>
+(function(){
+  function u(){
+    Array.prototype.forEach.call(document.querySelectorAll('.plate'),function(p){
+      if(p.scrollWidth>p.clientWidth+1){
+        p.setAttribute('tabindex','0'); p.setAttribute('role','group');
+        p.setAttribute('aria-label','Diagram, scrolls sideways');
+      } else ['tabindex','role','aria-label'].forEach(function(a){ p.removeAttribute(a) });
+    });
+  }
+  addEventListener('resize',u); addEventListener('load',u); u();
 })();
 </script>
 </body>

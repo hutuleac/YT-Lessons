@@ -53,7 +53,7 @@ h1,h2,h3{font-family:var(--display); font-weight:800; font-stretch:82%; letter-s
   line-height:1; margin:0; text-wrap:balance}
 p{margin:0 0 1.35em}
 a{color:inherit; text-underline-offset:.18em; text-decoration-thickness:.07em}
-a:focus-visible,button:focus-visible{outline:3px solid currentColor; outline-offset:4px}
+a:focus-visible,button:focus-visible,.plate:focus-visible{outline:3px solid currentColor; outline-offset:4px}
 code{font-family:var(--mono); font-size:.84em; background:color-mix(in oklab,currentColor 11%,transparent);
   padding:.08em .32em; border-radius:4px; overflow-wrap:anywhere}
 .art{display:block; width:100%; height:100%}
@@ -164,6 +164,7 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
 <p class="audience"><strong>For you if:</strong> You have a CLAUDE.md or an agent prompt that has grown for months, and no record of why half the lines are there.</p>
 <p class="meta">Claude Code setup, 4 concepts</p>
 </div><svg class="art" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><rect x="170" y="-20" width="460" height="840" rx="0" fill="var(--c)"/></g><g class="sh" style="--i:1"><rect x="90" y="-20" width="80" height="840" rx="0" fill="var(--a)"/></g><g class="sh" style="--i:2"><rect x="630" y="-20" width="80" height="840" rx="0" fill="var(--a)"/></g><g class="sh" style="--i:3"><circle cx="265" cy="70" r="33" fill="var(--b)"/></g><g class="sh" style="--i:4"><circle cx="355" cy="70" r="33" fill="var(--b)"/></g><g class="sh" style="--i:5"><circle cx="445" cy="70" r="33" fill="var(--b)"/></g><g class="sh" style="--i:6"><circle cx="535" cy="70" r="33" fill="var(--b)"/></g><g class="sh" style="--i:7"><circle cx="310" cy="148" r="33" fill="var(--b)"/></g><g class="sh" style="--i:8"><circle cx="400" cy="148" r="33" fill="var(--b)"/></g><g class="sh" style="--i:9"><circle cx="490" cy="148" r="33" fill="var(--b)"/></g><g class="sh" style="--i:10"><circle cx="355" cy="226" r="33" fill="var(--b)"/></g><g class="sh" style="--i:11"><circle cx="445" cy="226" r="33" fill="var(--b)"/></g><g class="sh" style="--i:12"><circle cx="400" cy="304" r="33" fill="var(--b)"/></g><g class="sh" style="--i:13"><path d="M420 880 C640 760 600 600 330 530" fill="none" stroke="var(--b)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:14"><circle cx="316" cy="520" r="116" fill="var(--g)"/></g><g class="sh" style="--i:15"><circle cx="330" cy="462" r="15" fill="var(--c)"/></g><g class="sh" style="--i:16"><circle cx="376" cy="480" r="15" fill="var(--c)"/></g><g class="sh" style="--i:17"><circle cx="340" cy="506" r="15" fill="var(--c)"/></g></svg></header>
+<main>
 <section id="expiring-rules">
 <div class="wrap"><div class="chead">
 <h2>Rules expire when the model improves</h2>
@@ -351,6 +352,7 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
 <div class="src"><a href="https://www.youtube.com/watch?v=YafF4wKPeJ0" target="_blank" rel="noopener">Better Stack &middot; Anthropic: "Your CLAUDE.md Is Making Claude Worse" &middot; 11:27 &#8599;</a><a href="https://claude.dev/blog/unhobbling-agent-harnesses/" target="_blank" rel="noopener">Anthropic &middot; Unhobbling Agent Harnesses &middot; article &#8599;</a></div>
 </section>
 <div class="close"><svg class="art" viewBox="380 360 420 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><rect x="170" y="-20" width="460" height="840" rx="0" fill="var(--c)"/></g><g class="sh" style="--i:1"><rect x="90" y="-20" width="80" height="840" rx="0" fill="var(--a)"/></g><g class="sh" style="--i:2"><rect x="630" y="-20" width="80" height="840" rx="0" fill="var(--a)"/></g><g class="sh" style="--i:3"><circle cx="265" cy="70" r="33" fill="var(--b)"/></g><g class="sh" style="--i:4"><circle cx="355" cy="70" r="33" fill="var(--b)"/></g><g class="sh" style="--i:5"><circle cx="445" cy="70" r="33" fill="var(--b)"/></g><g class="sh" style="--i:6"><circle cx="535" cy="70" r="33" fill="var(--b)"/></g><g class="sh" style="--i:7"><circle cx="310" cy="148" r="33" fill="var(--b)"/></g><g class="sh" style="--i:8"><circle cx="400" cy="148" r="33" fill="var(--b)"/></g><g class="sh" style="--i:9"><circle cx="490" cy="148" r="33" fill="var(--b)"/></g><g class="sh" style="--i:10"><circle cx="355" cy="226" r="33" fill="var(--b)"/></g><g class="sh" style="--i:11"><circle cx="445" cy="226" r="33" fill="var(--b)"/></g><g class="sh" style="--i:12"><circle cx="400" cy="304" r="33" fill="var(--b)"/></g><g class="sh" style="--i:13"><path d="M420 880 C640 760 600 600 330 530" fill="none" stroke="var(--b)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:14"><circle cx="316" cy="520" r="116" fill="var(--g)"/></g><g class="sh" style="--i:15"><circle cx="330" cy="462" r="15" fill="var(--c)"/></g><g class="sh" style="--i:16"><circle cx="376" cy="480" r="15" fill="var(--c)"/></g><g class="sh" style="--i:17"><circle cx="340" cy="506" r="15" fill="var(--c)"/></g></svg><div><h2>The bumpers depend on the bowler</h2><p>Give Claude the goal and the reason, one real check on the finished work, and true limits. Keep the lines that stop damage. Everything else has to name the failure it prevents on the model you run today, and answer again when that model changes.</p><div class="goes"><a class="go go-read" href="expired-rules-deck.html">Present it <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2 14 8 3.5 14z" fill="currentColor"/></svg></a><a class="go go-deck" href="index.html">All lessons <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a></div></div></div>
+</main>
 <script>
 (function(){
   var r=document.getElementById('rail'),f=r.firstElementChild,t=r.lastElementChild;
@@ -367,6 +369,19 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
     r.classList.toggle('on',p>0.02);
   }
   addEventListener('scroll',u,{passive:true}); addEventListener('resize',u); u();
+})();
+</script>
+<script>
+(function(){
+  function u(){
+    Array.prototype.forEach.call(document.querySelectorAll('.plate'),function(p){
+      if(p.scrollWidth>p.clientWidth+1){
+        p.setAttribute('tabindex','0'); p.setAttribute('role','group');
+        p.setAttribute('aria-label','Diagram, scrolls sideways');
+      } else ['tabindex','role','aria-label'].forEach(function(a){ p.removeAttribute(a) });
+    });
+  }
+  addEventListener('resize',u); addEventListener('load',u); u();
 })();
 </script>
 </body>

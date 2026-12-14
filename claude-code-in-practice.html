@@ -53,7 +53,7 @@ h1,h2,h3{font-family:var(--display); font-weight:800; font-stretch:82%; letter-s
   line-height:1; margin:0; text-wrap:balance}
 p{margin:0 0 1.35em}
 a{color:inherit; text-underline-offset:.18em; text-decoration-thickness:.07em}
-a:focus-visible,button:focus-visible{outline:3px solid currentColor; outline-offset:4px}
+a:focus-visible,button:focus-visible,.plate:focus-visible{outline:3px solid currentColor; outline-offset:4px}
 code{font-family:var(--mono); font-size:.84em; background:color-mix(in oklab,currentColor 11%,transparent);
   padding:.08em .32em; border-radius:4px; overflow-wrap:anywhere}
 .art{display:block; width:100%; height:100%}
@@ -164,6 +164,7 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
 <p class="audience"><strong>For you if:</strong> You have a coding agent installed, you're getting mixed results out of it, and you want the progression its own author recommends rather than a pile of tips.</p>
 <p class="meta">Working with a coding agent, 5 concepts</p>
 </div><svg class="art" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><rect x="0" y="620" width="800" height="180" rx="0" fill="var(--c)"/></g><g class="sh" style="--i:1"><rect x="200" y="460" width="600" height="170" rx="0" fill="var(--a)"/></g><g class="sh" style="--i:2"><rect x="400" y="300" width="400" height="170" rx="0" fill="var(--b)"/></g><g class="sh" style="--i:3"><rect x="600" y="140" width="200" height="170" rx="0" fill="var(--c)"/></g><g class="sh" style="--i:4"><circle cx="94" cy="526" r="94" fill="var(--b)"/></g><g class="sh" style="--i:5"><circle cx="300" cy="385" r="75" fill="var(--c)"/></g><g class="sh" style="--i:6"><circle cx="500" cy="240" r="60" fill="var(--a)"/></g><g class="sh" style="--i:7"><circle cx="700" cy="92" r="48" fill="var(--b)"/></g></svg></header>
+<main>
 <section id="codebase-qa-first">
 <div class="wrap"><div class="chead">
 <h2>Start with codebase Q&amp;A</h2>
@@ -430,6 +431,7 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
 <div class="src"><a href="https://www.youtube.com/watch?v=SkY-tR9kf-k" target="_blank" rel="noopener">Greg Isenberg &middot; Claude Code New Features, Explained &middot; 48:10 &#8599;</a></div>
 </section>
 <div class="close"><svg class="art" viewBox="380 360 420 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><rect x="0" y="620" width="800" height="180" rx="0" fill="var(--c)"/></g><g class="sh" style="--i:1"><rect x="200" y="460" width="600" height="170" rx="0" fill="var(--a)"/></g><g class="sh" style="--i:2"><rect x="400" y="300" width="400" height="170" rx="0" fill="var(--b)"/></g><g class="sh" style="--i:3"><rect x="600" y="140" width="200" height="170" rx="0" fill="var(--c)"/></g><g class="sh" style="--i:4"><circle cx="94" cy="526" r="94" fill="var(--b)"/></g><g class="sh" style="--i:5"><circle cx="300" cy="385" r="75" fill="var(--c)"/></g><g class="sh" style="--i:6"><circle cx="500" cy="240" r="60" fill="var(--a)"/></g><g class="sh" style="--i:7"><circle cx="700" cy="92" r="48" fill="var(--b)"/></g></svg><div><h2>The ladder is the point</h2><p>Every rung buys the next one. Questions teach you where the agent's competence ends, so you know what to delegate. A checkable target lets it close that gap itself, two or three iterations at a time. Context placed at the right scope makes the target correct without being re-explained every session. And an agent that needs neither your explanation nor your approval is one you can pipe, schedule, and run several of at once. Skipping to the last rung is how people end up with an expensive autocomplete.</p><div class="goes"><a class="go go-read" href="claude-code-in-practice-deck.html">Present it <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2 14 8 3.5 14z" fill="currentColor"/></svg></a><a class="go go-deck" href="index.html">All lessons <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a></div></div></div>
+</main>
 <script>
 (function(){
   var r=document.getElementById('rail'),f=r.firstElementChild,t=r.lastElementChild;
@@ -446,6 +448,19 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
     r.classList.toggle('on',p>0.02);
   }
   addEventListener('scroll',u,{passive:true}); addEventListener('resize',u); u();
+})();
+</script>
+<script>
+(function(){
+  function u(){
+    Array.prototype.forEach.call(document.querySelectorAll('.plate'),function(p){
+      if(p.scrollWidth>p.clientWidth+1){
+        p.setAttribute('tabindex','0'); p.setAttribute('role','group');
+        p.setAttribute('aria-label','Diagram, scrolls sideways');
+      } else ['tabindex','role','aria-label'].forEach(function(a){ p.removeAttribute(a) });
+    });
+  }
+  addEventListener('resize',u); addEventListener('load',u); u();
 })();
 </script>
 </body>

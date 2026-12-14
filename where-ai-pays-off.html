@@ -53,7 +53,7 @@ h1,h2,h3{font-family:var(--display); font-weight:800; font-stretch:82%; letter-s
   line-height:1; margin:0; text-wrap:balance}
 p{margin:0 0 1.35em}
 a{color:inherit; text-underline-offset:.18em; text-decoration-thickness:.07em}
-a:focus-visible,button:focus-visible{outline:3px solid currentColor; outline-offset:4px}
+a:focus-visible,button:focus-visible,.plate:focus-visible{outline:3px solid currentColor; outline-offset:4px}
 code{font-family:var(--mono); font-size:.84em; background:color-mix(in oklab,currentColor 11%,transparent);
   padding:.08em .32em; border-radius:4px; overflow-wrap:anywhere}
 .art{display:block; width:100%; height:100%}
@@ -164,6 +164,7 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
 <p class="audience"><strong>For you if:</strong> You decide which work to hand to AI and which model to pay for.</p>
 <p class="meta">AI judgment, 3 concepts</p>
 </div><svg class="art" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><circle cx="230" cy="240" r="170" fill="var(--a)"/></g><g class="sh" style="--i:1"><circle cx="230" cy="240" r="84" fill="var(--b)"/></g><g class="sh" style="--i:2"><path d="M400 800 V400 A400 400 0 0 1 800 800 Z" fill="var(--c)"/></g><g class="sh" style="--i:3"><path d="M190 800 V540 A260 260 0 0 1 450 800 Z" fill="var(--a)"/></g><g class="sh" style="--i:4"><path d="M0 800 V640 A160 160 0 0 1 160 800 Z" fill="var(--b)"/></g><g class="sh" style="--i:5"><path d="M560 800 V620 A180 180 0 0 1 740 800 Z" fill="var(--b)"/></g><g class="sh" style="--i:6"><rect x="0" y="760" width="800" height="40" rx="0" fill="var(--c)"/></g></svg></header>
+<main>
 <section id="verification-sets-the-pace">
 <div class="wrap"><div class="chead">
 <h2>A field falls as fast as its results can be checked</h2>
@@ -235,6 +236,7 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
 <div class="src"><a href="https://www.youtube.com/watch?v=uOB3NkwkiCE" target="_blank" rel="noopener">Peter H. Diamandis &middot; Dario Is Person of the Year, Claude Spots Dwarf Planet in 5 Hours, 30M Queries per Shower | EP #321 &middot; 51:16 &#8599;</a></div>
 </section>
 <div class="close"><svg class="art" viewBox="380 360 420 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><circle cx="230" cy="240" r="170" fill="var(--a)"/></g><g class="sh" style="--i:1"><circle cx="230" cy="240" r="84" fill="var(--b)"/></g><g class="sh" style="--i:2"><path d="M400 800 V400 A400 400 0 0 1 800 800 Z" fill="var(--c)"/></g><g class="sh" style="--i:3"><path d="M190 800 V540 A260 260 0 0 1 450 800 Z" fill="var(--a)"/></g><g class="sh" style="--i:4"><path d="M0 800 V640 A160 160 0 0 1 160 800 Z" fill="var(--b)"/></g><g class="sh" style="--i:5"><path d="M560 800 V620 A180 180 0 0 1 740 800 Z" fill="var(--b)"/></g><g class="sh" style="--i:6"><rect x="0" y="760" width="800" height="40" rx="0" fill="var(--c)"/></g></svg><div><h2>Start from the check</h2><p>Name how a wrong answer gets caught. That tells you whether to delegate the job, and how much model it needs.</p><div class="goes"><a class="go go-read" href="where-ai-pays-off-deck.html">Present it <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2 14 8 3.5 14z" fill="currentColor"/></svg></a><a class="go go-deck" href="index.html">All lessons <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a></div></div></div>
+</main>
 <script>
 (function(){
   var r=document.getElementById('rail'),f=r.firstElementChild,t=r.lastElementChild;
@@ -251,6 +253,19 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
     r.classList.toggle('on',p>0.02);
   }
   addEventListener('scroll',u,{passive:true}); addEventListener('resize',u); u();
+})();
+</script>
+<script>
+(function(){
+  function u(){
+    Array.prototype.forEach.call(document.querySelectorAll('.plate'),function(p){
+      if(p.scrollWidth>p.clientWidth+1){
+        p.setAttribute('tabindex','0'); p.setAttribute('role','group');
+        p.setAttribute('aria-label','Diagram, scrolls sideways');
+      } else ['tabindex','role','aria-label'].forEach(function(a){ p.removeAttribute(a) });
+    });
+  }
+  addEventListener('resize',u); addEventListener('load',u); u();
 })();
 </script>
 </body>

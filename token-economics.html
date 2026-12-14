@@ -53,7 +53,7 @@ h1,h2,h3{font-family:var(--display); font-weight:800; font-stretch:82%; letter-s
   line-height:1; margin:0; text-wrap:balance}
 p{margin:0 0 1.35em}
 a{color:inherit; text-underline-offset:.18em; text-decoration-thickness:.07em}
-a:focus-visible,button:focus-visible{outline:3px solid currentColor; outline-offset:4px}
+a:focus-visible,button:focus-visible,.plate:focus-visible{outline:3px solid currentColor; outline-offset:4px}
 code{font-family:var(--mono); font-size:.84em; background:color-mix(in oklab,currentColor 11%,transparent);
   padding:.08em .32em; border-radius:4px; overflow-wrap:anywhere}
 .art{display:block; width:100%; height:100%}
@@ -164,6 +164,7 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
 <p class="audience"><strong>For you if:</strong> You use Claude Code or a similar agent, and your usage cost has spiked without a clear reason: a long idle gap, a model switch, or a long session that suddenly gets expensive.</p>
 <p class="meta">Token economics, 4 concepts</p>
 </div><svg class="art" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><circle cx="360" cy="370" r="320" fill="var(--c)"/></g><g class="sh" style="--i:1"><path d="M360 370 V50 A320 320 0 0 1 680 370 Z" fill="var(--a)"/></g><g class="sh" style="--i:2"><path d="M360 370 H680 A320 320 0 0 1 586 596 Z" fill="var(--b)"/></g><g class="sh" style="--i:3"><path d="M360 370 V130" fill="none" stroke="var(--g)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:4"><path d="M360 370 L530 490" fill="none" stroke="var(--g)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:5"><circle cx="360" cy="370" r="40" fill="var(--g)"/></g><g class="sh" style="--i:6"><rect x="560" y="700" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:7"><rect x="560" y="648" width="220" height="42" rx="21" fill="var(--b)"/></g><g class="sh" style="--i:8"><rect x="560" y="596" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:9"><rect x="560" y="544" width="220" height="42" rx="21" fill="var(--b)"/></g><g class="sh" style="--i:10"><rect x="560" y="492" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:11"><rect x="560" y="440" width="220" height="42" rx="21" fill="var(--b)"/></g></svg></header>
+<main>
 <section id="prompt-caching">
 <div class="wrap"><div class="chead">
 <h2>Prompt caching</h2>
@@ -408,6 +409,7 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
 <div class="src"><a href="https://www.youtube.com/watch?v=V0XbuApxlhg" target="_blank" rel="noopener">Chase AI &middot; You're Paying Anthropic 20x MORE Than You Need To &middot; 18:59 &#8599;</a></div>
 </section>
 <div class="close"><svg class="art" viewBox="380 360 420 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><circle cx="360" cy="370" r="320" fill="var(--c)"/></g><g class="sh" style="--i:1"><path d="M360 370 V50 A320 320 0 0 1 680 370 Z" fill="var(--a)"/></g><g class="sh" style="--i:2"><path d="M360 370 H680 A320 320 0 0 1 586 596 Z" fill="var(--b)"/></g><g class="sh" style="--i:3"><path d="M360 370 V130" fill="none" stroke="var(--g)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:4"><path d="M360 370 L530 490" fill="none" stroke="var(--g)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:5"><circle cx="360" cy="370" r="40" fill="var(--g)"/></g><g class="sh" style="--i:6"><rect x="560" y="700" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:7"><rect x="560" y="648" width="220" height="42" rx="21" fill="var(--b)"/></g><g class="sh" style="--i:8"><rect x="560" y="596" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:9"><rect x="560" y="544" width="220" height="42" rx="21" fill="var(--b)"/></g><g class="sh" style="--i:10"><rect x="560" y="492" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:11"><rect x="560" y="440" width="220" height="42" rx="21" fill="var(--b)"/></g></svg><div><h2>Timing beats trimming</h2><p>A "be brief" rule only trims output tokens, a small line item. Prompt caching sets the price of your whole input history, and it swings 20x on timing alone: inside the hour, or outside it. Keep the cache warm while you work. Have a plan for when it is gone. Send cheap steps to a cheap model.</p><div class="goes"><a class="go go-read" href="token-economics-deck.html">Present it <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2 14 8 3.5 14z" fill="currentColor"/></svg></a><a class="go go-deck" href="index.html">All lessons <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a></div></div></div>
+</main>
 <script>
 (function(){
   var r=document.getElementById('rail'),f=r.firstElementChild,t=r.lastElementChild;
@@ -424,6 +426,19 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
     r.classList.toggle('on',p>0.02);
   }
   addEventListener('scroll',u,{passive:true}); addEventListener('resize',u); u();
+})();
+</script>
+<script>
+(function(){
+  function u(){
+    Array.prototype.forEach.call(document.querySelectorAll('.plate'),function(p){
+      if(p.scrollWidth>p.clientWidth+1){
+        p.setAttribute('tabindex','0'); p.setAttribute('role','group');
+        p.setAttribute('aria-label','Diagram, scrolls sideways');
+      } else ['tabindex','role','aria-label'].forEach(function(a){ p.removeAttribute(a) });
+    });
+  }
+  addEventListener('resize',u); addEventListener('load',u); u();
 })();
 </script>
 </body>

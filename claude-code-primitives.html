@@ -53,7 +53,7 @@ h1,h2,h3{font-family:var(--display); font-weight:800; font-stretch:82%; letter-s
   line-height:1; margin:0; text-wrap:balance}
 p{margin:0 0 1.35em}
 a{color:inherit; text-underline-offset:.18em; text-decoration-thickness:.07em}
-a:focus-visible,button:focus-visible{outline:3px solid currentColor; outline-offset:4px}
+a:focus-visible,button:focus-visible,.plate:focus-visible{outline:3px solid currentColor; outline-offset:4px}
 code{font-family:var(--mono); font-size:.84em; background:color-mix(in oklab,currentColor 11%,transparent);
   padding:.08em .32em; border-radius:4px; overflow-wrap:anywhere}
 .art{display:block; width:100%; height:100%}
@@ -164,6 +164,7 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
 <p class="audience"><strong>For you if:</strong> You're setting up or cleaning up a Claude Code project and keep reaching for whichever tool you already know, instead of the one built for the job.</p>
 <p class="meta">Claude Code setup, 1 concept</p>
 </div><svg class="art" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><rect x="0" y="0" width="400" height="400" rx="0" fill="var(--c)"/></g><g class="sh" style="--i:1"><circle cx="200" cy="200" r="150" fill="var(--a)"/></g><g class="sh" style="--i:2"><rect x="400" y="0" width="400" height="400" rx="0" fill="var(--a)"/></g><g class="sh" style="--i:3"><path d="M600 60 L760 340 H440 Z" fill="var(--b)"/></g><g class="sh" style="--i:4"><rect x="0" y="400" width="400" height="400" rx="0" fill="var(--b)"/></g><g class="sh" style="--i:5"><path d="M50 450 H350 V750 A300 300 0 0 1 50 450 Z" fill="var(--c)"/></g><g class="sh" style="--i:6"><rect x="460" y="460" width="280" height="280" rx="0" fill="var(--c)"/></g><g class="sh" style="--i:7"><rect x="530" y="530" width="140" height="140" rx="0" fill="var(--g)"/></g></svg></header>
+<main>
 <section id="four-component-model">
 <div class="wrap"><div class="chead">
 <h2>CLAUDE.md, skill, MCP, sub agent</h2>
@@ -313,6 +314,7 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
 <div class="src"><a href="https://youtube.com/shorts/JgdGmeAvZts" target="_blank" rel="noopener">Charlie Automates &middot; CLAUDE.md vs Skills vs Subagents explained &middot; 1:27 &#8599;</a></div>
 </section>
 <div class="close"><svg class="art" viewBox="380 360 420 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><rect x="0" y="0" width="400" height="400" rx="0" fill="var(--c)"/></g><g class="sh" style="--i:1"><circle cx="200" cy="200" r="150" fill="var(--a)"/></g><g class="sh" style="--i:2"><rect x="400" y="0" width="400" height="400" rx="0" fill="var(--a)"/></g><g class="sh" style="--i:3"><path d="M600 60 L760 340 H440 Z" fill="var(--b)"/></g><g class="sh" style="--i:4"><rect x="0" y="400" width="400" height="400" rx="0" fill="var(--b)"/></g><g class="sh" style="--i:5"><path d="M50 450 H350 V750 A300 300 0 0 1 50 450 Z" fill="var(--c)"/></g><g class="sh" style="--i:6"><rect x="460" y="460" width="280" height="280" rx="0" fill="var(--c)"/></g><g class="sh" style="--i:7"><rect x="530" y="530" width="140" height="140" rx="0" fill="var(--g)"/></g></svg><div><h2>One question per component</h2><p>Before adding anything: does Claude need to know this every conversation (CLAUDE.md), do it repeatably on demand (skill), reach into another app (MCP), or split a task too big for one context window (sub agent)? Pick the one whose job matches, not the one you already have installed.</p><div class="goes"><a class="go go-read" href="claude-code-primitives-deck.html">Present it <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2 14 8 3.5 14z" fill="currentColor"/></svg></a><a class="go go-deck" href="index.html">All lessons <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a></div></div></div>
+</main>
 <script>
 (function(){
   var r=document.getElementById('rail'),f=r.firstElementChild,t=r.lastElementChild;
@@ -329,6 +331,19 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
     r.classList.toggle('on',p>0.02);
   }
   addEventListener('scroll',u,{passive:true}); addEventListener('resize',u); u();
+})();
+</script>
+<script>
+(function(){
+  function u(){
+    Array.prototype.forEach.call(document.querySelectorAll('.plate'),function(p){
+      if(p.scrollWidth>p.clientWidth+1){
+        p.setAttribute('tabindex','0'); p.setAttribute('role','group');
+        p.setAttribute('aria-label','Diagram, scrolls sideways');
+      } else ['tabindex','role','aria-label'].forEach(function(a){ p.removeAttribute(a) });
+    });
+  }
+  addEventListener('resize',u); addEventListener('load',u); u();
 })();
 </script>
 </body>

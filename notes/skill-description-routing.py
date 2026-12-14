@@ -67,7 +67,7 @@ NOTE = {
   <text x="184" y="82" class="d-fix">overlap &#8594; wrong pick or no pick</text>
 
   <rect x="184" y="104" width="150" height="30" rx="4" fill="var(--signal)" opacity="0.4"/>
-  <text x="259" y="123" class="d-fix" text-anchor="middle" style="font-size:9px">does / triggers / not</text>
+  <text x="259" y="123" class="d-fix" text-anchor="middle">does / triggers / not</text>
 
   <path d="M334 119 H400" stroke="var(--signal)" stroke-width="2" fill="none" marker-end="url(#sdr-a)"/>
   <rect x="404" y="98" width="90" height="42" rx="4" fill="var(--surface-2)" stroke="var(--signal)" stroke-width="2"/>
