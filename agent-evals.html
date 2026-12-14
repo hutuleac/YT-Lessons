@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<title>Know your agent works before your users do</title>
+<meta name="description" content="A good demo proves little. Read what your agent actually did, then turn each real failure into a narrow check you have tested.">
+<style>
+@font-face{font-family:Bricolage; src:url(assets/fonts/bricolage.woff2) format("woff2");
+  font-weight:400 800; font-stretch:75% 100%; font-display:swap}
+@font-face{font-family:Literata; src:url(assets/fonts/literata.woff2) format("woff2");
+  font-weight:400 700; font-display:swap}
+@font-face{font-family:Literata; src:url(assets/fonts/literata-italic.woff2) format("woff2");
+  font-weight:400 700; font-style:italic; font-display:swap}
+*,*::before,*::after{box-sizing:border-box}
+/* --g --on --a --b --c --onc are the lesson's colourway, set inline on <body> (or on a cover) by
+   art.py. The tokens below are the calm half: paper, ink, and the two fixed diagram meanings.
+   --tint is how the paper picks up the lesson's hue without any page repeating the mix. */
+:root{
+  --paper:#FFFFFF; --mix:7%; --ink:#15151C; --muted:#55555F;
+  --signal:#1F45C4; --interference:#C2301A; --sand:#8A5200;
+  --display:Bricolage,"Avenir Next Condensed","Helvetica Neue",Arial,sans-serif;
+  --serif:Literata,"Iowan Old Style",Georgia,serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  --measure:clamp(560px,44vw,820px);
+  --wide:clamp(680px,72vw,1360px);
+}
+@media (prefers-color-scheme:dark){
+  :root{--paper:#121217; --mix:9%; --ink:#F4F4F8; --muted:#B0B0BD;
+        --signal:#8FB0FF; --interference:#FF9478; --sand:#FFCB57}
+}
+/* Explicit override for the deck's D-key toggle: wins over the media query either way
+   because it's set after it and matches on attribute rather than system preference. */
+:root[data-theme="dark"]{--paper:#121217; --mix:9%; --ink:#F4F4F8; --muted:#B0B0BD;
+  --signal:#8FB0FF; --interference:#FF9478; --sand:#FFCB57}
+:root[data-theme="light"]{--paper:#FFFFFF; --mix:7%; --ink:#15151C; --muted:#55555F;
+  --signal:#1F45C4; --interference:#C2301A; --sand:#8A5200}
+body{
+  --void:color-mix(in oklab,var(--g) var(--mix),var(--paper));
+  --surface:var(--void);
+  --surface-2:color-mix(in oklab,var(--g) 9%,color-mix(in oklab,var(--ink) 5%,var(--paper)));
+  --line:color-mix(in oklab,var(--ink) 34%,var(--void));
+  margin:0; background:var(--void); color:var(--ink);
+  font-family:var(--serif); font-size:clamp(18px,.55vw + 14px,22px); line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+html{-webkit-text-size-adjust:100%}
+::selection{background:var(--g); color:var(--on)}
+.wrap{max-width:var(--measure); margin:0 auto; padding:0 22px}
+h1,h2,h3{font-family:var(--display); font-weight:800; font-stretch:82%; letter-spacing:-.022em;
+  line-height:1; margin:0; text-wrap:balance}
+p{margin:0 0 1.35em}
+a{color:inherit; text-underline-offset:.18em; text-decoration-thickness:.07em}
+a:focus-visible,button:focus-visible{outline:3px solid currentColor; outline-offset:4px}
+code{font-family:var(--mono); font-size:.84em; background:color-mix(in oklab,currentColor 11%,transparent);
+  padding:.08em .32em; border-radius:4px; overflow-wrap:anywhere}
+.art{display:block; width:100%; height:100%}
+
+/* ---- masthead: the cover ---- */
+.cover{background:var(--g); color:var(--on); display:grid; grid-template-columns:1.1fr .9fr; min-height:min(86vh,900px)}
+.cover>div{padding:clamp(28px,5vw,84px); display:flex; flex-direction:column; justify-content:center; gap:26px}
+.cover h1{font-size:clamp(40px,5.2vw,88px)}
+.cover p{margin:0; max-width:38em}
+.cover .standfirst{font-size:1.12em; line-height:1.5}
+.cover .audience{font-size:.88em}
+.home{display:inline-flex; align-items:center; gap:10px; font:700 17px/1 var(--display); text-decoration:none; margin-bottom:auto}
+.home img{display:block; width:30px; height:30px; border-radius:7px}
+.cover .meta{font:600 16px/1.3 var(--display); margin-top:auto}
+
+/* ---- progress rail ---- */
+.rail{position:fixed; left:0; top:0; bottom:0; width:6px; z-index:50}
+.rail i{display:block; width:100%; height:0; background:var(--g)}
+.rail.deep i{background:var(--interference)}
+.rail b{position:absolute; left:16px; font:600 13px/1 var(--display); color:var(--muted);
+  white-space:nowrap; transform:translateY(-50%); opacity:0; transition:opacity .2s}
+.rail.on b{opacity:1}
+@media (max-width:1100px){.rail{display:none}}
+
+/* ---- concept sections ---- */
+section{padding:clamp(64px,10vh,120px) 0 0}
+.bridge{font-size:1.1em; line-height:1.5; color:var(--muted); font-style:italic;
+  max-width:var(--measure); margin:clamp(64px,10vh,120px) auto 0; padding:0 22px}
+.bridge + section{padding-top:30px}
+.chead{margin-bottom:36px}
+.chead h2{font-size:clamp(34px,4.2vw,64px); margin-bottom:20px}
+.oneline{font-size:1.18em; line-height:1.45; margin:0 0 14px}
+.chain{font:500 16px/1.4 var(--display); color:var(--muted); margin:0}
+.chain a{color:var(--ink)}
+
+/* ---- numbers ---- */
+.figs{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:10px;
+  margin:44px auto; padding:0 22px; max-width:var(--wide)}
+.fig{background:var(--surface-2); padding:22px 22px 24px; border-radius:12px}
+.fig:first-child{background:var(--g); color:var(--on)}
+.fig b{display:block; font:800 clamp(30px,2.9vw,46px)/1 var(--display); font-stretch:80%; letter-spacing:-.02em}
+.fig i{display:block; font:700 16px/1.2 var(--display); margin-top:4px; font-style:normal}
+.fig i:empty{display:none}
+.fig span{display:block; font:500 16px/1.4 var(--display); margin-top:12px}
+
+/* ---- diagrams ---- */
+figure{margin:56px auto; max-width:var(--wide); padding:0 22px}
+figcaption{margin-bottom:20px; max-width:46em}
+figcaption b{display:block; font:800 clamp(22px,2vw,30px)/1.1 var(--display); font-stretch:84%; letter-spacing:-.015em; margin-bottom:8px}
+figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--muted)}
+.plate{border-top:3px solid var(--ink); border-bottom:1px solid var(--line); padding:34px 0 30px; overflow-x:auto}
+/* Below ~470px the diagrams would shrink until their labels overflow their own boxes, so they
+   scroll inside the plate instead. SVG text scales with the plate, so the cap is set high. */
+.plate svg{display:block; width:100%; min-width:420px; max-width:940px; margin:0 auto; height:auto; overflow:visible}
+/* A source chart is a citation, not a themed diagram: it keeps its own baked-in background. */
+.plate.photo{padding:0; border:0}
+.plate.photo img{display:block; width:100%; height:auto; border-radius:12px}
+.d-label{font:500 11px var(--display); fill:color-mix(in oklab,var(--ink) 82%,var(--void)); letter-spacing:.01em}
+.d-num{font:700 12px var(--display); fill:var(--sand)}
+.d-node{font:600 12.5px var(--display); fill:var(--ink)}
+.d-fix{font:700 12.5px var(--display); fill:var(--signal)}
+
+/* ---- analogy ---- */
+.analogy{background:var(--c); color:var(--onc); margin:64px 0; padding:clamp(44px,8vh,90px) 22px}
+.analogy>*{max-width:var(--wide); margin:0 auto; display:block}
+.analogy q{quotes:none; font:700 clamp(27px,3.3vw,52px)/1.12 var(--display); font-stretch:86%; letter-spacing:-.018em; text-wrap:balance}
+.analogy p{margin-top:24px; font-size:1em}
+
+/* ---- practice ---- */
+.do{max-width:var(--wide); margin:56px auto 0; padding:0 22px}
+.do>div{background:var(--g); color:var(--on); padding:clamp(26px,3.4vw,52px); border-radius:16px}
+.do h3{font-size:clamp(28px,2.8vw,42px); margin-bottom:24px}
+.do ul{margin:0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr)); gap:0 48px}
+.do li{font:500 18px/1.42 var(--display); padding:16px 0 16px 38px; position:relative;
+  border-top:1px solid color-mix(in oklab,var(--on) 40%,var(--g))}
+.tickbox{position:absolute; left:0; top:17px; width:22px; height:22px}
+
+/* ---- source ---- */
+.src{max-width:var(--wide); margin:26px auto 0; padding:0 22px; display:grid; gap:6px; justify-items:start}
+.src a{font:500 15px/1.4 var(--display); color:var(--muted)}
+.src a:hover{color:var(--ink)}
+
+/* ---- closing ---- */
+.close{background:var(--g); color:var(--on); margin-top:clamp(80px,12vh,140px); display:grid; grid-template-columns:.8fr 1.2fr}
+.close>div{padding:clamp(48px,8vw,120px) clamp(28px,5vw,84px)}
+.close h2{font-size:clamp(36px,4.6vw,76px); margin-bottom:24px}
+.close p{font-size:1.12em; max-width:36em; margin:0 0 30px}
+.close .art{max-height:640px}
+.go{display:inline-flex; align-items:center; gap:9px; font:700 17px/1 var(--display); text-decoration:none;
+  padding:14px 20px; border-radius:999px; border:2px solid currentColor; transition:background .2s,color .2s}
+.go svg{width:15px; height:15px}
+.go-read{background:var(--on); color:var(--g); border-color:var(--on)}
+.go-read:hover{background:transparent; color:var(--on)}
+.go-deck:hover{background:var(--on); color:var(--g)}
+.goes{display:flex; flex-wrap:wrap; gap:10px}
+@media (max-width:820px){
+  .cover,.close{grid-template-columns:1fr; min-height:0}
+  .cover .art{height:74vw; order:-1}
+  .close .art{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important; scroll-behavior:auto!important}}
+</style>
+</head>
+<body style="--g:#2743D2;--on:#FFFFFF;--a:#FF6A48;--b:#FFC93D;--c:#0D1650;--onc:#EAEEFF">
+<div class="rail" id="rail"><i></i></div>
+<header class="cover"><div><a class="home" href="index.html"><img src="assets/favicon.svg" alt="">Lessons</a>
+<h1>Know your agent works before your users do</h1><p class="standfirst">A good demo proves little. Read what your agent actually did, then turn each real failure into a narrow check you have tested.</p>
+<p class="audience"><strong>For you if:</strong> You are building an AI agent that real users will rely on.</p>
+<p class="meta">AI agent evals, 4 concepts</p>
+</div><svg class="art" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><rect x="80" y="60" width="180" height="80" rx="40" fill="var(--b)"/></g><g class="sh" style="--i:1"><rect x="290" y="60" width="130" height="80" rx="40" fill="var(--c)"/></g><g class="sh" style="--i:2"><rect x="450" y="60" width="250" height="80" rx="40" fill="var(--c)"/></g><g class="sh" style="--i:3"><rect x="80" y="210" width="100" height="80" rx="40" fill="var(--c)"/></g><g class="sh" style="--i:4"><rect x="210" y="210" width="260" height="80" rx="40" fill="var(--c)"/></g><g class="sh" style="--i:5"><rect x="500" y="210" width="200" height="80" rx="40" fill="var(--b)"/></g><g class="sh" style="--i:6"><rect x="80" y="360" width="240" height="80" rx="40" fill="var(--c)"/></g><g class="sh" style="--i:7"><rect x="350" y="360" width="160" height="80" rx="40" fill="var(--a)"/></g><g class="sh" style="--i:8"><rect x="540" y="360" width="160" height="80" rx="40" fill="var(--c)"/></g><g class="sh" style="--i:9"><rect x="80" y="510" width="150" height="80" rx="40" fill="var(--b)"/></g><g class="sh" style="--i:10"><rect x="260" y="510" width="150" height="80" rx="40" fill="var(--c)"/></g><g class="sh" style="--i:11"><rect x="440" y="510" width="260" height="80" rx="40" fill="var(--c)"/></g><g class="sh" style="--i:12"><rect x="80" y="660" width="270" height="80" rx="40" fill="var(--c)"/></g><g class="sh" style="--i:13"><rect x="380" y="660" width="110" height="80" rx="40" fill="var(--b)"/></g><g class="sh" style="--i:14"><rect x="520" y="660" width="180" height="80" rx="40" fill="var(--c)"/></g><g class="sh" style="--i:15"><circle cx="430" cy="400" r="135" fill="none" stroke="var(--on)" stroke-width="30"/></g></svg></header>
+<section id="product-evals">
+<div class="wrap"><div class="chead">
+<h2>Product evals</h2>
+<p class="oneline">A benchmark compares models on general tasks; a product eval tests your agent on the outcome your users care about.</p>
+<p class="chain">Concept 1 of 4. Stands on its own.</p>
+</div></div>
+<div class="wrap">
+<p>The video splits evals in two. <em>Model benchmarks</em> such as MMLU or Terminal-Bench are what model makers use to compare models. They are not fully independent: a model may have seen similar questions in training, usually by accident. They tell you where a model is likely to be strong, and nothing about your application.</p>
+<p>A <em>product eval</em> runs your whole system. The running example is a flight change agent for a made-up airline: a customer asks to move a Denver flight to Friday, the app pulls context, calls tools and replies. There is now an outcome to check. Did the flight move? Was what the agent said true?</p>
+<p>Accuracy is one measure; latency and cost are others, and longer thinking costs more tokens. Vendor charts of performance against cost per task are a good start, but the speaker's point is that your task can redraw that frontier completely. So try several models on your own evals.</p>
+</div>
+<div class="do"><div><h3>What to do</h3><ul>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Use public benchmarks only to pick which models to try.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Write down the outcome that counts as success in your product.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Run several models on your own cases and compare accuracy, cost and latency.</li>
+</ul></div></div>
+<div class="src"><a href="https://youtu.be/WlCz8NFnyM4" target="_blank" rel="noopener">Prompt Engineering &middot; How to Test AI Agents: A Practical Guide to AI Evals &middot; 20:38 &#8599;</a></div>
+</section>
+<p class="bridge">Your own outcome is now the target, so the next step is to see where the agent misses it.</p>
+<section id="error-analysis">
+<div class="wrap"><div class="chead">
+<h2>Error analysis</h2>
+<p class="oneline">Read your traces, write down the first thing that went wrong in each, and let those notes define what to test.</p>
+<p class="chain">Concept 2 of 4. Stands on its own.</p>
+</div></div>
+<div class="wrap">
+<p>A <em>trace</em> is the complete record of one session: every prompt, tool call, tool result, reply and subagent step. Log tool results as well as calls, because many faults only show when you compare what the tool returned with what the agent told the customer. Nothing in the flight agent's tools mentioned fees, yet it told a customer there were none. The reply sounded helpful and was invented.</p>
+<p>Error analysis means reading traces and writing a short note on each failure. Do not start from preset categories: agents fail in ways you did not think of, so the categories should come from what you see (<em>open coding</em>). Note the first failure in each trace, because one early mistake often causes what follows.</p>
+<p>Then group the notes into themes (<em>axial coding</em>). A model can propose the groups, but check them: one broad group can hide separate problems, such as invented fee rules and invented claims about baggage. Count the traces in each group and fix the biggest first.</p>
+<p>For how many: the video, following Hamel Husain and Shreya Shankar, says start with about 100 and stop when new traces stop showing new kinds of problem. Their FAQ adds that you should annotate at least the first 30 yourself. Sample at random early, when you don't yet know what you are looking for; later, lean on signals such as clusters of similar traces or unusual numbers of turns and tool calls.</p>
+<p>Treat thumbs up and down with care: they say a session went badly, not which step failed. With no real users yet, you can generate synthetic <em>inputs</em> only, run them through the real agent and log the traces. Build them from scenarios (two bookings, a fare that cannot change) and check they sound like real people, since a model writes politer messages than customers do.</p>
+</div>
+<div class="figs">
+<div class="fig"><b>~100</b><i>traces</i><span>a starting sample; stop when nothing new appears</span></div>
+<div class="fig"><b>30+</b><i>traces</i><span>to annotate yourself first, per the Husain and Shankar FAQ</span></div>
+</div>
+<figure><figcaption><b>Mark where it first went wrong</b><span>The flight agent example. Later errors often follow from the first one.</span></figcaption><div class="plate"><svg viewBox="0 0 480 150" role="img" aria-label="One agent trace in five steps. The request, the booking lookup and the flight search are fine. The reply invents a fee policy: that is the first failure. The step after it inherits the error."><rect x="6" y="44" width="80" height="44" rx="8" fill="var(--surface-2)" stroke="var(--line)" stroke-width="1.5"/><text x="46.0" y="71.0" text-anchor="middle" class="d-node">Request</text><line x1="86" y1="66" x2="98" y2="66" stroke="var(--muted)" stroke-width="1.5"/><path d="M96 62L104 66L96 70Z" fill="var(--muted)"/><rect x="104" y="44" width="80" height="44" rx="8" fill="var(--surface-2)" stroke="var(--line)" stroke-width="1.5"/><text x="144.0" y="71.0" text-anchor="middle" class="d-node">Lookup</text><line x1="184" y1="66" x2="196" y2="66" stroke="var(--muted)" stroke-width="1.5"/><path d="M194 62L202 66L194 70Z" fill="var(--muted)"/><rect x="202" y="44" width="80" height="44" rx="8" fill="var(--surface-2)" stroke="var(--line)" stroke-width="1.5"/><text x="242.0" y="71.0" text-anchor="middle" class="d-node">Search</text><line x1="282" y1="66" x2="294" y2="66" stroke="var(--muted)" stroke-width="1.5"/><path d="M292 62L300 66L292 70Z" fill="var(--muted)"/><rect x="300" y="44" width="80" height="44" rx="8" fill="var(--surface-2)" stroke="var(--interference)" stroke-width="1.5"/><text x="340.0" y="71.0" text-anchor="middle" class="d-node">Reply</text><line x1="380" y1="66" x2="392" y2="66" stroke="var(--muted)" stroke-width="1.5"/><path d="M390 62L398 66L390 70Z" fill="var(--muted)"/><rect x="398" y="44" width="76" height="44" rx="8" fill="var(--surface-2)" stroke="var(--line)" stroke-width="1.5"/><text x="436.0" y="71.0" text-anchor="middle" class="d-node">Next step</text><text x="340" y="30" text-anchor="middle" class="d-label" fill="var(--interference)">note this one</text><text x="340" y="112" text-anchor="middle" class="d-label">invented fee</text><text x="436" y="132" text-anchor="middle" class="d-label">inherits it</text></svg></div></figure>
+<div class="do"><div><h3>What to do</h3><ul>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Log every trace, including tool results, and read them in a trace viewer.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Read a random sample and write one note on the first failure in each.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Group the notes, check the groups yourself, and count them.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Stop when new traces stop showing new kinds of failure.</li>
+</ul></div></div>
+<div class="src"><a href="https://youtu.be/WlCz8NFnyM4" target="_blank" rel="noopener">Prompt Engineering &middot; How to Test AI Agents: A Practical Guide to AI Evals &middot; 20:38 &#8599;</a><a href="https://hamel.dev/blog/posts/evals-faq/" target="_blank" rel="noopener">Hamel Husain and Shreya Shankar &middot; AI Evals: Everything You Need to Know &middot; article &#8599;</a></div>
+</section>
+<p class="bridge">You have a counted list of real failures; each one worth keeping becomes its own check.</p>
+<section id="narrow-evals">
+<div class="wrap"><div class="chead">
+<h2>Narrow pass/fail evals</h2>
+<p class="oneline">Check one observed failure at a time with a yes-or-no verdict, using the cheapest grader that can do it.</p>
+<p class="chain">Concept 3 of 4. Builds on <a href="#error-analysis">Error analysis</a>.</p>
+</div></div>
+<div class="wrap">
+<p>There are three ways to grade a trace. <em>Plain code</em> is fast and cheap and fits any failure with a clear rule, such as the agent offering new flights on a fare that cannot change. A <em>classifier</em> is a small model that labels a trace; the video points to a new class of cheap, fast decision models. An <em>LLM judge</em> is a second model that reads the trace against your written definition of the failure.</p>
+<p>The speaker asks for binary verdicts. A score from 1 to 5 moves around between runs of the same model. A good judge prompt covers one failure, defines it with its edge cases, gives a few pass and fail examples, and asks for the reasoning before the verdict so you can inspect it.</p>
+<p>Generic metrics (usefulness, tone, faithfulness on a 1 to 5 scale) are often switched on because a framework ships them. The invented fee reply was polite and well formatted, so a helpfulness score would rank it near the top.</p>
+<p>Every eval costs time and money to build and keep. The video gives four tests before writing one: you have seen or reproduced the failure in traces; you expect to change the fix and test again; it concerns a concrete claim or outcome; and it has a clear pass or fail. A one-line prompt change that settles a small issue probably needs none. Evals also age, so keep updating them as new failures appear.</p>
+<p>A trusted check can run in three places: in CI on every code change, on live traffic to watch failures over time, and as an inline guardrail that blocks a bad reply. A guardrail sits in the request path, so only the simplest and fastest checks belong there.</p>
+</div>
+<div class="figs">
+<div class="fig"><b>3</b><i>graders</i><span>code, classifier, LLM judge</span></div>
+<div class="fig"><b>4</b><i>tests</i><span>before an eval is worth writing</span></div>
+<div class="fig"><b>3</b><i>places</i><span>to run it: CI, live traffic, guardrail</span></div>
+</div>
+<figure><figcaption><b>Use the cheapest grader that works</b><span>Move down only when the step above cannot decide.</span></figcaption><div class="plate"><svg viewBox="0 0 480 210" role="img" aria-label="Three graders, cheapest first: plain code for clear rules, a small classifier for a good or bad label, a language model judge for a written definition of failure. Use the first one that can do the job."><rect x="20" y="14" width="300" height="48" rx="8" fill="var(--surface-2)" stroke="var(--signal)" stroke-width="1.5"/><text x="170.0" y="35.0" text-anchor="middle" class="d-node">Plain code</text><text x="170.0" y="53.0" text-anchor="middle" class="d-label">a clear rule, like a unit test</text><rect x="80" y="78" width="300" height="48" rx="8" fill="var(--surface-2)" stroke="var(--line)" stroke-width="1.5"/><text x="230.0" y="99.0" text-anchor="middle" class="d-node">Classifier</text><text x="230.0" y="117.0" text-anchor="middle" class="d-label">a small model labels it</text><rect x="140" y="142" width="300" height="48" rx="8" fill="var(--surface-2)" stroke="var(--line)" stroke-width="1.5"/><text x="290.0" y="163.0" text-anchor="middle" class="d-node">LLM judge</text><text x="290.0" y="181.0" text-anchor="middle" class="d-label">reads against a definition</text><text x="460" y="42" text-anchor="end" class="d-label">cheap, fast</text><text x="20" y="171" class="d-label">costs more</text></svg></div></figure>
+<div class="analogy"><q>Think about this as unit tests that you can write.</q><p>Said of the code checks: a fixed rule, a repeatable answer, run on every change.</p></div>
+<div class="do"><div><h3>What to do</h3><ul>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Confirm the failure in real traces before building its check.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Write it as pass or fail, one failure per check.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Use code if the rule is clear; reach for a model only if it is not.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Put only fast, reliable checks in the request path.</li>
+</ul></div></div>
+<div class="src"><a href="https://youtu.be/WlCz8NFnyM4" target="_blank" rel="noopener">Prompt Engineering &middot; How to Test AI Agents: A Practical Guide to AI Evals &middot; 20:38 &#8599;</a><a href="https://hamel.dev/blog/posts/evals-faq/" target="_blank" rel="noopener">Hamel Husain and Shreya Shankar &middot; AI Evals: Everything You Need to Know &middot; article &#8599;</a></div>
+</section>
+<p class="bridge">Code checks can be read and trusted, but a model doing the grading has to earn it.</p>
+<section id="calibrated-judge">
+<div class="wrap"><div class="chead">
+<h2>Calibrating the judge</h2>
+<p class="oneline">An LLM judge is just another model, so test it against traces you labelled yourself before you trust it.</p>
+<p class="chain">Concept 4 of 4. Builds on <a href="#narrow-evals">Narrow pass/fail evals</a>.</p>
+</div></div>
+<div class="wrap">
+<p>Run the judge on traces you have already marked pass or fail and count two kinds of error. A <em>missed failure</em> is one you failed and the judge passed. A <em>false alarm</em> is one you passed and the judge failed.</p>
+<p>Accuracy blends the two and follows whichever class is larger. If most traces are good, a judge that passes everything still looks accurate. So report the <em>true positive rate</em> (share of real failures caught) and the <em>true negative rate</em> (share of good traces passed) separately. The speaker also mentions F1 and leaves it for another video.</p>
+<p>Split the labelled traces three ways. The train set goes into the judge prompt as examples. The dev set is where you test and sharpen the failure definition; sometimes the judge is right and your label was wrong. Because every edit is steered by the dev set, you can reach 100% on it by overfitting, so keep a test set locked away and use it once at the end. That result is the honest one.</p>
+<p>The video gives no sizes. Husain and Shankar's FAQ suggests 100 to 200 labelled examples per failure, split about 10-20% train, 40-45% dev and 40-45% test.</p>
+</div>
+<div class="figs">
+<div class="fig"><b>100-200</b><i>labels</i><span>per failure, per the Husain and Shankar FAQ</span></div>
+<div class="fig"><b>10-20%</b><i></i><span>train: examples in the prompt (FAQ)</span></div>
+<div class="fig"><b>40-45%</b><i></i><span>dev, and again for the locked test set (FAQ)</span></div>
+</div>
+<figure><figcaption><b>The judge that passes everything</b><span>A worked example with made-up numbers, not a measurement.</span></figcaption><div class="plate"><svg viewBox="0 0 480 220" role="img" aria-label="Illustrative example: 100 traces, of which 90 are good and 10 are failures. A judge that passes everything scores 90 percent accuracy, catches 0 of 10 failures, and passes 90 of 90 good traces."><text x="20" y="22" class="d-label">100 traces: 90 good, 10 bad. The judge passes all.</text><text x="20" y="65" class="d-node">Accuracy</text><rect x="180" y="48" width="220" height="24" rx="4" fill="var(--surface-2)"/><rect x="180" y="48" width="198.0" height="24" rx="4" fill="var(--muted)"/><text x="412" y="65" class="d-num">90%</text><text x="20" y="117" class="d-node">Failures caught</text><rect x="180" y="100" width="220" height="24" rx="4" fill="var(--surface-2)"/><text x="412" y="117" class="d-num">0%</text><text x="20" y="169" class="d-node">Good passed</text><rect x="180" y="152" width="220" height="24" rx="4" fill="var(--surface-2)"/><rect x="180" y="152" width="220.0" height="24" rx="4" fill="var(--signal)"/><text x="412" y="169" class="d-num">100%</text><text x="180" y="204" class="d-label">illustrative numbers</text></svg></div></figure>
+<figure><figcaption><b>Three sets of labels</b><span>Split sizes are from the Husain and Shankar FAQ.</span></figcaption><div class="plate"><svg viewBox="0 0 480 120" role="img" aria-label="Hand-labelled traces split three ways: about 10 to 20 percent as examples in the judge prompt, 40 to 45 percent to refine the judge, and 40 to 45 percent locked away for one final test."><rect x="10" y="30" width="69" height="44" rx="6" fill="var(--sand)" opacity=".5"/><rect x="83" y="30" width="190" height="44" rx="6" fill="var(--surface-2)" stroke="var(--line)"/><rect x="277" y="30" width="193" height="44" rx="6" fill="var(--surface-2)" stroke="var(--signal)" stroke-width="2"/><text x="44" y="57" text-anchor="middle" class="d-node">Train</text><text x="178" y="57" text-anchor="middle" class="d-node">Dev</text><text x="373" y="57" text-anchor="middle" class="d-node">Test</text><text x="10" y="96" class="d-label">10-20%</text><text x="178" y="96" text-anchor="middle" class="d-label">40-45%, tune here</text><text x="373" y="96" text-anchor="middle" class="d-label">40-45%, open once</text></svg></div></figure>
+<div class="do"><div><h3>What to do</h3><ul>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Label a batch of traces pass or fail yourself.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Report failures caught and good traces passed, not accuracy alone.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Refine the judge on the dev set only.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Run the locked test set once, when you are done tuning.</li>
+</ul></div></div>
+<div class="src"><a href="https://youtu.be/WlCz8NFnyM4" target="_blank" rel="noopener">Prompt Engineering &middot; How to Test AI Agents: A Practical Guide to AI Evals &middot; 20:38 &#8599;</a><a href="https://hamel.dev/blog/posts/evals-faq/" target="_blank" rel="noopener">Hamel Husain and Shreya Shankar &middot; AI Evals: Everything You Need to Know &middot; article &#8599;</a></div>
+</section>
+<div class="close"><svg class="art" viewBox="380 360 420 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><rect x="80" y="60" width="180" height="80" rx="40" fill="var(--b)"/></g><g class="sh" style="--i:1"><rect x="290" y="60" width="130" height="80" rx="40" fill="var(--c)"/></g><g class="sh" style="--i:2"><rect x="450" y="60" width="250" height="80" rx="40" fill="var(--c)"/></g><g class="sh" style="--i:3"><rect x="80" y="210" width="100" height="80" rx="40" fill="var(--c)"/></g><g class="sh" style="--i:4"><rect x="210" y="210" width="260" height="80" rx="40" fill="var(--c)"/></g><g class="sh" style="--i:5"><rect x="500" y="210" width="200" height="80" rx="40" fill="var(--b)"/></g><g class="sh" style="--i:6"><rect x="80" y="360" width="240" height="80" rx="40" fill="var(--c)"/></g><g class="sh" style="--i:7"><rect x="350" y="360" width="160" height="80" rx="40" fill="var(--a)"/></g><g class="sh" style="--i:8"><rect x="540" y="360" width="160" height="80" rx="40" fill="var(--c)"/></g><g class="sh" style="--i:9"><rect x="80" y="510" width="150" height="80" rx="40" fill="var(--b)"/></g><g class="sh" style="--i:10"><rect x="260" y="510" width="150" height="80" rx="40" fill="var(--c)"/></g><g class="sh" style="--i:11"><rect x="440" y="510" width="260" height="80" rx="40" fill="var(--c)"/></g><g class="sh" style="--i:12"><rect x="80" y="660" width="270" height="80" rx="40" fill="var(--c)"/></g><g class="sh" style="--i:13"><rect x="380" y="660" width="110" height="80" rx="40" fill="var(--b)"/></g><g class="sh" style="--i:14"><rect x="520" y="660" width="180" height="80" rx="40" fill="var(--c)"/></g><g class="sh" style="--i:15"><circle cx="430" cy="400" r="135" fill="none" stroke="var(--on)" stroke-width="30"/></g></svg><div><h2>Read before you measure</h2><p>Log your traces, read 50 to 100 of them before writing any eval, and build narrow pass or fail checks verified against your own labels.</p><div class="goes"><a class="go go-read" href="agent-evals-deck.html">Present it <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2 14 8 3.5 14z" fill="currentColor"/></svg></a><a class="go go-deck" href="index.html">All lessons <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a></div></div></div>
+<script>
+(function(){
+  var r=document.getElementById('rail'),f=r.firstElementChild,t=r.lastElementChild;
+  function u(){
+    var h=document.documentElement,
+        m=(h.scrollHeight-h.clientHeight)||1,
+        p=Math.min(1,Math.max(0,(h.scrollTop||document.body.scrollTop)/m));
+    f.style.height=(p*100)+'%';
+    if(t!==f){
+      t.style.top=(4+p*92)+'%';
+      t.textContent=p<0.72?'smart zone':'dumb zone';
+      r.classList.toggle('deep',p>=0.72);
+    }
+    r.classList.toggle('on',p>0.02);
+  }
+  addEventListener('scroll',u,{passive:true}); addEventListener('resize',u); u();
+})();
+</script>
+</body>
+</html>

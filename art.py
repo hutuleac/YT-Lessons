@@ -157,7 +157,23 @@ def tiles(seed):
     return out
 
 
+def traces():
+    """Rows of recorded steps; one is where it first went wrong, and a ring finds it."""
+    f = "var(--{})".format
+    out = []
+    for row, y in enumerate((60, 210, 360, 510, 660)):
+        widths = ((180, 130, 250), (100, 260, 200), (240, 160, 160), (150, 150, 260), (270, 110, 180))[row]
+        x = 80
+        for i, w in enumerate(widths):
+            fill = "a" if (row, i) == (2, 1) else ("b" if (row, i) in ((0, 0), (1, 2), (3, 0), (4, 1)) else "c")
+            out.append(f'<rect x="{x}" y="{y}" width="{w}" height="80" rx="40" fill="{f(fill)}"/>')
+            x += w + 30
+    out.append(f'<circle cx="430" cy="400" r="135" fill="none" stroke="{f("on")}" stroke-width="30"/>')
+    return out
+
+
 COVERS = {
+    "agent-evals": ("cobalt", traces),
     "expired-rules": ("tomato", bumpers),
     "where-ai-pays-off": ("sky", payoff),
     "working-with-ai-judgment": ("pink", overlap),
