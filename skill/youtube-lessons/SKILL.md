@@ -63,10 +63,28 @@ isn't one concept plus its consequence, which is one note.
 If a short adds nothing to a note you already have, say so and write no note. A thin note costs
 more than it returns.
 
-**Long-form videos** (a 15-30 minute "10 tips" video) are fine input — mine them the same way,
-one concept per note. Map every tip against `ls notes/` *before* writing: most will sharpen an
-existing note rather than earn a new one, and a tip with no mechanism (a keyboard shortcut, a
-feature announcement) earns nothing. Expect roughly a third new notes, the rest updates.
+**Long-form videos** (anything past ~5 minutes) carry several ideas, and the job is to capture
+all of them, not to pick the headline. Read the *whole* transcript before writing anything. A
+first pass that stops at the title idea misses most of the value: one 13-minute video yielded
+one note on the first pass and three notes plus two note updates once read end to end.
+
+Mine in this order:
+1. **Inventory.** List every distinct claim, rule of thumb, figure, tool choice, warning, prompt
+   wording and "when to use X vs Y" in the transcript, with where it appears.
+2. **Map** each item against `ls notes/`: a new concept (own note), a sharpening of an existing
+   note (paragraph + `practice` line + `also` entry there), or a detail of a concept you're
+   writing now (goes into its `mechanism`/`practice`/`numbers`).
+3. **Keep the nuance.** The non-obvious parts are usually the qualifiers and exceptions: when the
+   speaker says a step is optional at one level and essential at another, the trick they use
+   (build in A, then port to B), the prompt they actually type, what they admit it doesn't fix,
+   which option they prefer and why the other isn't wrong. Those belong in the note; they are
+   what a reader can't guess.
+4. **Drop only** sponsor/plug segments and tips with no claim behind them (a bare shortcut).
+
+Slides are not a constraint: a richer note makes more slides, and that is fine. Each idea still
+gets one note, and each `skeleton` line still holds one claim. Depth goes into more lines and more
+notes, never into longer lines. Expect a long video to produce several new notes *and* several
+updates; a long video that produced one note was probably skimmed.
 
 ### 3. Write the note
 
@@ -262,8 +280,9 @@ one half-revealed list at full size.
 
 Checklist:
 - No console errors; page-level horizontal overflow is false at both 390px and 1920px.
-- Every number stated in the transcript appears in the note. Shorts are short — read the
-  transcript once more against the finished note rather than trusting recall.
+- Every number stated in the transcript appears in a note (or was dropped on purpose as a plug).
+  Read the transcript once more, end to end, against the finished notes rather than trusting
+  recall, and tick off the inventory from step 2: every item is placed or deliberately dropped.
 - Diagram labels are legible at mobile width (they scroll inside the plate, they don't shrink).
 - No literal `[[`, backticks or `*word*` in the built HTML (`grep -c '\[\[' *.html`) — if one
   shows, a field is bypassing `prose()` in `build.py`.
