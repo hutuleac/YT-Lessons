@@ -37,6 +37,14 @@ NOTE = {
         " it on — another model will need more or fewer instructions. This refines rather than"
         " contradicts capturing a skill from one clean run ([[skills-connectors-hooks]]): capture"
         " from the run, but keep only the corrections that got it to your definition of done.",
+
+        "Chase AI lands in the same place from motion design, with one useful exception. Where"
+        " the model is already strong (plain JavaScript animation, `Three.js`) he skips the"
+        " public skill packs, warns that the overly prescriptive ones only ever produce one"
+        " style, and turns a workflow he has run by hand and liked into his own skill. Where the"
+        " model is out of its depth (Blender, by his account) he does load a third-party pack of"
+        " 26 Blender skills and lets the model pick from it per job. So how much a borrowed skill"
+        " is worth depends on how weak the model is in that area.",
     ],
 
     "numbers": [
@@ -55,6 +63,8 @@ NOTE = {
         "Run /skill-doctor to see what each skill costs and how often it fires; cut the unused"
         " ones first, then eval the rest.",
         "Treat an installed skill pack as unproven until it beats no skill on your task.",
+        "Reach for a third-party pack where the model is weak, not where it is already good.",
+        "Avoid skills that only produce one style unless that style is all you want.",
     ],
 
     "diagrams": [
@@ -93,4 +103,12 @@ NOTE = {
         "title": "How the Top 1% Use Claude Code Differently",
         "duration": "18:09",
     },
+    "also": [
+        {
+            "url": "https://www.youtube.com/watch?v=uoRNXp77Vwc",
+            "channel": "Chase AI",
+            "title": "Give Me 13 Minutes, I'll Make You Disgustingly Good at Motion Design",
+            "duration": "12:57",
+        },
+    ],
 }

@@ -33,6 +33,11 @@ NOTE = {
         " fix on the single highest-impact issue found, not a general cleanup pass — the same"
         " discipline that makes a ticket reviewable applies to the fix that comes out of testing"
         " it.",
+
+        "The same loop applies beyond web pages. In code-made motion graphics, the agent opens"
+        " individual frames in `Playwright` to check they line up across the timeline before"
+        " the video is stitched ([[motion-as-frames]]), because, as with a page, code that runs"
+        " is no proof that the picture is right.",
     ],
 
     "numbers": [],
@@ -76,4 +81,12 @@ NOTE = {
         "title": "Claude Code New Features, Explained",
         "duration": "48:10",
     },
+    "also": [
+        {
+            "url": "https://www.youtube.com/watch?v=uoRNXp77Vwc",
+            "channel": "Chase AI",
+            "title": "Give Me 13 Minutes, I'll Make You Disgustingly Good at Motion Design",
+            "duration": "12:57",
+        },
+    ],
 }

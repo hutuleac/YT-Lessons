@@ -162,19 +162,110 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
 <header class="cover"><div><a class="home" href="index.html"><img src="assets/favicon.svg" alt="">Lessons</a>
 <h1>Change nine frames, not nine hundred</h1><p class="standfirst">When an agent builds animation from code, review a storyboard of stills before it renders anything. Every edit after that costs a full build.</p>
 <p class="audience"><strong>For you if:</strong> You are using an AI coding agent to make motion graphics or 3D renders.</p>
-<p class="meta">AI motion design, 1 concept</p>
+<p class="meta">AI motion design, 3 concepts</p>
 </div><svg class="art" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><path d="M200 200 H0 A200 200 0 0 1 200 0 Z" fill="var(--a)"/></g><g class="sh" style="--i:1"><path d="M200 200 V0 A200 200 0 0 1 400 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:2"><path d="M600 0 V200 A200 200 0 0 1 400 0 Z" fill="var(--b)"/></g><g class="sh" style="--i:3"><path d="M800 0 V200 A200 200 0 0 1 600 0 Z" fill="var(--a)"/></g><g class="sh" style="--i:4"><path d="M200 400 H0 A200 200 0 0 1 200 200 Z" fill="var(--b)"/></g><g class="sh" style="--i:5"><path d="M200 400 V200 A200 200 0 0 1 400 400 Z" fill="var(--a)"/></g><g class="sh" style="--i:6"><path d="M600 400 H400 A200 200 0 0 1 600 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:7"><path d="M800 400 H600 A200 200 0 0 1 800 200 Z" fill="var(--b)"/></g><g class="sh" style="--i:8"><path d="M200 600 H0 A200 200 0 0 1 200 400 Z" fill="var(--c)"/></g><g class="sh" style="--i:9"><path d="M400 400 V600 A200 200 0 0 1 200 400 Z" fill="var(--b)"/></g><g class="sh" style="--i:10"><path d="M600 400 V600 A200 200 0 0 1 400 400 Z" fill="var(--a)"/></g><g class="sh" style="--i:11"><path d="M800 600 H600 A200 200 0 0 1 800 400 Z" fill="var(--b)"/></g><g class="sh" style="--i:12"><path d="M200 800 H0 A200 200 0 0 1 200 600 Z" fill="var(--a)"/></g><g class="sh" style="--i:13"><path d="M200 600 H400 A200 200 0 0 1 200 800 Z" fill="var(--a)"/></g><g class="sh" style="--i:14"><path d="M400 800 V600 A200 200 0 0 1 600 800 Z" fill="var(--a)"/></g><g class="sh" style="--i:15"><path d="M800 800 H600 A200 200 0 0 1 800 600 Z" fill="var(--b)"/></g></svg></header>
 <main>
+<section id="motion-as-frames">
+<div class="wrap"><div class="chead">
+<h2>Code turns into motion one still at a time</h2>
+<p class="oneline">An agent makes motion graphics without any image or video model by writing code that draws each frame, changing it slightly per frame, and stitching the stills into a video.</p>
+<p class="chain">Concept 1 of 3. Stands on its own.</p>
+</div></div>
+<div class="wrap">
+<p>The video's first level of motion design uses no generative image or video model at all. The agent writes JavaScript that decides what colour each pixel on screen is, which gives one still image. It then makes small edits to that still across many frames, and the frames played in sequence are the animation.</p>
+<p>Two free, open-source tools carry the rest. <code>FFmpeg</code> cuts and stitches the frames into a video file. <code>Playwright</code> opens the frames in a real browser so the agent can see what each one actually looks like, rather than trusting that the code it wrote draws what it meant to.</p>
+<p>Because the work is a sequence of separate stills, every frame can be pulled out and looked at on its own. That one property is what the rest of the workflow uses: you can ask for a handful of key stills before the full build (<a class="ref" href="#storyboard-before-build">Storyboard before you build</a>), and the agent can check any frame on the timeline during the build (<a class="ref" href="ai-employee-setup.html#agent-eyes">Give the agent eyes</a>). The speaker presents the same workflow at all three levels, including <code>Three.js</code> and Blender (<a class="ref" href="#motion-design-levels">Three levels of agent motion design</a>).</p>
+</div>
+<figure><figcaption><b>From code to video</b><span>Each still can be inspected on its own, which is what makes storyboards and frame checks possible.</span></figcaption><div class="plate"><svg viewBox="0 0 520 150" role="img"
+  aria-label="Code produces still frames one, two, three and so on, each slightly changed. FFmpeg stitches them into a video. Playwright opens any single frame so the agent can check it.">
+  <rect x="0" y="40" width="80" height="40" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
+  <text x="40" y="65" text-anchor="middle" class="d-node">Code</text>
+  <line x1="80" y1="60" x2="110" y2="60" stroke="var(--muted)"/>
+  <rect x="110" y="40" width="50" height="40" rx="3" fill="var(--surface-2)" stroke="var(--line)"/>
+  <text x="135" y="65" text-anchor="middle" class="d-num">1</text>
+  <rect x="170" y="40" width="50" height="40" rx="3" fill="var(--surface-2)" stroke="var(--signal)"/>
+  <text x="195" y="65" text-anchor="middle" class="d-num">2</text>
+  <rect x="230" y="40" width="50" height="40" rx="3" fill="var(--surface-2)" stroke="var(--line)"/>
+  <text x="255" y="65" text-anchor="middle" class="d-num">3</text>
+  <text x="300" y="65" text-anchor="middle" class="d-label">…</text>
+  <line x1="320" y1="60" x2="350" y2="60" stroke="var(--muted)"/>
+  <rect x="350" y="40" width="80" height="40" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
+  <text x="390" y="65" text-anchor="middle" class="d-node">FFmpeg</text>
+  <line x1="430" y1="60" x2="450" y2="60" stroke="var(--muted)"/>
+  <rect x="450" y="40" width="70" height="40" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
+  <text x="485" y="65" text-anchor="middle" class="d-node">Video</text>
+  <path d="M195 80 V110" fill="none" stroke="var(--signal)" stroke-width="2"/>
+  <text x="195" y="130" text-anchor="middle" class="d-fix">Playwright: check this frame</text>
+  <text x="195" y="24" text-anchor="middle" class="d-label">stills, slightly changed each time</text>
+</svg></div></figure>
+<div class="do"><div><h3>What to do</h3><ul>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Start motion work in plain code before reaching for a video generator.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Install FFmpeg for stitching and Playwright so the agent can see frames.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Ask the agent to check individual frames in the browser, not just the final file.</li>
+</ul></div></div>
+<div class="src"><a href="https://www.youtube.com/watch?v=uoRNXp77Vwc" target="_blank" rel="noopener">Chase AI &middot; Give Me 13 Minutes, I'll Make You Disgustingly Good at Motion Design &middot; 12:57 &#8599;</a></div>
+</section>
+<p class="bridge">Once motion is just frames from code, the question is how much engine to put behind those frames.</p>
+<section id="motion-design-levels">
+<div class="wrap"><div class="chead">
+<h2>Three levels of agent motion design</h2>
+<p class="oneline">Plain JavaScript, Three.js and Blender run the same workflow, and each step up buys more camera freedom, realism and reuse at the price of more complexity and slower builds.</p>
+<p class="chain">Concept 2 of 3. Builds on <a href="#motion-as-frames">Code turns into motion one still at a time</a>.</p>
+</div></div>
+<div class="wrap">
+<p><em>Level one, JavaScript,</em> is pure code turned into frames (<a class="ref" href="#motion-as-frames">Code turns into motion one still at a time</a>). It suits flat, 2D explainer-style video. The speaker calls it the most important level, not because it looks best, but because it is where you learn the workflow you will reuse at the other two.</p>
+<p><em>Level two, <code>Three.js</code>,</em> is a JavaScript library that builds a miniature game engine in the browser, so camera angle, lighting and movement become things you can control. His rule of thumb: move up when there is a lot of camera movement, when you want to see the object from many angles, or when it should be an asset in its own right rather than a flat picture. It is also the natural choice for motion on websites and browser games. A useful trick is to build a piece in plain JavaScript first, then port it to <code>Three.js</code> and add the camera work.</p>
+<p><em>Level three, Blender,</em> makes true 3D assets: more realistic, and reusable. The same asset can go into a game engine such as Unreal, be relit, or be placed in other scenes. The cost is complexity and time, and per the speaker it is where the model starts to leave its comfort zone. The agent can drive Blender through the Blender MCP or by writing Python scripts that run Blender headlessly, with no window. He prefers scripts but says neither is wrong, and that with no preference you can let the model pick.</p>
+<p>Two things change as you climb. Builds get slower, so catching a mistake early is worth more, which is why he adds a gray-box preview at the Blender level (<a class="ref" href="#storyboard-before-build">Storyboard before you build</a>). And the model needs more outside help, which is why Blender is the one level where he loads a third-party skill pack (<a class="ref" href="brief-and-verify.html#skill-from-corrections">A skill is the corrections, not the process</a>). Long Blender renders can also outgrow a single home GPU; in his example one clip would have taken over two hours on his own card.</p>
+<p>Around all three sits the editing harness. Doing every edit through the chat window gets clunky for video, so he suggests an AI-native video editor that lives inside Claude Code: an off-the-shelf one such as Remotion or HyperFrames, or, his own longer-term preference, one you build to fit your own style and feed with your reference videos.</p>
+</div>
+<div class="figs">
+<div class="fig"><b>3</b><i></i><span>levels: JavaScript, Three.js, Blender</span></div>
+<div class="fig"><b>26</b><i></i><span>Blender skills in the pack he loads at level three</span></div>
+<div class="fig"><b>2+</b><i> h</i><span>one Blender clip's render on his single GPU</span></div>
+</div>
+<figure><figcaption><b>What each level buys and costs</b><span>Same workflow on every level. Positions are illustrative, not measured.</span></figcaption><div class="plate"><svg viewBox="0 0 520 230" role="img"
+  aria-label="Three levels as rising steps. JavaScript: 2D explainers, cheapest and fastest. Three.js: camera moves, many angles, web and browser games. Blender: realistic, reusable 3D assets, slowest and most complex. An arrow along the bottom shows build time and complexity rising; an arrow on the left shows realism and reuse rising.">
+  <rect x="60" y="150" width="140" height="50" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
+  <text x="70" y="170" class="d-node">JavaScript</text>
+  <text x="70" y="188" class="d-label">2D explainers</text>
+  <rect x="210" y="95" width="140" height="105" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
+  <text x="220" y="115" class="d-node">Three.js</text>
+  <text x="220" y="133" class="d-label">camera moves,</text>
+  <text x="220" y="149" class="d-label">many angles, web</text>
+  <rect x="360" y="40" width="150" height="160" rx="4" fill="var(--surface-2)" stroke="var(--signal)"/>
+  <text x="370" y="60" class="d-node">Blender</text>
+  <text x="370" y="78" class="d-label">realistic,</text>
+  <text x="370" y="94" class="d-label">reusable assets</text>
+  <path d="M30 200 V30" fill="none" stroke="var(--signal)" stroke-width="2"/>
+  <text x="20" y="20" class="d-fix">realism, reuse</text>
+  <path d="M60 215 H510" fill="none" stroke="var(--interference)" stroke-width="2"/>
+  <text x="285" y="230" text-anchor="middle" class="d-label">build time and complexity</text>
+</svg></div></figure>
+<div class="do"><div><h3>What to do</h3><ul>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Learn the workflow in plain JavaScript before moving to 3D.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Move to Three.js when the piece needs camera moves or many angles.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Build in JavaScript first, then port to Three.js to add camera work.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Use Blender when you need realism or an asset you will reuse.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Drive Blender with headless Python scripts or the Blender MCP; either works.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Load Blender-specific skills, since the model is weaker there.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Edit video through an editor that lives inside Claude Code, not the chat alone.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Check how long a render will take on your hardware before committing to Blender.</li>
+</ul></div></div>
+<div class="src"><a href="https://www.youtube.com/watch?v=uoRNXp77Vwc" target="_blank" rel="noopener">Chase AI &middot; Give Me 13 Minutes, I'll Make You Disgustingly Good at Motion Design &middot; 12:57 &#8599;</a></div>
+</section>
+<p class="bridge">Every level up makes a build slower, so catching a wrong turn before the build matters more.</p>
 <section id="storyboard-before-build">
 <div class="wrap"><div class="chead">
 <h2>Storyboard before you build</h2>
 <p class="oneline">Before an agent renders a whole animation, have it show you one still per major beat, because changing nine frames is cheap and changing nine hundred is not.</p>
-<p class="chain">Concept 1 of 1. Stands on its own.</p>
+<p class="chain">Concept 3 of 3. Builds on <a href="#motion-as-frames">Code turns into motion one still at a time</a>.</p>
 </div></div>
 <div class="wrap">
-<p>Code-driven motion graphics are a stack of still images stitched together. Each frame is code that sets the colour of every pixel, and <code>FFmpeg</code> joins the frames into a video. So the whole piece is already split into stills, and a few of them are enough to show the plan.</p>
-<p>The usual mistake is to hand the agent a reference video and say "copy this, but change X, Y and Z." Then you wait 30 to 45 minutes for the build, find ten things you don't like, and send it round again, each round paying for the full render. A storyboard of six to twelve stills, one per major beat, catches most of those ten things while they are a few frames instead of a thousand. In the speaker's words, it is "a lot easier to change nine frames than 900." He is clear that it won't remove every error, only a lot of them.</p>
-<p>The step matters more as each build costs more. In plain JavaScript a bad render costs minutes. In <code>Three.js</code> it costs more, and in Blender a render can take hours, so there he adds a second preview: a gray-boxed version of the scene with no final materials, shown to you before the real render. During the build itself, the agent uses <a class="ref" href="ai-employee-setup.html#agent-eyes">Give the agent eyes</a>, opening individual stills in <code>Playwright</code> to check they line up, and on heavier work he suggests a second model reviewing the output too.</p>
+<p><em>References first.</em> Before giving the agent a single instruction, collect what you want it to aim at: motion pieces you like, or just images and visual styles, from anywhere (Instagram, X, YouTube, TikTok). The speaker treats this exactly like web design, where he also starts from reference sites. References give the agent a target you can point at instead of describing a look in words.</p>
+<p><em>Then the storyboard, because this is where it usually goes wrong.</em> The common move is "I found this video, copy it, but change X, Y and Z," and let it build. You wait 30 to 45 minutes, find ten things you don't like, and send it round again, each round paying for the full build. Because code-made motion is already a stack of stills (<a class="ref" href="#motion-as-frames">Code turns into motion one still at a time</a>), you can instead ask for only the stills at the major beats: six, nine or twelve images that show what is coming. In his words, it is "a lot easier to change nine frames than 900," which saves both time and money. The prompt is plain language: here are the references, make me a storyboard of the major beats first so I can see what we're building. He is clear that it won't remove every error, only a lot of them, and that its main gain is steering the creative direction early.</p>
+<p><em>The preview grows with the cost of the build.</em> In Blender, where a render can take hours (<a class="ref" href="#motion-design-levels">Three levels of agent motion design</a>), he adds a second preview after the storyboard: a gray box, a simplified version of the scene with no final textures or lighting. The prompt is just to ask for gray boxing and to see it before the final render. The rule he states covers both: the more you can steer at the start rather than after everything is rendered, the better.</p>
+<p><em>Checks during the build.</em> With the storyboard approved, the agent builds, and it should use <code>Playwright</code> to look at individual stills along the timeline to make sure they line up (<a class="ref" href="ai-employee-setup.html#agent-eyes">Give the agent eyes</a>). Per the speaker, Fable 5.2 does this unprompted, but you can ask for it explicitly. He also suggests bringing in a separate model, another Fable instance or a different vendor's model, to review the work before it is handed over. For a simple JavaScript piece he calls that optional; at <code>Three.js</code> and especially Blender he says the extra checks are worth it, because a mistake found after hours of rendering is a much bigger loss.</p>
 </div>
 <div class="figs">
 <div class="fig"><b>9</b><i> vs 900</i><span>frames to change at storyboard vs after the build</span></div>
@@ -199,12 +290,38 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
   <path d="M463 100 V140 H191 V100" fill="none" stroke="var(--interference)" stroke-width="2" stroke-dasharray="5 4"/>
   <text x="327" y="160" text-anchor="middle" class="d-label">edit after the render: redo 900 frames</text>
 </svg></div></figure>
+<figure><figcaption><b>Previews scale with the build</b><span>Each level adds a check before the expensive step. Per the speaker; not a measured comparison.</span></figcaption><div class="plate"><svg viewBox="0 0 520 170" role="img"
+  aria-label="Three rows. JavaScript: storyboard, then build with frame checks. Three.js: storyboard, build with frame checks, second model review worth adding. Blender: storyboard, gray box preview, second model review, then hours of rendering.">
+  <text x="0" y="30" class="d-node">JavaScript</text>
+  <rect x="110" y="14" width="90" height="26" rx="4" fill="var(--surface-2)" stroke="var(--signal)"/>
+  <text x="155" y="32" text-anchor="middle" class="d-label">storyboard</text>
+  <rect x="210" y="14" width="100" height="26" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
+  <text x="260" y="32" text-anchor="middle" class="d-label">frame checks</text>
+  <text x="0" y="85" class="d-node">Three.js</text>
+  <rect x="110" y="69" width="90" height="26" rx="4" fill="var(--surface-2)" stroke="var(--signal)"/>
+  <text x="155" y="87" text-anchor="middle" class="d-label">storyboard</text>
+  <rect x="210" y="69" width="100" height="26" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
+  <text x="260" y="87" text-anchor="middle" class="d-label">frame checks</text>
+  <rect x="320" y="69" width="90" height="26" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
+  <text x="365" y="87" text-anchor="middle" class="d-label">2nd model</text>
+  <text x="0" y="140" class="d-node">Blender</text>
+  <rect x="110" y="124" width="90" height="26" rx="4" fill="var(--surface-2)" stroke="var(--signal)"/>
+  <text x="155" y="142" text-anchor="middle" class="d-label">storyboard</text>
+  <rect x="210" y="124" width="100" height="26" rx="4" fill="var(--surface-2)" stroke="var(--signal)"/>
+  <text x="260" y="142" text-anchor="middle" class="d-label">gray box</text>
+  <rect x="320" y="124" width="90" height="26" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
+  <text x="365" y="142" text-anchor="middle" class="d-label">2nd model</text>
+  <rect x="420" y="124" width="100" height="26" rx="4" fill="var(--interference)" opacity="0.35"/>
+  <text x="470" y="142" text-anchor="middle" class="d-label">hours of render</text>
+</svg></div></figure>
 <div class="do"><div><h3>What to do</h3><ul>
-<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Collect reference videos or images for the look you want before prompting.</li>
-<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Ask for a storyboard first: one image per major beat, and nothing else yet.</li>
-<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Make your edits on the storyboard, then approve the build.</li>
-<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>For 3D or long renders, ask for a gray-box preview before the final render.</li>
-<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Tell the agent to check individual frames in a browser while it builds.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Collect reference videos, images or styles before writing the first prompt.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Don't open with "copy this but change X"; ask for a storyboard first.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Ask for one still per major beat, and make your edits on those stills.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Approve the storyboard before letting the full build start.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>For Blender or long renders, ask for a gray-box preview before the final render.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Tell the agent to check individual frames in the browser as it builds.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>On 3D work, have a second model review the output before you see it.</li>
 </ul></div></div>
 <div class="src"><a href="https://www.youtube.com/watch?v=uoRNXp77Vwc" target="_blank" rel="noopener">Chase AI &middot; Give Me 13 Minutes, I'll Make You Disgustingly Good at Motion Design &middot; 12:57 &#8599;</a></div>
 </section>

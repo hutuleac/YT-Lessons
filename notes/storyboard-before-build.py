@@ -4,37 +4,52 @@ NOTE = {
     "one_liner": "Before an agent renders a whole animation, have it show you one still per major"
                  " beat, because changing nine frames is cheap and changing nine hundred is not.",
 
-    "prerequisites": [],
-    "related": ["agent-eyes", "review-checkpoints"],
+    "prerequisites": ["motion-as-frames"],
+    "related": ["agent-eyes", "review-checkpoints", "adversarial-assistant"],
 
     "skeleton": [
-        "Bring references before the first prompt.",
+        "References come before the first prompt.",
+        "\"Copy this, but change X\" leads to slow rebuild loops.",
         "Ask for a storyboard: one still per major beat.",
         "Steer on the stills, not on the finished render.",
-        "Build only after the storyboard is approved.",
-        "Have the agent check its own frames as it builds.",
+        "In 3D, add a gray-box preview before the final render.",
+        "During the build, the agent checks its own frames.",
+        "On costly builds, add a second model as reviewer.",
     ],
 
     "mechanism": [
-        "Code-driven motion graphics are a stack of still images stitched together. Each frame is"
-        " code that sets the colour of every pixel, and `FFmpeg` joins the frames into a video."
-        " So the whole piece is already split into stills, and a few of them are enough to show"
-        " the plan.",
+        "*References first.* Before giving the agent a single instruction, collect what you want"
+        " it to aim at: motion pieces you like, or just images and visual styles, from anywhere"
+        " (Instagram, X, YouTube, TikTok). The speaker treats this exactly like web design, where"
+        " he also starts from reference sites. References give the agent a target you can point"
+        " at instead of describing a look in words.",
 
-        "The usual mistake is to hand the agent a reference video and say \"copy this, but"
-        " change X, Y and Z.\" Then you wait 30 to 45 minutes for the build, find ten things you"
-        " don't like, and send it round again, each round paying for the full render. A"
-        " storyboard of six to twelve stills, one per major beat, catches most of those ten"
-        " things while they are a few frames instead of a thousand. In the speaker's words, it is"
-        " \"a lot easier to change nine frames than 900.\" He is clear that it won't remove every"
-        " error, only a lot of them.",
+        "*Then the storyboard, because this is where it usually goes wrong.* The common move is"
+        " \"I found this video, copy it, but change X, Y and Z,\" and let it build. You wait 30 to"
+        " 45 minutes, find ten things you don't like, and send it round again, each round paying"
+        " for the full build. Because code-made motion is already a stack of stills"
+        " ([[motion-as-frames]]), you can instead ask for only the stills at the major beats: six,"
+        " nine or twelve images that show what is coming. In his words, it is \"a lot easier to"
+        " change nine frames than 900,\" which saves both time and money. The prompt is plain"
+        " language: here are the references, make me a storyboard of the major beats first so I"
+        " can see what we're building. He is clear that it won't remove every error, only a lot"
+        " of them, and that its main gain is steering the creative direction early.",
 
-        "The step matters more as each build costs more. In plain JavaScript a bad render costs"
-        " minutes. In `Three.js` it costs more, and in Blender a render can take hours, so there"
-        " he adds a second preview: a gray-boxed version of the scene with no final materials,"
-        " shown to you before the real render. During the build itself, the agent uses"
-        " [[agent-eyes]], opening individual stills in `Playwright` to check they line up, and on"
-        " heavier work he suggests a second model reviewing the output too.",
+        "*The preview grows with the cost of the build.* In Blender, where a render can take"
+        " hours ([[motion-design-levels]]), he adds a second preview after the storyboard: a"
+        " gray box, a simplified version of the scene with no final textures or lighting. The"
+        " prompt is just to ask for gray boxing and to see it before the final render. The rule"
+        " he states covers both: the more you can steer at the start rather than after"
+        " everything is rendered, the better.",
+
+        "*Checks during the build.* With the storyboard approved, the agent builds, and it should"
+        " use `Playwright` to look at individual stills along the timeline to make sure they line"
+        " up ([[agent-eyes]]). Per the speaker, Fable 5.2 does this unprompted, but you can ask"
+        " for it explicitly. He also suggests bringing in a separate model, another Fable"
+        " instance or a different vendor's model, to review the work before it is handed over."
+        " For a simple JavaScript piece he calls that optional; at `Three.js` and especially"
+        " Blender he says the extra checks are worth it, because a mistake found after hours of"
+        " rendering is a much bigger loss.",
     ],
 
     "numbers": [
@@ -46,11 +61,13 @@ NOTE = {
     "analogy": None,
 
     "practice": [
-        "Collect reference videos or images for the look you want before prompting.",
-        "Ask for a storyboard first: one image per major beat, and nothing else yet.",
-        "Make your edits on the storyboard, then approve the build.",
-        "For 3D or long renders, ask for a gray-box preview before the final render.",
-        "Tell the agent to check individual frames in a browser while it builds.",
+        "Collect reference videos, images or styles before writing the first prompt.",
+        "Don't open with \"copy this but change X\"; ask for a storyboard first.",
+        "Ask for one still per major beat, and make your edits on those stills.",
+        "Approve the storyboard before letting the full build start.",
+        "For Blender or long renders, ask for a gray-box preview before the final render.",
+        "Tell the agent to check individual frames in the browser as it builds.",
+        "On 3D work, have a second model review the output before you see it.",
     ],
 
     "diagrams": [
@@ -75,6 +92,35 @@ NOTE = {
   <text x="191" y="20" text-anchor="middle" class="d-fix">edit 9 stills</text>
   <path d="M463 100 V140 H191 V100" fill="none" stroke="var(--interference)" stroke-width="2" stroke-dasharray="5 4"/>
   <text x="327" y="160" text-anchor="middle" class="d-label">edit after the render: redo 900 frames</text>
+</svg>''',
+        },
+        {
+            "title": "Previews scale with the build",
+            "caption": "Each level adds a check before the expensive step. Per the speaker;"
+                       " not a measured comparison.",
+            "svg": '''<svg viewBox="0 0 520 170" role="img"
+  aria-label="Three rows. JavaScript: storyboard, then build with frame checks. Three.js: storyboard, build with frame checks, second model review worth adding. Blender: storyboard, gray box preview, second model review, then hours of rendering.">
+  <text x="0" y="30" class="d-node">JavaScript</text>
+  <rect x="110" y="14" width="90" height="26" rx="4" fill="var(--surface-2)" stroke="var(--signal)"/>
+  <text x="155" y="32" text-anchor="middle" class="d-label">storyboard</text>
+  <rect x="210" y="14" width="100" height="26" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
+  <text x="260" y="32" text-anchor="middle" class="d-label">frame checks</text>
+  <text x="0" y="85" class="d-node">Three.js</text>
+  <rect x="110" y="69" width="90" height="26" rx="4" fill="var(--surface-2)" stroke="var(--signal)"/>
+  <text x="155" y="87" text-anchor="middle" class="d-label">storyboard</text>
+  <rect x="210" y="69" width="100" height="26" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
+  <text x="260" y="87" text-anchor="middle" class="d-label">frame checks</text>
+  <rect x="320" y="69" width="90" height="26" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
+  <text x="365" y="87" text-anchor="middle" class="d-label">2nd model</text>
+  <text x="0" y="140" class="d-node">Blender</text>
+  <rect x="110" y="124" width="90" height="26" rx="4" fill="var(--surface-2)" stroke="var(--signal)"/>
+  <text x="155" y="142" text-anchor="middle" class="d-label">storyboard</text>
+  <rect x="210" y="124" width="100" height="26" rx="4" fill="var(--surface-2)" stroke="var(--signal)"/>
+  <text x="260" y="142" text-anchor="middle" class="d-label">gray box</text>
+  <rect x="320" y="124" width="90" height="26" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
+  <text x="365" y="142" text-anchor="middle" class="d-label">2nd model</text>
+  <rect x="420" y="124" width="100" height="26" rx="4" fill="var(--interference)" opacity="0.35"/>
+  <text x="470" y="142" text-anchor="middle" class="d-label">hours of render</text>
 </svg>''',
         },
     ],
