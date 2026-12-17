@@ -123,7 +123,7 @@ CSS = """
    art.py. The tokens below are the calm half: paper, ink, and the two fixed diagram meanings.
    --tint is how the paper picks up the lesson's hue without any page repeating the mix. */
 :root{
-  --paper:#FFFFFF; --mix:7%; --ink:#15151C; --muted:#55555F;
+  --paper:#FFFFFF; --mix:1.5%; --ink:#15151C; --muted:#55555F;
   --signal:#1F45C4; --interference:#C2301A; --sand:#8A5200;
   --display:Bricolage,"Avenir Next Condensed","Helvetica Neue",Arial,sans-serif;
   --serif:Literata,"Iowan Old Style",Georgia,serif;
@@ -139,7 +139,7 @@ CSS = """
    because it's set after it and matches on attribute rather than system preference. */
 :root[data-theme="dark"]{--paper:#121217; --mix:9%; --ink:#F4F4F8; --muted:#B0B0BD;
   --signal:#8FB0FF; --interference:#FF9478; --sand:#FFCB57}
-:root[data-theme="light"]{--paper:#FFFFFF; --mix:7%; --ink:#15151C; --muted:#55555F;
+:root[data-theme="light"]{--paper:#FFFFFF; --mix:1.5%; --ink:#15151C; --muted:#55555F;
   --signal:#1F45C4; --interference:#C2301A; --sand:#8A5200}
 body{
   --void:color-mix(in oklab,var(--g) var(--mix),var(--paper));
@@ -331,7 +331,7 @@ html::-webkit-scrollbar{display:none}
   padding:calc(var(--u)*3.4) calc(var(--u)*4.5) 0}
 .k-figs figcaption{margin:0; max-width:none; display:grid; grid-template-columns:1fr 1fr; gap:calc(var(--u)*4); align-items:end;
   padding-bottom:calc(var(--u)*1.6); border-bottom:calc(var(--u)*.28) solid var(--g)}
-.k-figs figcaption b{font-size:calc(var(--u)*3.1); line-height:1.02; margin:0; text-wrap:balance}
+.k-figs figcaption b{font-size:calc(var(--u)*3.1); line-height:1.3; margin:0; text-wrap:balance}
 .k-figs figcaption span{font-size:calc(var(--u)*1.4); line-height:1.4; color:var(--ink)}
 .k-figs .plate{flex:1; min-height:0; border:0; padding:calc(var(--u)*2) 0 calc(var(--u)*.6); overflow:visible}
 .k-figs .plate svg{width:100%; height:100%; max-width:none; min-width:0}
