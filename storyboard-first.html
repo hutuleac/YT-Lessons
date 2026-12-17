@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<title>Change nine frames, not nine hundred</title>
+<meta name="description" content="When an agent builds animation from code, review a storyboard of stills before it renders anything. Every edit after that costs a full build.">
+<style>
+@font-face{font-family:Bricolage; src:url(assets/fonts/bricolage.woff2) format("woff2");
+  font-weight:400 800; font-stretch:75% 100%; font-display:swap}
+@font-face{font-family:Literata; src:url(assets/fonts/literata.woff2) format("woff2");
+  font-weight:400 700; font-display:swap}
+@font-face{font-family:Literata; src:url(assets/fonts/literata-italic.woff2) format("woff2");
+  font-weight:400 700; font-style:italic; font-display:swap}
+*,*::before,*::after{box-sizing:border-box}
+/* --g --on --a --b --c --onc are the lesson's colourway, set inline on <body> (or on a cover) by
+   art.py. The tokens below are the calm half: paper, ink, and the two fixed diagram meanings.
+   --tint is how the paper picks up the lesson's hue without any page repeating the mix. */
+:root{
+  --paper:#FFFFFF; --mix:7%; --ink:#15151C; --muted:#55555F;
+  --signal:#1F45C4; --interference:#C2301A; --sand:#8A5200;
+  --display:Bricolage,"Avenir Next Condensed","Helvetica Neue",Arial,sans-serif;
+  --serif:Literata,"Iowan Old Style",Georgia,serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  --measure:clamp(560px,44vw,820px);
+  --wide:clamp(680px,72vw,1360px);
+}
+@media (prefers-color-scheme:dark){
+  :root{--paper:#121217; --mix:9%; --ink:#F4F4F8; --muted:#B0B0BD;
+        --signal:#8FB0FF; --interference:#FF9478; --sand:#FFCB57}
+}
+/* Explicit override for the deck's D-key toggle: wins over the media query either way
+   because it's set after it and matches on attribute rather than system preference. */
+:root[data-theme="dark"]{--paper:#121217; --mix:9%; --ink:#F4F4F8; --muted:#B0B0BD;
+  --signal:#8FB0FF; --interference:#FF9478; --sand:#FFCB57}
+:root[data-theme="light"]{--paper:#FFFFFF; --mix:7%; --ink:#15151C; --muted:#55555F;
+  --signal:#1F45C4; --interference:#C2301A; --sand:#8A5200}
+body{
+  --void:color-mix(in oklab,var(--g) var(--mix),var(--paper));
+  --surface:var(--void);
+  --surface-2:color-mix(in oklab,var(--g) 9%,color-mix(in oklab,var(--ink) 5%,var(--paper)));
+  --line:color-mix(in oklab,var(--ink) 34%,var(--void));
+  margin:0; background:var(--void); color:var(--ink);
+  font-family:var(--serif); font-size:clamp(18px,.55vw + 14px,22px); line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+html{-webkit-text-size-adjust:100%}
+::selection{background:var(--g); color:var(--on)}
+.wrap{max-width:var(--measure); margin:0 auto; padding:0 22px}
+h1,h2,h3{font-family:var(--display); font-weight:800; font-stretch:82%; letter-spacing:-.022em;
+  line-height:1; margin:0; text-wrap:balance}
+p{margin:0 0 1.35em}
+a{color:inherit; text-underline-offset:.18em; text-decoration-thickness:.07em}
+a:focus-visible,button:focus-visible,.plate:focus-visible{outline:3px solid currentColor; outline-offset:4px}
+code{font-family:var(--mono); font-size:.84em; background:color-mix(in oklab,currentColor 11%,transparent);
+  padding:.08em .32em; border-radius:4px; overflow-wrap:anywhere}
+.art{display:block; width:100%; height:100%}
+
+/* ---- masthead: the cover ---- */
+.cover{background:var(--g); color:var(--on); display:grid; grid-template-columns:1.1fr .9fr; min-height:min(86vh,900px)}
+.cover>div{padding:clamp(28px,5vw,84px); display:flex; flex-direction:column; justify-content:center; gap:26px}
+.cover h1{font-size:clamp(40px,5.2vw,88px)}
+.cover p{margin:0; max-width:38em}
+.cover .standfirst{font-size:1.12em; line-height:1.5}
+.cover .audience{font-size:.88em}
+.home{display:inline-flex; align-items:center; gap:10px; font:700 17px/1 var(--display); text-decoration:none; margin-bottom:auto}
+.home img{display:block; width:30px; height:30px; border-radius:7px}
+.cover .meta{font:600 16px/1.3 var(--display); margin-top:auto}
+
+/* ---- progress rail ---- */
+.rail{position:fixed; left:0; top:0; bottom:0; width:6px; z-index:50}
+.rail i{display:block; width:100%; height:0; background:var(--g)}
+.rail.deep i{background:var(--interference)}
+.rail b{position:absolute; left:16px; font:600 13px/1 var(--display); color:var(--muted);
+  white-space:nowrap; transform:translateY(-50%); opacity:0; transition:opacity .2s}
+.rail.on b{opacity:1}
+@media (max-width:1100px){.rail{display:none}}
+
+/* ---- concept sections ---- */
+section{padding:clamp(64px,10vh,120px) 0 0}
+.bridge{font-size:1.1em; line-height:1.5; color:var(--muted); font-style:italic;
+  max-width:var(--measure); margin:clamp(64px,10vh,120px) auto 0; padding:0 22px}
+.bridge + section{padding-top:30px}
+.chead{margin-bottom:36px}
+.chead h2{font-size:clamp(34px,4.2vw,64px); margin-bottom:20px}
+.oneline{font-size:1.18em; line-height:1.45; margin:0 0 14px}
+.chain{font:500 16px/1.4 var(--display); color:var(--muted); margin:0}
+.chain a{color:var(--ink)}
+
+/* ---- numbers ---- */
+.figs{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:10px;
+  margin:44px auto; padding:0 22px; max-width:var(--wide)}
+.fig{background:var(--surface-2); padding:22px 22px 24px; border-radius:12px}
+.fig:first-child{background:var(--g); color:var(--on)}
+.fig b{display:block; font:800 clamp(30px,2.9vw,46px)/1 var(--display); font-stretch:80%; letter-spacing:-.02em}
+.fig i{display:block; font:700 16px/1.2 var(--display); margin-top:4px; font-style:normal}
+.fig i:empty{display:none}
+.fig span{display:block; font:500 16px/1.4 var(--display); margin-top:12px}
+
+/* ---- diagrams ---- */
+figure{margin:56px auto; max-width:var(--wide); padding:0 22px}
+figcaption{margin-bottom:20px; max-width:46em}
+figcaption b{display:block; font:800 clamp(22px,2vw,30px)/1.1 var(--display); font-stretch:84%; letter-spacing:-.015em; margin-bottom:8px}
+figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--muted)}
+.plate{border-top:3px solid var(--ink); border-bottom:1px solid var(--line); padding:34px 0 30px; overflow-x:auto}
+/* Below ~470px the diagrams would shrink until their labels overflow their own boxes, so they
+   scroll inside the plate instead. SVG text scales with the plate, so the cap is set high. */
+.plate svg{display:block; width:100%; min-width:420px; max-width:940px; margin:0 auto; height:auto; overflow:visible}
+/* A source chart is a citation, not a themed diagram: it keeps its own baked-in background. */
+.plate.photo{padding:0; border:0}
+.plate.photo img{display:block; width:100%; height:auto; border-radius:12px}
+.d-label{font:500 11px var(--display); fill:color-mix(in oklab,var(--ink) 82%,var(--void)); letter-spacing:.01em}
+.d-num{font:700 12px var(--display); fill:var(--sand)}
+.d-node{font:600 12.5px var(--display); fill:var(--ink)}
+.d-fix{font:700 12.5px var(--display); fill:var(--signal)}
+
+/* ---- analogy ---- */
+.analogy{background:var(--c); color:var(--onc); margin:64px 0; padding:clamp(44px,8vh,90px) 22px}
+.analogy>*{max-width:var(--wide); margin:0 auto; display:block}
+.analogy q{quotes:none; font:700 clamp(27px,3.3vw,52px)/1.12 var(--display); font-stretch:86%; letter-spacing:-.018em; text-wrap:balance}
+.analogy p{margin-top:24px; font-size:1em}
+
+/* ---- practice ---- */
+.do{max-width:var(--wide); margin:56px auto 0; padding:0 22px}
+.do>div{background:var(--g); color:var(--on); padding:clamp(26px,3.4vw,52px); border-radius:16px}
+.do h3{font-size:clamp(28px,2.8vw,42px); margin-bottom:24px}
+.do ul{margin:0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr)); gap:0 48px}
+.do li{font:500 18px/1.42 var(--display); padding:16px 0 16px 38px; position:relative;
+  border-top:1px solid color-mix(in oklab,var(--on) 40%,var(--g))}
+.tickbox{position:absolute; left:0; top:17px; width:22px; height:22px}
+
+/* ---- source ---- */
+.src{max-width:var(--wide); margin:26px auto 0; padding:0 22px; display:grid; gap:6px; justify-items:start}
+.src a{font:500 15px/1.4 var(--display); color:var(--muted)}
+.src a:hover{color:var(--ink)}
+
+/* ---- closing ---- */
+.close{background:var(--g); color:var(--on); margin-top:clamp(80px,12vh,140px); display:grid; grid-template-columns:.8fr 1.2fr}
+.close>div{padding:clamp(48px,8vw,120px) clamp(28px,5vw,84px)}
+.close h2{font-size:clamp(36px,4.6vw,76px); margin-bottom:24px}
+.close p{font-size:1.12em; max-width:36em; margin:0 0 30px}
+.close .art{max-height:640px}
+.go{display:inline-flex; align-items:center; gap:9px; font:700 17px/1 var(--display); text-decoration:none;
+  padding:14px 20px; border-radius:999px; border:2px solid currentColor; transition:background .2s,color .2s}
+.go svg{width:15px; height:15px}
+.go-read{background:var(--on); color:var(--g); border-color:var(--on)}
+.go-read:hover{background:transparent; color:var(--on)}
+.go-deck:hover{background:var(--on); color:var(--g)}
+.goes{display:flex; flex-wrap:wrap; gap:10px}
+@media (max-width:820px){
+  .cover,.close{grid-template-columns:1fr; min-height:0}
+  .cover .art{height:74vw; order:-1}
+  .close .art{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important; scroll-behavior:auto!important}}
+</style>
+</head>
+<body style="--g:#86C8FF;--on:#06182E;--a:#FF5B38;--b:#FFFFFF;--c:#0C2F66;--onc:#E2F1FF">
+<div class="rail" id="rail"><i></i></div>
+<header class="cover"><div><a class="home" href="index.html"><img src="assets/favicon.svg" alt="">Lessons</a>
+<h1>Change nine frames, not nine hundred</h1><p class="standfirst">When an agent builds animation from code, review a storyboard of stills before it renders anything. Every edit after that costs a full build.</p>
+<p class="audience"><strong>For you if:</strong> You are using an AI coding agent to make motion graphics or 3D renders.</p>
+<p class="meta">AI motion design, 1 concept</p>
+</div><svg class="art" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><path d="M200 200 H0 A200 200 0 0 1 200 0 Z" fill="var(--a)"/></g><g class="sh" style="--i:1"><path d="M200 200 V0 A200 200 0 0 1 400 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:2"><path d="M600 0 V200 A200 200 0 0 1 400 0 Z" fill="var(--b)"/></g><g class="sh" style="--i:3"><path d="M800 0 V200 A200 200 0 0 1 600 0 Z" fill="var(--a)"/></g><g class="sh" style="--i:4"><path d="M200 400 H0 A200 200 0 0 1 200 200 Z" fill="var(--b)"/></g><g class="sh" style="--i:5"><path d="M200 400 V200 A200 200 0 0 1 400 400 Z" fill="var(--a)"/></g><g class="sh" style="--i:6"><path d="M600 400 H400 A200 200 0 0 1 600 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:7"><path d="M800 400 H600 A200 200 0 0 1 800 200 Z" fill="var(--b)"/></g><g class="sh" style="--i:8"><path d="M200 600 H0 A200 200 0 0 1 200 400 Z" fill="var(--c)"/></g><g class="sh" style="--i:9"><path d="M400 400 V600 A200 200 0 0 1 200 400 Z" fill="var(--b)"/></g><g class="sh" style="--i:10"><path d="M600 400 V600 A200 200 0 0 1 400 400 Z" fill="var(--a)"/></g><g class="sh" style="--i:11"><path d="M800 600 H600 A200 200 0 0 1 800 400 Z" fill="var(--b)"/></g><g class="sh" style="--i:12"><path d="M200 800 H0 A200 200 0 0 1 200 600 Z" fill="var(--a)"/></g><g class="sh" style="--i:13"><path d="M200 600 H400 A200 200 0 0 1 200 800 Z" fill="var(--a)"/></g><g class="sh" style="--i:14"><path d="M400 800 V600 A200 200 0 0 1 600 800 Z" fill="var(--a)"/></g><g class="sh" style="--i:15"><path d="M800 800 H600 A200 200 0 0 1 800 600 Z" fill="var(--b)"/></g></svg></header>
+<main>
+<section id="storyboard-before-build">
+<div class="wrap"><div class="chead">
+<h2>Storyboard before you build</h2>
+<p class="oneline">Before an agent renders a whole animation, have it show you one still per major beat, because changing nine frames is cheap and changing nine hundred is not.</p>
+<p class="chain">Concept 1 of 1. Stands on its own.</p>
+</div></div>
+<div class="wrap">
+<p>Code-driven motion graphics are a stack of still images stitched together. Each frame is code that sets the colour of every pixel, and <code>FFmpeg</code> joins the frames into a video. So the whole piece is already split into stills, and a few of them are enough to show the plan.</p>
+<p>The usual mistake is to hand the agent a reference video and say "copy this, but change X, Y and Z." Then you wait 30 to 45 minutes for the build, find ten things you don't like, and send it round again, each round paying for the full render. A storyboard of six to twelve stills, one per major beat, catches most of those ten things while they are a few frames instead of a thousand. In the speaker's words, it is "a lot easier to change nine frames than 900." He is clear that it won't remove every error, only a lot of them.</p>
+<p>The step matters more as each build costs more. In plain JavaScript a bad render costs minutes. In <code>Three.js</code> it costs more, and in Blender a render can take hours, so there he adds a second preview: a gray-boxed version of the scene with no final materials, shown to you before the real render. During the build itself, the agent uses <a class="ref" href="ai-employee-setup.html#agent-eyes">Give the agent eyes</a>, opening individual stills in <code>Playwright</code> to check they line up, and on heavier work he suggests a second model reviewing the output too.</p>
+</div>
+<div class="figs">
+<div class="fig"><b>9</b><i> vs 900</i><span>frames to change at storyboard vs after the build</span></div>
+<div class="fig"><b>6–12</b><i></i><span>storyboard stills, one per major beat</span></div>
+<div class="fig"><b>30–45</b><i> min</i><span>waiting on each full build you then redo</span></div>
+</div>
+<figure><figcaption><b>Where a change is cheap</b><span>The same edit costs a few stills before approval and a full re-render after it. Illustrative, not measured.</span></figcaption><div class="plate"><svg viewBox="0 0 520 170" role="img"
+  aria-label="Workflow of four steps: references, storyboard, build with frame checks, deliverable. Edits made at the storyboard loop back over a few stills, which is cheap. Edits made after the deliverable loop back over the whole build, which is expensive.">
+  <rect x="0" y="60" width="110" height="40" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
+  <text x="55" y="85" text-anchor="middle" class="d-node">References</text>
+  <rect x="136" y="60" width="110" height="40" rx="4" fill="var(--surface-2)" stroke="var(--signal)"/>
+  <text x="191" y="85" text-anchor="middle" class="d-node">Storyboard</text>
+  <rect x="272" y="60" width="110" height="40" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
+  <text x="327" y="85" text-anchor="middle" class="d-node">Build + checks</text>
+  <rect x="408" y="60" width="110" height="40" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
+  <text x="463" y="85" text-anchor="middle" class="d-node">Deliverable</text>
+  <line x1="110" y1="80" x2="136" y2="80" stroke="var(--muted)"/>
+  <line x1="246" y1="80" x2="272" y2="80" stroke="var(--muted)"/>
+  <line x1="382" y1="80" x2="408" y2="80" stroke="var(--muted)"/>
+  <path d="M171 60 V30 H211 V60" fill="none" stroke="var(--signal)" stroke-width="2"/>
+  <text x="191" y="20" text-anchor="middle" class="d-fix">edit 9 stills</text>
+  <path d="M463 100 V140 H191 V100" fill="none" stroke="var(--interference)" stroke-width="2" stroke-dasharray="5 4"/>
+  <text x="327" y="160" text-anchor="middle" class="d-label">edit after the render: redo 900 frames</text>
+</svg></div></figure>
+<div class="do"><div><h3>What to do</h3><ul>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Collect reference videos or images for the look you want before prompting.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Ask for a storyboard first: one image per major beat, and nothing else yet.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Make your edits on the storyboard, then approve the build.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>For 3D or long renders, ask for a gray-box preview before the final render.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Tell the agent to check individual frames in a browser while it builds.</li>
+</ul></div></div>
+<div class="src"><a href="https://www.youtube.com/watch?v=uoRNXp77Vwc" target="_blank" rel="noopener">Chase AI &middot; Give Me 13 Minutes, I'll Make You Disgustingly Good at Motion Design &middot; 12:57 &#8599;</a></div>
+</section>
+<div class="close"><svg class="art" viewBox="380 360 420 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><path d="M200 200 H0 A200 200 0 0 1 200 0 Z" fill="var(--a)"/></g><g class="sh" style="--i:1"><path d="M200 200 V0 A200 200 0 0 1 400 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:2"><path d="M600 0 V200 A200 200 0 0 1 400 0 Z" fill="var(--b)"/></g><g class="sh" style="--i:3"><path d="M800 0 V200 A200 200 0 0 1 600 0 Z" fill="var(--a)"/></g><g class="sh" style="--i:4"><path d="M200 400 H0 A200 200 0 0 1 200 200 Z" fill="var(--b)"/></g><g class="sh" style="--i:5"><path d="M200 400 V200 A200 200 0 0 1 400 400 Z" fill="var(--a)"/></g><g class="sh" style="--i:6"><path d="M600 400 H400 A200 200 0 0 1 600 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:7"><path d="M800 400 H600 A200 200 0 0 1 800 200 Z" fill="var(--b)"/></g><g class="sh" style="--i:8"><path d="M200 600 H0 A200 200 0 0 1 200 400 Z" fill="var(--c)"/></g><g class="sh" style="--i:9"><path d="M400 400 V600 A200 200 0 0 1 200 400 Z" fill="var(--b)"/></g><g class="sh" style="--i:10"><path d="M600 400 V600 A200 200 0 0 1 400 400 Z" fill="var(--a)"/></g><g class="sh" style="--i:11"><path d="M800 600 H600 A200 200 0 0 1 800 400 Z" fill="var(--b)"/></g><g class="sh" style="--i:12"><path d="M200 800 H0 A200 200 0 0 1 200 600 Z" fill="var(--a)"/></g><g class="sh" style="--i:13"><path d="M200 600 H400 A200 200 0 0 1 200 800 Z" fill="var(--a)"/></g><g class="sh" style="--i:14"><path d="M400 800 V600 A200 200 0 0 1 600 800 Z" fill="var(--a)"/></g><g class="sh" style="--i:15"><path d="M800 800 H600 A200 200 0 0 1 800 600 Z" fill="var(--b)"/></g></svg><div><h2>Steer early, render once</h2><p>References first, a storyboard of the major beats second, and the build only after you approve it, with the agent checking its own frames as it goes.</p><div class="goes"><a class="go go-read" href="storyboard-first-deck.html">Present it <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2 14 8 3.5 14z" fill="currentColor"/></svg></a><a class="go go-deck" href="index.html">All lessons <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a></div></div></div>
+</main>
+<script>
+(function(){
+  var r=document.getElementById('rail'),f=r.firstElementChild,t=r.lastElementChild;
+  function u(){
+    var h=document.documentElement,
+        m=(h.scrollHeight-h.clientHeight)||1,
+        p=Math.min(1,Math.max(0,(h.scrollTop||document.body.scrollTop)/m));
+    f.style.height=(p*100)+'%';
+    if(t!==f){
+      t.style.top=(4+p*92)+'%';
+      t.textContent=p<0.72?'smart zone':'dumb zone';
+      r.classList.toggle('deep',p>=0.72);
+    }
+    r.classList.toggle('on',p>0.02);
+  }
+  addEventListener('scroll',u,{passive:true}); addEventListener('resize',u); u();
+})();
+</script>
+<script>
+(function(){
+  function u(){
+    Array.prototype.forEach.call(document.querySelectorAll('.plate'),function(p){
+      if(p.scrollWidth>p.clientWidth+1){
+        p.setAttribute('tabindex','0'); p.setAttribute('role','group');
+        p.setAttribute('aria-label','Diagram, scrolls sideways');
+      } else ['tabindex','role','aria-label'].forEach(function(a){ p.removeAttribute(a) });
+    });
+  }
+  addEventListener('resize',u); addEventListener('load',u); u();
+})();
+</script>
+</body>
+</html>
