@@ -42,6 +42,16 @@ NOTE = {
         " illustrative. The speaker ran one small bug-fixing job five times with a 25-word file"
         " and five times with the junk file. Every run passed. The junk file cost about 13% more"
         " at the median, but the ranges overlapped, so five runs each can't confirm a difference.",
+
+        "The commands, per Anthropic's post: `/doctor prompt-audit` in Claude Code,"
+        " `/claude-api prompt-audit` for a custom harness's prompts, and `/claude-api"
+        " harness-audit` for the harness code itself. (Cristian Ionesi's video calls the last"
+        " one a \"doctor harness audit\".) His routine adds practical steps the post doesn't list:"
+        " update Claude Code first so the audit knows the latest rules, run it on a stronger"
+        " model, then read the proposed plan, comment on it, and keep any rule you deliberately"
+        " want before letting it apply the changes. The post's own advice is to run evals before"
+        " and after, comparing score and cost. Both agree it is a repeat job: new models arrive"
+        " roughly monthly, so the audit belongs to every model switch.",
     ],
 
     "numbers": [
@@ -65,6 +75,9 @@ NOTE = {
         "Keep anything that stops damage: permissions, secrets, destructive steps, tests.",
         "Remove a rule, run a real task, and restore it if the failure returns.",
         "Audit again when you switch models.",
+        "Update Claude Code before auditing, and run the audit on a stronger model.",
+        "Comment on the proposed plan and protect rules you want to keep before applying it.",
+        "Use `/claude-api harness-audit` for harness code, not only prompts.",
     ],
 
     "diagrams": [
@@ -110,6 +123,12 @@ NOTE = {
             "channel": "Anthropic",
             "title": "Unhobbling Agent Harnesses",
             "duration": "article",
+        },
+        {
+            "url": "https://www.youtube.com/watch?v=pSnHszOAD3s",
+            "channel": "Cristian Ionesi | Agenți AI",
+            "title": "Anthropic Ne-au Dat Noile Reguli Claude în 2027",
+            "duration": "14:44",
         },
     ],
 }

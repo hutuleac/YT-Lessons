@@ -41,6 +41,13 @@ NOTE = {
         " — that you'll eventually set the done criteria and the loop will simply run until"
         " they're validated. The judge-sees-only-the-transcript constraint is the part to check"
         " again before relying on it.",
+
+        "Anthropic's post on unhobbling harnesses points to `/goal` as the replacement for"
+        " scattered verification rules: drop \"double-check\" steps and intermediate reviews, and"
+        " do one final completion check against clear criteria. Cristian Ionesi's example goal,"
+        " \"all my offers on the website for Christmas with the related discounts\", shows the"
+        " swap, though by this note's own rule it still needs the proof spelled out before the"
+        " judge can confirm it.",
     ],
 
     "numbers": [
@@ -57,6 +64,7 @@ NOTE = {
         "Point the goal at the check you already wrote, not at a description of being done.",
         "Example: /goal check_report passes and you show me the output; the template is"
         " unchanged; stop after 15 turns.",
+        "Replace \"double-check\" rules with one /goal whose completion check you can see.",
     ],
 
     "diagrams": [
@@ -104,4 +112,18 @@ NOTE = {
         "title": "How the Top 1% Use Claude Code Differently",
         "duration": "18:09",
     },
+    "also": [
+        {
+            "url": "https://www.youtube.com/watch?v=pSnHszOAD3s",
+            "channel": "Cristian Ionesi | Agenți AI",
+            "title": "Anthropic Ne-au Dat Noile Reguli Claude în 2027",
+            "duration": "14:44",
+        },
+        {
+            "url": "https://claude.dev/blog/unhobbling-agent-harnesses/",
+            "channel": "Anthropic",
+            "title": "Unhobbling Agent Harnesses",
+            "duration": "article",
+        },
+    ],
 }

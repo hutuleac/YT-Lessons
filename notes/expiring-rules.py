@@ -39,6 +39,14 @@ NOTE = {
         "The argument has a limit, and it is in the analogy: the bumpers you need depend on the"
         " bowler. A rule that is dead weight on the largest model can still be doing real work on"
         " a smaller one, so \"expired\" is always a claim about a rule *and* a model.",
+
+        "Cristian Ionesi's Romanian walkthrough of the same post adds a caution the post itself"
+        " doesn't state: newer models do best with fewer rules, but not with none, and you"
+        " should give them what a very capable employee would need, the goal and some loose"
+        " guidelines. That reading is his. The post's own chart plots performance against"
+        " harness structure and only shows a newer model peaking higher at less structure. His"
+        " summary also garbles two details: Claude Code removed over 80% of its *system prompt*,"
+        " not \"80 instructions\", and the Fermat platform it replaced was Prove2Me.",
     ],
 
     "numbers": [
@@ -64,6 +72,7 @@ NOTE = {
         "State the goal and the reason. Leave the steps to the model.",
         "When you add a corrective rule, record the failure and the model beside it.",
         "Don't strip rules for a smaller model because a larger one no longer needs them.",
+        "Cut to what a capable employee would need, not to zero.",
     ],
 
     "diagrams": [
@@ -102,6 +111,12 @@ NOTE = {
             "channel": "Anthropic",
             "title": "Unhobbling Agent Harnesses",
             "duration": "article",
+        },
+        {
+            "url": "https://www.youtube.com/watch?v=pSnHszOAD3s",
+            "channel": "Cristian Ionesi | Agenți AI",
+            "title": "Anthropic Ne-au Dat Noile Reguli Claude în 2027",
+            "duration": "14:44",
         },
     ],
 }

@@ -14,6 +14,7 @@ LESSON = {
         "forced-delegation",
         "visible-limits",
         "prompt-audit",
+        "scoped-rules",
     ],
 
     "bridges": {
@@ -24,12 +25,14 @@ LESSON = {
         "prompt-audit": "Expired patches, forced methods, false limits: all three look like"
                         " sensible lines when you read them. Finding them takes a different"
                         " question.",
+        "scoped-rules": "The audit leaves the rules that still earn their place. Each of those"
+                        " needs a place it applies and a reason.",
     },
 
     "closing": {
         "title": "The bumpers depend on the bowler",
         "body": "Give Claude the goal and the reason, one real check on the finished work, and"
-                " true limits. Keep the lines that stop damage. Everything else has to name the"
+                " true limits. Keep the lines that stop damage, and tell Claude where and why each applies. Everything else has to name the"
                 " failure it prevents on the model you run today, and answer again when that"
                 " model changes.",
     },

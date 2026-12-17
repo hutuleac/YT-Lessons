@@ -30,6 +30,13 @@ NOTE = {
         " into independent pieces, where no piece needs re-reading by the parent. Work the agent"
         " could finish with a handful of tool calls is below that line. This doesn't contradict"
         " [[single-job-agents]]: there the stages are distinct jobs. Here one job is done twice.",
+
+        "Cristian Ionesi offers a middle path between mandatory and silent: tell Claude to use"
+        " sub-agents *as needed*, which nudges it towards delegating without forcing it. He also"
+        " asks for sub-agents on a slightly smaller model than the parent, because by default it"
+        " may launch them at the same level and spend more than the job needs. Both are his own"
+        " practice, not findings from Anthropic's post, whose advice is to tell Claude when"
+        " delegation is worthwhile and to avoid making it mandatory.",
     ],
 
     "numbers": [
@@ -46,6 +53,8 @@ NOTE = {
         "Write the condition instead: big jobs that split into independent pieces.",
         "Name the exception: anything a handful of tool calls can finish stays put.",
         "Check a transcript for the same lookup in both the sub-agent and the parent.",
+        "Say \"use sub-agents as needed\" rather than \"always\" or nothing (speaker's practice).",
+        "Ask for sub-agents on a smaller model than the parent (speaker's practice).",
     ],
 
     "diagrams": [
@@ -93,6 +102,12 @@ NOTE = {
             "channel": "Anthropic",
             "title": "Unhobbling Agent Harnesses",
             "duration": "article",
+        },
+        {
+            "url": "https://www.youtube.com/watch?v=pSnHszOAD3s",
+            "channel": "Cristian Ionesi | Agenți AI",
+            "title": "Anthropic Ne-au Dat Noile Reguli Claude în 2027",
+            "duration": "14:44",
         },
     ],
 }

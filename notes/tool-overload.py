@@ -30,6 +30,15 @@ NOTE = {
 
         "MCP servers make this easy to do by accident: each one you connect can bring a dozen"
         " tools with it, and nothing in the setup flags that you are spending context.",
+
+        "Anthropic's post on unhobbling harnesses makes a second case against piles of tools:"
+        " not only do they cost context, but narrow, overlapping tools box the model in. Its"
+        " advice is to give Claude \"general tools with simple interfaces (e.g., shell or SQL)\""
+        " and to avoid overlapping single-purpose ones, while keeping narrow tools \"that enforce"
+        " a boundary\" or that testing shows are useful. In its Fermat's Last Theorem example a"
+        " messaging tool was replaced by a shared SQL database that the agents organised"
+        " themselves. Cristian Ionesi's summary adds that with a terminal Claude can write"
+        " whatever helper it needs; that part is his gloss, not the post's.",
     ],
 
     "numbers": [
@@ -43,6 +52,8 @@ NOTE = {
         "Keep only the tools a task actually needs in the system prompt.",
         "Disable unused MCP tools — VS Code and Cursor both let you toggle them per tool, not just per server.",
         "Audit after connecting a new MCP server: assume it added more than you think.",
+        "Prefer one general tool (shell, SQL) over many overlapping single-purpose ones.",
+        "Keep a narrow tool only when it enforces a boundary or tests show it helps.",
     ],
 
     "diagrams": [
@@ -74,4 +85,18 @@ NOTE = {
         "title": "Stop giving your LLM more tools",
         "duration": "1:12",
     },
+    "also": [
+        {
+            "url": "https://www.youtube.com/watch?v=pSnHszOAD3s",
+            "channel": "Cristian Ionesi | Agenți AI",
+            "title": "Anthropic Ne-au Dat Noile Reguli Claude în 2027",
+            "duration": "14:44",
+        },
+        {
+            "url": "https://claude.dev/blog/unhobbling-agent-harnesses/",
+            "channel": "Anthropic",
+            "title": "Unhobbling Agent Harnesses",
+            "duration": "article",
+        },
+    ],
 }

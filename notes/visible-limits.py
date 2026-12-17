@@ -36,6 +36,16 @@ NOTE = {
         "The speaker adds that a limit can mislead upward too, with Fable 5.2 overspending when"
         " told its budget is large. We couldn't find that in Anthropic's post, so treat it as the"
         " speaker's claim.",
+
+        "Anthropic's post frames the fix as showing Claude \"the real time and token limits it"
+        " should plan around\" and saying \"whether to finish quickly or use the resources"
+        " available\". A time budget lets Claude pace itself and keep more sub-agents working in"
+        " parallel. Cristian Ionesi's examples show the two directions: \"edit these videos in 20"
+        " minutes\" should push it to split the work across helpers, while \"I have two hours, I"
+        " want it complete\" lets it go deeper one piece at a time. He warns about both failure"
+        " modes: a budget set too small makes it stop halfway, and a limit you hide can make it"
+        " cut the work short on its own guess. The post's version of the second is that Claude"
+        " \"can't plan around a limit it can't see.\"",
     ],
 
     "numbers": [
@@ -55,6 +65,8 @@ NOTE = {
         "Cut \"be extra careful\" and \"this is critical\". Name the specific risk instead.",
         "Raise the effort setting when you want more thinking.",
         "If an agent quits early, look for a countdown in its tool results first.",
+        "Tell Claude the deadline, and whether you want speed or completeness.",
+        "Don't set a budget smaller than the job; it will stop halfway.",
     ],
 
     "diagrams": [
@@ -98,6 +110,12 @@ NOTE = {
             "channel": "Anthropic",
             "title": "Unhobbling Agent Harnesses",
             "duration": "article",
+        },
+        {
+            "url": "https://www.youtube.com/watch?v=pSnHszOAD3s",
+            "channel": "Cristian Ionesi | Agenți AI",
+            "title": "Anthropic Ne-au Dat Noile Reguli Claude în 2027",
+            "duration": "14:44",
         },
     ],
 }
