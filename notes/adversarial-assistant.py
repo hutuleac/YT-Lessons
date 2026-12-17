@@ -24,6 +24,11 @@ NOTE = {
         " and where the argument is weak. On top of that: ask for three arguments against a"
         " proposal, ask for extra research on red flags and black swans, and spend tokens freely"
         " on research agents, since models are thrifty by default.",
+
+        "A second speaker, in a Genius Network talk, adds a test for the answer itself:"
+        " *true intuition uplifts quietly; false intuition flatters loudly*. An answer that feeds"
+        " your ego, or contradicts what you already know to be true, deserves more doubt, not"
+        " less. He gives no evidence for the rule; it is a heuristic for spotting the yes-man.",
     ],
     "numbers": [],
     "analogy": None,
@@ -32,6 +37,7 @@ NOTE = {
         "For any proposal ask for three reasons it is wrong or irrelevant.",
         "Run a second pass for red flags and black swans; allow it extra tokens.",
         "Push back on the answer yourself before acting on it.",
+        "Close with: what should I have asked you? What am I missing? What are my blind spots?",
     ],
     "diagrams": [],
 
@@ -41,4 +47,12 @@ NOTE = {
         "title": "Harvard AI Professor: The People Most at Risk From AI Aren’t Who You Think",
         "duration": "51:35",
     },
+    "also": [
+        {
+            "url": "https://www.youtube.com/watch?v=sfXuNNY_smE",
+            "channel": "Genius Network Highlights",
+            "title": "If I Had 10 Minutes With Your AI Prompts, Here's What I'd",
+            "duration": "10:23",
+        },
+    ],
 }
