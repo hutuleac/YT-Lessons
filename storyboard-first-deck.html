@@ -132,9 +132,12 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
 .tickbox{position:absolute; left:0; top:17px; width:22px; height:22px}
 
 /* ---- source ---- */
-.src{max-width:var(--wide); margin:26px auto 0; padding:0 22px; display:grid; gap:6px; justify-items:start}
-.src a{font:500 15px/1.4 var(--display); color:var(--muted)}
-.src a:hover{color:var(--ink)}
+.src{max-width:var(--wide); margin:20px auto 0; padding:0 22px; display:flex; flex-wrap:wrap; gap:2px 0;
+  font:500 12.5px/1.5 var(--display); color:var(--muted)}
+.src::before{content:"Sources"; font-weight:700; margin-right:8px}
+.src a{color:inherit; text-decoration:none}
+.src a:not(:last-child)::after{content:"·"; margin:0 8px}
+.src a:hover{color:var(--ink); text-decoration:underline}
 
 /* ---- closing ---- */
 .close{background:var(--g); color:var(--on); margin-top:clamp(80px,12vh,140px); display:grid; grid-template-columns:.8fr 1.2fr}
@@ -198,7 +201,8 @@ html::-webkit-scrollbar{display:none}
   min-width:calc(var(--u)*9); height:calc(var(--u)*9); display:grid; place-items:center; border-radius:50%;
   background:var(--on); color:var(--g); font:800 calc(var(--u)*5.2)/1 var(--display); font-stretch:80%}
 /* Credit, not content: a faint footnote pinned under the chapter's words. */
-.slide .src{position:absolute; left:calc(38cqw + var(--u)*5); right:calc(var(--u)*4.5); bottom:calc(var(--u)*4.8);
+.slide .src::before,.slide .src a::after{content:none}
+.slide .src{display:grid; position:absolute; left:calc(38cqw + var(--u)*5); right:calc(var(--u)*4.5); bottom:calc(var(--u)*4.8);
   max-width:none; margin:0; padding:0; gap:calc(var(--u)*.2)}
 .slide .src a{font-size:calc(var(--u)*.85); color:inherit; text-decoration:none; display:block; max-width:100%;
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
