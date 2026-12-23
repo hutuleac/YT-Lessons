@@ -57,6 +57,8 @@ NOTE = {
         "Anthropic has since put a number on the first point: forcing Opus 5.5 to re-check an"
         " order after every refund or escalation raised cost per ticket about 23% with no"
         " performance gain ([[expiring-rules]]).",
+
+        "A stricter kind of check is a proof. Cherny says formal methods and type systems can state that something must always, or must never, happen and verify it deterministically, and that Claude is good at writing those proofs (Lean, for one) where he is not. He also expects this scaffolding to stop being needed once models write code well enough, with no date for that.",
     ],
 
     "numbers": [
@@ -77,6 +79,7 @@ NOTE = {
         " graded against.",
         "Don't write \"double-check your work\" — give it criteria it can pass or fail.",
         "Check in the tooling — an MCP server or script in the repo — so the loop is shared.",
+        "For a must-never-happen rule, ask for a proof or a type that enforces it.",
     ],
 
     "diagrams": [
@@ -119,6 +122,8 @@ NOTE = {
     },
 
     "also": [
+        {'url': 'https://www.youtube.com/watch?v=r4QuwMhPzg4', 'channel': 'Lex Clips', 'title': 'How Claude Code works | Anthropic Engineering Team and Lex', 'duration': '20:22'},
+        {'url': 'https://lexfridman.com/boris-cherny-katelyn-lesse-transcript', 'channel': 'Lex Fridman', 'title': 'Boris Cherny and Katelyn Lesse — full transcript', 'duration': 'article'},
         {
             "url": "https://www.youtube.com/watch?v=J9NQTYUP6k0",
             "channel": "Simon Scrapes",

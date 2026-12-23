@@ -8,10 +8,11 @@ NOTE = {
     "related": ["docs-drift", "dumb-zone"],
 
     "skeleton": [
-        "Turn auto-memory off and delete what the agent saved itself.",
+        "Pocock: turn auto-memory off and delete what it saved.",
         "It is too eager: a one-off preference leaks into every later conversation.",
         "Stateless means a consistent base, so behaviour is predictable.",
         "Write preferences yourself, in a file you control.",
+        "Anthropic calls its memory pretty good, not perfect.",
     ],
 
     "mechanism": [
@@ -31,6 +32,8 @@ NOTE = {
         "The alternative is not to have no preferences — it is to write them down deliberately."
         " Edit your CLAUDE.md, add a doc in the repo. You stay in control of the steering, and the"
         " preference exists because you decided it should, not because the agent inferred it.",
+
+        "Boris Cherny, who leads Claude Code, confirms the failure from the inside. Early versions were given a read tool and a write tool and told to remember what mattered. Asked to turn one blue button red, Claude saved that the button should always be red: it could not tell what generalises and what does not. Fixing that took years of work, mostly model training plus a little tool design, and memory is now plain text files the model writes and searches. In late 2026 he calls it pretty good, not perfect. So Pocock's switch-it-off advice is a trade of convenience for predictability, and the case for it is weaker than when the failure was routine. If you leave memory on, read what it saved.",
     ],
 
     "numbers": [],
@@ -42,7 +45,8 @@ NOTE = {
     },
 
     "practice": [
-        "Turn auto-memory off in settings and clear what has already accumulated.",
+        "For a consistent base, turn auto-memory off and clear what has accumulated.",
+        "If you keep it on, read the saved memories and delete one-off preferences.",
         "Put durable preferences in CLAUDE.md or a repo doc — deliberately, by hand.",
         "Treat a stateless agent as the feature: a consistent base is what makes results comparable.",
         "If behaviour drifts between sessions, look at saved memory before blaming the model.",
@@ -96,6 +100,11 @@ NOTE = {
   <text x="0" y="234" class="d-label">a preference about one feature, saved once, now shapes every conversation after it</text>
 </svg>''',
         },
+    ],
+
+    "also": [
+        {'url': 'https://www.youtube.com/watch?v=r4QuwMhPzg4', 'channel': 'Lex Clips', 'title': 'How Claude Code works | Anthropic Engineering Team and Lex', 'duration': '20:22'},
+        {'url': 'https://lexfridman.com/boris-cherny-katelyn-lesse-transcript', 'channel': 'Lex Fridman', 'title': 'Boris Cherny and Katelyn Lesse — full transcript', 'duration': 'article'},
     ],
 
     "source": {

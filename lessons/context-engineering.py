@@ -53,8 +53,8 @@ LESSON = {
     "closing": {
         "title": "The whole lesson in one move",
         "body": "There is one resource, it degrades as it fills, and almost every fix is the same"
-                " fix: put less in the window. Fewer tools, fewer shipped features, no saved"
-                " memories, thinner docs, smaller tasks, fresh sessions. Audit what is in the"
+                " fix: put less in the window. Fewer tools, fewer shipped features, no stray"
+                " saved memories, thinner docs, smaller tasks, fresh sessions. Audit what is in the"
                 " request once — a proxy, a settings page, a MEMORY.md — and you will usually"
                 " find more to delete than to tune. The threshold moves as models improve; the"
                 " mechanism doesn't.",

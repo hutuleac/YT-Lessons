@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<title>Build less around the model, and build it well — deck</title>
+<meta name="description" content="Anthropic&#x27;s Claude Code and platform leads on what surrounds a model: what to delete, what to add, and where to stay strict.">
+<style>
+@font-face{font-family:Bricolage; src:url(assets/fonts/bricolage.woff2) format("woff2");
+  font-weight:400 800; font-stretch:75% 100%; font-display:swap}
+@font-face{font-family:Literata; src:url(assets/fonts/literata.woff2) format("woff2");
+  font-weight:400 700; font-display:swap}
+@font-face{font-family:Literata; src:url(assets/fonts/literata-italic.woff2) format("woff2");
+  font-weight:400 700; font-style:italic; font-display:swap}
+*,*::before,*::after{box-sizing:border-box}
+/* --g --on --a --b --c --onc are the lesson's colourway, set inline on <body> (or on a cover) by
+   art.py. The tokens below are the calm half: paper, ink, and the two fixed diagram meanings.
+   --tint is how the paper picks up the lesson's hue without any page repeating the mix. */
+:root{
+  --paper:#FFFFFF; --mix:1.5%; --ink:#15151C; --muted:#55555F;
+  --signal:#1F45C4; --interference:#C2301A; --sand:#8A5200;
+  --display:Bricolage,"Avenir Next Condensed","Helvetica Neue",Arial,sans-serif;
+  --serif:Literata,"Iowan Old Style",Georgia,serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  --measure:clamp(560px,44vw,820px);
+  --wide:clamp(680px,72vw,1360px);
+}
+@media (prefers-color-scheme:dark){
+  :root{--paper:#121217; --mix:9%; --ink:#F4F4F8; --muted:#B0B0BD;
+        --signal:#8FB0FF; --interference:#FF9478; --sand:#FFCB57}
+}
+/* Explicit override for the deck's D-key toggle: wins over the media query either way
+   because it's set after it and matches on attribute rather than system preference. */
+:root[data-theme="dark"]{--paper:#121217; --mix:9%; --ink:#F4F4F8; --muted:#B0B0BD;
+  --signal:#8FB0FF; --interference:#FF9478; --sand:#FFCB57}
+:root[data-theme="light"]{--paper:#FFFFFF; --mix:1.5%; --ink:#15151C; --muted:#55555F;
+  --signal:#1F45C4; --interference:#C2301A; --sand:#8A5200}
+body{
+  --void:color-mix(in oklab,var(--g) var(--mix),var(--paper));
+  --surface:var(--void);
+  --surface-2:color-mix(in oklab,var(--g) 9%,color-mix(in oklab,var(--ink) 5%,var(--paper)));
+  --line:color-mix(in oklab,var(--ink) 34%,var(--void));
+  margin:0; background:var(--void); color:var(--ink);
+  font-family:var(--serif); font-size:clamp(18px,.55vw + 14px,22px); line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+html{-webkit-text-size-adjust:100%}
+::selection{background:var(--g); color:var(--on)}
+.wrap{max-width:var(--measure); margin:0 auto; padding:0 22px}
+h1,h2,h3{font-family:var(--display); font-weight:800; font-stretch:82%; letter-spacing:-.022em;
+  line-height:1; margin:0; text-wrap:balance}
+p{margin:0 0 1.35em}
+a{color:inherit; text-underline-offset:.18em; text-decoration-thickness:.07em}
+a:focus-visible,button:focus-visible,.plate:focus-visible{outline:3px solid currentColor; outline-offset:4px}
+code{font-family:var(--mono); font-size:.84em; background:color-mix(in oklab,currentColor 11%,transparent);
+  padding:.08em .32em; border-radius:4px; overflow-wrap:anywhere}
+.art{display:block; width:100%; height:100%}
+
+/* ---- masthead: the cover ---- */
+.cover{background:var(--g); color:var(--on); display:grid; grid-template-columns:1.1fr .9fr; min-height:min(86vh,900px)}
+.cover>div{padding:clamp(28px,5vw,84px); display:flex; flex-direction:column; justify-content:center; gap:26px}
+.cover h1{font-size:clamp(40px,5.2vw,88px)}
+.cover p{margin:0; max-width:38em}
+.cover .standfirst{font-size:1.12em; line-height:1.5}
+.cover .audience{font-size:.88em}
+.home{display:inline-flex; align-items:center; gap:10px; font:700 17px/1 var(--display); text-decoration:none; margin-bottom:auto}
+.home img{display:block; width:30px; height:30px; border-radius:7px}
+.cover .meta{font:600 16px/1.3 var(--display); margin-top:auto}
+
+/* ---- progress rail ---- */
+.rail{position:fixed; left:0; top:0; bottom:0; width:6px; z-index:50}
+.rail i{display:block; width:100%; height:0; background:var(--g)}
+.rail.deep i{background:var(--interference)}
+.rail b{position:absolute; left:16px; font:600 13px/1 var(--display); color:var(--muted);
+  white-space:nowrap; transform:translateY(-50%); opacity:0; transition:opacity .2s}
+.rail.on b{opacity:1}
+@media (max-width:1100px){.rail{display:none}}
+
+/* ---- concept sections ---- */
+section{padding:clamp(64px,10vh,120px) 0 0}
+.bridge{font-size:1.1em; line-height:1.5; color:var(--muted); font-style:italic;
+  max-width:var(--measure); margin:clamp(64px,10vh,120px) auto 0; padding:0 22px}
+.bridge + section{padding-top:30px}
+.chead{margin-bottom:36px}
+.chead h2{font-size:clamp(34px,4.2vw,64px); margin-bottom:20px}
+.oneline{font-size:1.18em; line-height:1.45; margin:0 0 14px}
+.chain{font:500 16px/1.4 var(--display); color:var(--muted); margin:0}
+.chain a{color:var(--ink)}
+
+/* ---- numbers ---- */
+.figs{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:10px;
+  margin:44px auto; padding:0 22px; max-width:var(--wide)}
+.fig{background:var(--surface-2); padding:22px 22px 24px; border-radius:12px}
+.fig:first-child{background:var(--g); color:var(--on)}
+.fig b{display:block; font:800 clamp(30px,2.9vw,46px)/1 var(--display); font-stretch:80%; letter-spacing:-.02em}
+.fig i{display:block; font:700 16px/1.2 var(--display); margin-top:4px; font-style:normal}
+.fig i:empty{display:none}
+.fig span{display:block; font:500 16px/1.4 var(--display); margin-top:12px}
+
+/* ---- diagrams ---- */
+figure{margin:56px auto; max-width:var(--wide); padding:0 22px}
+figcaption{margin-bottom:20px; max-width:46em}
+figcaption b{display:block; font:800 clamp(22px,2vw,30px)/1.1 var(--display); font-stretch:84%; letter-spacing:-.015em; margin-bottom:8px}
+figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--muted)}
+.plate{border-top:3px solid var(--ink); border-bottom:1px solid var(--line); padding:34px 0 30px; overflow-x:auto}
+/* Below ~470px the diagrams would shrink until their labels overflow their own boxes, so they
+   scroll inside the plate instead. SVG text scales with the plate, so the cap is set high. */
+.plate svg{display:block; width:100%; min-width:420px; max-width:940px; margin:0 auto; height:auto; overflow:visible}
+/* A source chart is a citation, not a themed diagram: it keeps its own baked-in background. */
+.plate.photo{padding:0; border:0}
+.plate.photo img{display:block; width:100%; height:auto; border-radius:12px}
+.d-label{font:500 11px var(--display); fill:color-mix(in oklab,var(--ink) 82%,var(--void)); letter-spacing:.01em}
+.d-num{font:700 12px var(--display); fill:var(--sand)}
+.d-node{font:600 12.5px var(--display); fill:var(--ink)}
+.d-fix{font:700 12.5px var(--display); fill:var(--signal)}
+
+/* ---- analogy ---- */
+.analogy{background:var(--c); color:var(--onc); margin:64px 0; padding:clamp(44px,8vh,90px) 22px}
+.analogy>*{max-width:var(--wide); margin:0 auto; display:block}
+.analogy q{quotes:none; font:700 clamp(27px,3.3vw,52px)/1.12 var(--display); font-stretch:86%; letter-spacing:-.018em; text-wrap:balance}
+.analogy p{margin-top:24px; font-size:1em}
+
+/* ---- practice ---- */
+.do{max-width:var(--wide); margin:56px auto 0; padding:0 22px}
+.do>div{background:var(--g); color:var(--on); padding:clamp(26px,3.4vw,52px); border-radius:16px}
+.do h3{font-size:clamp(28px,2.8vw,42px); margin-bottom:24px}
+.do ul{margin:0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr)); gap:0 48px}
+.do li{font:500 18px/1.42 var(--display); padding:16px 0 16px 38px; position:relative;
+  border-top:1px solid color-mix(in oklab,var(--on) 40%,var(--g))}
+.tickbox{position:absolute; left:0; top:17px; width:22px; height:22px}
+
+/* ---- source ---- */
+.src{max-width:var(--wide); margin:20px auto 0; padding:0 22px; display:flex; flex-wrap:wrap; gap:2px 0;
+  font:500 12.5px/1.5 var(--display); color:var(--muted)}
+.src::before{content:"Sources"; font-weight:700; margin-right:8px}
+.src a{color:inherit; text-decoration:none}
+.src a:not(:last-child)::after{content:"·"; margin:0 8px}
+.src a:hover{color:var(--ink); text-decoration:underline}
+
+/* ---- closing ---- */
+.close{background:var(--g); color:var(--on); margin-top:clamp(80px,12vh,140px); display:grid; grid-template-columns:.8fr 1.2fr}
+.close>div{padding:clamp(48px,8vw,120px) clamp(28px,5vw,84px)}
+.close h2{font-size:clamp(36px,4.6vw,76px); margin-bottom:24px}
+.close p{font-size:1.12em; max-width:36em; margin:0 0 30px}
+.close .art{max-height:640px}
+.go{display:inline-flex; align-items:center; gap:9px; font:700 17px/1 var(--display); text-decoration:none;
+  padding:14px 20px; border-radius:999px; border:2px solid currentColor; transition:background .2s,color .2s}
+.go svg{width:15px; height:15px}
+.go-read{background:var(--on); color:var(--g); border-color:var(--on)}
+.go-read:hover{background:transparent; color:var(--on)}
+.go-deck:hover{background:var(--on); color:var(--g)}
+.goes{display:flex; flex-wrap:wrap; gap:10px}
+@media (max-width:820px){
+  .cover,.close{grid-template-columns:1fr; min-height:0}
+  .cover .art{height:74vw; order:-1}
+  .close .art{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important; scroll-behavior:auto!important}}
+
+html{scroll-snap-type:y mandatory; scroll-behavior:smooth; scrollbar-width:none}
+html::-webkit-scrollbar{display:none}
+.slide{height:100dvh; scroll-snap-align:start; scroll-snap-stop:always; position:relative;
+  overflow:hidden; container-type:size; padding:0; background:var(--void); color:var(--ink)}
+.slide>*{--u:min(1cqw,1.7778cqh)}
+.in{position:absolute; inset:0 0 calc(var(--u)*4.6)}
+.slide p{margin:0}
+
+/* ---- folio: lesson, steps left on this slide, slide number ---- */
+.folio{position:absolute; left:calc(var(--u)*4.5); right:calc(var(--u)*4.5); bottom:0; height:calc(var(--u)*4.6);
+  display:flex; align-items:center; gap:calc(var(--u)*2); font:600 calc(var(--u)*1.15)/1 var(--display); z-index:3}
+.folio span{flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.4}
+.folio s{text-decoration:none; font-variant-numeric:tabular-nums; flex:1; text-align:right}
+.dots{display:flex; gap:calc(var(--u)*.55)}
+.dots i{width:calc(var(--u)*.75); height:calc(var(--u)*.75); border-radius:50%; border:calc(var(--u)*.14) solid currentColor}
+.dots i.on{background:currentColor}
+
+/* ---- grounds ---- */
+.k-title,.k-section,.k-close,.k-quote{background:var(--g); color:var(--on)}
+.k-do{background:var(--c); color:var(--onc)}
+
+/* ---- cover, chapter and closing: art on one side, words on the other ---- */
+.k-title .in,.k-close .in,.k-section .in{display:grid; grid-template-columns:54% 46%; bottom:0}
+.k-title .words,.k-close .words,.k-section .words{padding:calc(var(--u)*4.5) calc(var(--u)*3.5) calc(var(--u)*6) calc(var(--u)*4.5);
+  display:flex; flex-direction:column; justify-content:center; gap:calc(var(--u)*2.2); min-width:0}
+.k-title .folio,.k-close .folio,.k-section .folio{right:calc(46cqw + var(--u)*3.5)}
+.frame{overflow:hidden; min-width:0; min-height:0; position:relative}
+.frame .art{position:absolute; inset:0}
+.k-title h1{font-size:calc(var(--u)*var(--fs,6.4)); line-height:.96}
+.lead{font-size:calc(var(--u)*1.75); line-height:1.42; text-wrap:pretty}
+.k-title .audience{font-size:calc(var(--u)*1.35); line-height:1.45}
+.k-close h2{font-size:calc(var(--u)*5.4)}
+.k-close .lead{font-size:calc(var(--u)*2)}
+.k-section .in{grid-template-columns:38% 62%}
+.k-section .words{padding-left:calc(var(--u)*5)}
+.k-section .folio{left:calc(38cqw + var(--u)*5); right:calc(var(--u)*4.5)}
+.k-section h2{font-size:calc(var(--u)*6.2); line-height:.98}
+.k-section .lead{font-size:calc(var(--u)*2.15)}
+.k-section .idx{position:absolute; z-index:2; left:calc(var(--u)*2.6); bottom:calc(var(--u)*2.6); margin:0;
+  min-width:calc(var(--u)*9); height:calc(var(--u)*9); display:grid; place-items:center; border-radius:50%;
+  background:var(--on); color:var(--g); font:800 calc(var(--u)*5.2)/1 var(--display); font-stretch:80%}
+/* Credit, not content: a faint footnote pinned under the chapter's words. */
+.slide .src::before,.slide .src a::after{content:none}
+.slide .src{display:grid; color:inherit; position:absolute; left:calc(38cqw + var(--u)*5); right:calc(var(--u)*4.5); bottom:calc(var(--u)*4.8);
+  max-width:none; margin:0; padding:0; gap:calc(var(--u)*.2)}
+.slide .src a{font-size:calc(var(--u)*.85); color:inherit; text-decoration:none; display:block; max-width:100%;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+
+/* ---- the points: concept held on a block at the left, lines arriving at the right ---- */
+.k-bullets .in{display:grid; grid-template-columns:30% 70%; bottom:0}
+.k-bullets .folio{left:calc(30cqw + var(--u)*4)}
+.k-bullets .side{background:var(--g); color:var(--on); position:relative; overflow:hidden; padding:calc(var(--u)*3.6) calc(var(--u)*2.6)}
+.k-bullets .side h2{font-size:calc(var(--u)*3.3); line-height:1.02; position:relative; z-index:1}
+.k-bullets .side .art{position:absolute; left:0; right:0; bottom:0; height:calc(var(--u)*26)}
+.bul{list-style:none; margin:0; padding:calc(var(--u)*3) calc(var(--u)*4.5) calc(var(--u)*5.4) calc(var(--u)*4);
+  display:flex; flex-direction:column; justify-content:center; gap:calc(var(--u)*var(--fs)*.7)}
+.bul li{font:700 calc(var(--u)*var(--fs))/1.16 var(--display); font-stretch:88%; letter-spacing:-.015em; text-wrap:balance}
+.bul li span{padding:.04em .2em .08em; margin-left:-.2em; border-radius:.14em;
+  -webkit-box-decoration-break:clone; box-decoration-break:clone;
+  background:linear-gradient(var(--g),var(--g)) no-repeat 0 0/0 100%}
+
+/* ---- diagrams: no card, the slide is the plate ---- */
+.k-figs figure{margin:0; max-width:none; height:100%; display:flex; flex-direction:column;
+  padding:calc(var(--u)*3.4) calc(var(--u)*4.5) 0}
+.k-figs figcaption{margin:0; max-width:none; display:grid; grid-template-columns:1fr 1fr; gap:calc(var(--u)*4); align-items:end;
+  padding-bottom:calc(var(--u)*1.6); border-bottom:calc(var(--u)*.28) solid var(--g)}
+.k-figs figcaption b{font-size:calc(var(--u)*3.1); line-height:1.3; margin:0; text-wrap:balance}
+.k-figs figcaption span{font-size:calc(var(--u)*1.4); line-height:1.4; color:var(--ink)}
+.k-figs .plate{flex:1; min-height:0; border:0; padding:calc(var(--u)*2) 0 calc(var(--u)*.6); overflow:visible}
+.k-figs .plate svg{width:100%; height:100%; max-width:none; min-width:0}
+.k-figs .plate.photo{display:grid; place-items:center}
+.k-figs .plate.photo img{width:auto; max-width:100%; height:100%; min-height:0; object-fit:contain; border-radius:calc(var(--u)*.8)}
+.map .d-node{font-size:16px; font-weight:700}
+.map .d-num{font-size:15px}
+
+/* ---- numbers: the figures are the slide, edge to edge ---- */
+.k-nums .in{bottom:calc(var(--u)*4.6)}
+.nums{height:100%; display:grid; grid-template-columns:repeat(var(--cols),1fr); grid-auto-rows:1fr}
+.nums div{padding:calc(var(--u)*3.2); display:flex; flex-direction:column; justify-content:flex-end; min-width:0}
+.nums div:nth-child(4n+1){background:var(--g); color:var(--on)}
+.nums div:nth-child(4n+2){background:var(--c); color:var(--onc)}
+.nums div:nth-child(4n+3){background:var(--surface-2)}
+.nums div:nth-child(4n){background:var(--on); color:var(--g)}
+.nums .wide{grid-column:span 2}
+.nums b{font:800 calc(var(--u)*var(--fs))/.92 var(--display); font-stretch:78%; letter-spacing:-.035em; white-space:nowrap}
+.nums i{font:700 calc(var(--u)*2)/1.1 var(--display); font-style:normal; margin-top:calc(var(--u)*.6)}
+.nums i:empty{display:none}
+.nums span{font:500 calc(var(--u)*1.7)/1.3 var(--display); margin-top:calc(var(--u)*1.3); max-width:30em; text-wrap:pretty}
+.nums.dense div{padding:calc(var(--u)*2)}
+.nums.dense i{font-size:calc(var(--u)*1.5)}
+.nums.dense span{font-size:calc(var(--u)*1.3); margin-top:calc(var(--u)*.8)}
+
+/* ---- quote ---- */
+.k-quote .in{display:flex; flex-direction:column; justify-content:center; gap:calc(var(--u)*2.6); padding:calc(var(--u)*3) calc(var(--u)*8)}
+.k-quote .mark{width:calc(var(--u)*7); height:calc(var(--u)*5.2); fill:var(--a)}
+.k-quote q{quotes:none; font:800 calc(var(--u)*var(--fs))/1.06 var(--display); font-stretch:84%; letter-spacing:-.022em; text-wrap:balance}
+.k-quote p{font-size:calc(var(--u)*1.75); line-height:1.42; max-width:48em}
+
+/* ---- what to do ---- */
+.k-do .in{display:grid; grid-template-columns:24% 1fr; gap:calc(var(--u)*4); padding:calc(var(--u)*4.5) calc(var(--u)*4.5) 0}
+.k-do h2{font-size:calc(var(--u)*5.4); line-height:.94}
+.acts{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; justify-content:center}
+.acts li{font:600 calc(var(--u)*var(--fs))/1.26 var(--display); position:relative; padding:.66em 0 .66em 2.15em;
+  border-top:calc(var(--u)*.12) solid color-mix(in oklab,var(--onc) 38%,var(--c)); text-wrap:pretty}
+.acts li:first-child{border-top:0}
+.acts .tickbox{width:1.22em; height:1.22em; top:.68em}
+
+/* ---- progressive reveal: the arrow keys walk a list item at a time, then move on ----
+   Gated on html.reveal, which the deck script adds at load: if the script never runs, every
+   step stays visible instead of the deck rendering as a set of empty slides. A step holds its
+   box from the start and only its ink arrives, so the list never reflows under the audience.
+   The newest step is marked (a highlighter stroke, a filled tick); the rest step back. */
+html.reveal .step{opacity:0}
+html.reveal .step.on{opacity:1; transition:opacity .25s}
+html.reveal .bul .step.on{color:var(--muted)}
+html.reveal .bul .step.now{color:var(--on)}
+html.reveal .bul .step.now span{background-size:100% 100%; transition:background-size .5s var(--ease)}
+html.reveal .acts .step.on{opacity:.72}
+html.reveal .acts .step.now{opacity:1}
+.tickbox path{stroke-dasharray:30; stroke-dashoffset:0}
+html.reveal .acts .step .tickbox path{stroke-dashoffset:30}
+html.reveal .acts .step.on .tickbox path{stroke-dashoffset:0; transition:stroke-dashoffset .45s var(--ease) .12s}
+html.reveal .nums .step{opacity:1; clip-path:inset(100% 0 0 0)}
+html.reveal .nums .step.on{clip-path:inset(0); transition:clip-path .55s var(--ease)}
+
+/* ---- arrival ----
+   One gesture: the cover assembles. Its shapes land one after another when a cover, chapter or
+   closing slide arrives, and connectors draw themselves on diagrams. Keyed to .seen, which the
+   script adds on arrival, so nothing moves in overview, in print, or with motion turned off. */
+:root{--ease:cubic-bezier(.16,1,.3,1)}
+@keyframes land{from{opacity:0; transform:translateY(16%) scale(.86)} to{opacity:1; transform:none}}
+@keyframes draw{from{stroke-dashoffset:900} to{stroke-dashoffset:0}}
+@keyframes show{from{opacity:0} to{opacity:1}}
+.sh{transform-box:fill-box; transform-origin:50% 100%}
+html.reveal .slide.seen .sh{animation:land .75s var(--ease) calc(var(--i)*45ms) both}
+/* Only path/line/polyline draw: the same dash trick on rect or circle dismantles every box into
+   corner stubs, which reads as a broken render. A line that is already dashed fades in instead,
+   because animating its dash array would turn it solid for good. */
+html.reveal .k-figs.seen .plate svg :is(path,line,polyline):not([stroke-dasharray]){stroke-dasharray:900; animation:draw 1.1s var(--ease) .1s both}
+html.reveal .k-figs.seen .plate svg [stroke-dasharray]{animation:show .6s ease .5s both}
+
+/* ---- portrait phones: same slides, stacked, each as tall as its content ---- */
+@media (max-aspect-ratio:1/1){
+  html{scroll-snap-type:none}
+  html:not(.overview) .slide{container-type:inline-size; height:auto; display:flex; flex-direction:column}
+  html:not(.overview) .slide>*{--u:2.15cqw}
+  html:not(.overview) .in{position:static; flex:1; padding-bottom:0}
+  html:not(.overview) .folio{position:static; margin:0 calc(var(--u)*3); height:calc(var(--u)*6)}
+  html:not(.overview) :is(.k-title,.k-close,.k-section,.k-bullets) .in{grid-template-columns:1fr; grid-template-rows:auto 1fr}
+  html:not(.overview) .frame{height:72cqw; order:-1}
+  html:not(.overview) .words{justify-content:flex-start!important; padding:calc(var(--u)*3)!important}
+  html:not(.overview) .k-bullets .side{padding:calc(var(--u)*3)}
+  html:not(.overview) .k-bullets .side .art{display:none}
+  html:not(.overview) .bul{padding:calc(var(--u)*3)}
+  html:not(.overview) .nums{grid-template-columns:1fr; height:100%}
+  html:not(.overview) .nums .wide{grid-column:auto}
+  html:not(.overview) .nums b{font-size:calc(var(--u)*min(var(--fs),8)); white-space:normal}
+  html:not(.overview) .k-quote .in{padding:calc(var(--u)*3)}
+  html:not(.overview) .k-quote q{font-size:calc(var(--u)*3.6)}
+  html:not(.overview) .k-do .in{grid-template-columns:1fr; gap:calc(var(--u)*2); padding:calc(var(--u)*3); align-content:start}
+  html:not(.overview) .k-figs figure{padding:calc(var(--u)*3)}
+  html:not(.overview) .k-figs figcaption{grid-template-columns:1fr; gap:calc(var(--u)*1)}
+  html:not(.overview) .k-figs .plate{overflow-x:auto; flex:none}
+  html:not(.overview) .k-figs .plate svg{min-width:560px; height:auto}
+}
+
+/* ---- touch screens have no O or D key, so they get two buttons ---- */
+.touch{position:fixed; top:10px; right:10px; z-index:10; display:none; gap:8px; transition:transform .2s var(--ease)}
+/* Out of the way while reading down, back on the first swipe up, so they never sit on a title. */
+.touch.away:not(:focus-within){transform:translateY(-70px)}
+.touch button{width:44px; height:44px; display:grid; place-items:center; padding:0; border-radius:12px;
+  border:1px solid var(--line); background:var(--paper); color:var(--ink); cursor:pointer}
+.touch svg{width:20px; height:20px}
+@media (any-pointer:coarse){.touch{display:flex} html.overview.reveal body{padding-top:64px}}
+
+/* ---- overview: O turns the deck into a contact sheet, click jumps and exits ---- */
+html.overview{scroll-snap-type:none}
+html.overview body{display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr)); gap:16px; padding:16px;
+  align-content:start; min-height:100dvh; background:var(--paper)}
+html.overview .slide{height:auto; aspect-ratio:16/9; cursor:pointer; border-radius:8px; scroll-snap-align:none}
+html.overview .slide:hover,html.overview .slide.here{outline:3px solid var(--ink); outline-offset:3px}
+html.overview .step,html.overview .nums .step{opacity:1!important; clip-path:none!important}
+html.overview .bul .step{color:inherit!important}
+html.overview .bul .step span{background:none!important}
+html.overview .tickbox path{stroke-dashoffset:0!important}
+html.overview *{animation:none!important; transition:none!important}
+html.overview .slide *{pointer-events:none}
+
+@media (prefers-reduced-motion:reduce){html.reveal *{animation:none!important; transition:none!important}}
+@media print{
+  @page{size:1280px 720px; margin:0}
+  html{scroll-snap-type:none}
+  *{print-color-adjust:exact; -webkit-print-color-adjust:exact}
+  .step,.nums .step{opacity:1!important; clip-path:none!important}
+  .bul .step{color:inherit!important}
+  .bul .step span{background:none!important}
+  .slide *{animation:none!important; transition:none!important}
+  .tickbox path{stroke-dashoffset:0!important}
+  .dots,.touch{display:none}
+  .slide{height:720px; break-after:page}
+}
+</style>
+</head>
+<body style="--g:#F4573B;--on:#1D0D08;--a:#FFD045;--b:#FFF4EC;--c:#37100A;--onc:#FFEDE4">
+<section class="slide k-title"><div class="in"><div class="words"><h1 style="--fs:6.2">Build less around the model, and build it well</h1><p class="lead">Anthropic's Claude Code and platform leads on what surrounds a model: what to delete, what to add, and where to stay strict.</p></div><div class="frame"><svg class="art" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><path d="M200 200 H0 A200 200 0 0 1 200 0 Z" fill="var(--a)"/></g><g class="sh" style="--i:1"><path d="M200 200 V0 A200 200 0 0 1 400 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:2"><path d="M600 0 V200 A200 200 0 0 1 400 0 Z" fill="var(--b)"/></g><g class="sh" style="--i:3"><path d="M800 200 H600 A200 200 0 0 1 800 0 Z" fill="var(--a)"/></g><g class="sh" style="--i:4"><path d="M200 200 V400 A200 200 0 0 1 0 200 Z" fill="var(--b)"/></g><g class="sh" style="--i:5"><path d="M400 200 V400 A200 200 0 0 1 200 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:6"><path d="M600 400 H400 A200 200 0 0 1 600 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:7"><path d="M800 400 H600 A200 200 0 0 1 800 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:8"><path d="M0 600 V400 A200 200 0 0 1 200 600 Z" fill="var(--b)"/></g><g class="sh" style="--i:9"><path d="M200 400 H400 A200 200 0 0 1 200 600 Z" fill="var(--a)"/></g><g class="sh" style="--i:10"><path d="M600 600 H400 A200 200 0 0 1 600 400 Z" fill="var(--a)"/></g><g class="sh" style="--i:11"><path d="M600 400 H800 A200 200 0 0 1 600 600 Z" fill="var(--b)"/></g><g class="sh" style="--i:12"><path d="M0 800 V600 A200 200 0 0 1 200 800 Z" fill="var(--c)"/></g><g class="sh" style="--i:13"><path d="M200 800 V600 A200 200 0 0 1 400 800 Z" fill="var(--a)"/></g><g class="sh" style="--i:14"><path d="M600 800 H400 A200 200 0 0 1 600 600 Z" fill="var(--a)"/></g><g class="sh" style="--i:15"><path d="M800 800 H600 A200 200 0 0 1 800 600 Z" fill="var(--b)"/></g></svg></div></div><div class="folio"><span>Build less around the model, and build it well</span><s>1 / 21</s></div></section>
+<section class="slide k-figs"><div class="in"><figure><figcaption><b>Where this goes</b><span>4 concepts. An arrow means the second one needs the first.</span></figcaption><div class="plate"><svg class="map" viewBox="-2 -2 774 240" role="img" aria-label="Concept map of the lesson: The harness is the saddle, The simple thing wins, Language is just a tool, Secure by default: one choke point, joined by arrows showing which concept each one builds on."><defs><marker id="cm-a" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="var(--interference)"/></marker></defs><rect x="0" y="0" width="230" height="94" rx="10" fill="var(--surface-2)" stroke="var(--line)"/><text x="16" y="25" class="d-num">1</text><text x="16" y="47" class="d-node"><tspan x="16" dy="0">The harness is the saddle</tspan></text><rect x="270" y="0" width="230" height="94" rx="10" fill="var(--surface-2)" stroke="var(--line)"/><text x="286" y="25" class="d-num">2</text><text x="286" y="47" class="d-node"><tspan x="286" dy="0">The simple thing wins</tspan></text><rect x="540" y="0" width="230" height="94" rx="10" fill="var(--surface-2)" stroke="var(--line)"/><text x="556" y="25" class="d-num">3</text><text x="556" y="47" class="d-node"><tspan x="556" dy="0">Language is just a tool</tspan></text><rect x="540" y="142" width="230" height="94" rx="10" fill="var(--surface-2)" stroke="var(--line)"/><text x="556" y="167" class="d-num">4</text><text x="556" y="189" class="d-node"><tspan x="556" dy="0">Secure by default: one</tspan><tspan x="556" dy="17">choke point</tspan></text></svg></div></figure></div><div class="folio"><span>Build less around the model, and build it well</span><s>2 / 21</s></div></section>
+<section class="slide k-section"><div class="in"><div class="frame"><svg class="art" viewBox="0 0 420 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><path d="M200 200 H0 A200 200 0 0 1 200 0 Z" fill="var(--a)"/></g><g class="sh" style="--i:1"><path d="M200 200 V0 A200 200 0 0 1 400 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:2"><path d="M600 0 V200 A200 200 0 0 1 400 0 Z" fill="var(--b)"/></g><g class="sh" style="--i:3"><path d="M800 200 H600 A200 200 0 0 1 800 0 Z" fill="var(--a)"/></g><g class="sh" style="--i:4"><path d="M200 200 V400 A200 200 0 0 1 0 200 Z" fill="var(--b)"/></g><g class="sh" style="--i:5"><path d="M400 200 V400 A200 200 0 0 1 200 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:6"><path d="M600 400 H400 A200 200 0 0 1 600 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:7"><path d="M800 400 H600 A200 200 0 0 1 800 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:8"><path d="M0 600 V400 A200 200 0 0 1 200 600 Z" fill="var(--b)"/></g><g class="sh" style="--i:9"><path d="M200 400 H400 A200 200 0 0 1 200 600 Z" fill="var(--a)"/></g><g class="sh" style="--i:10"><path d="M600 600 H400 A200 200 0 0 1 600 400 Z" fill="var(--a)"/></g><g class="sh" style="--i:11"><path d="M600 400 H800 A200 200 0 0 1 600 600 Z" fill="var(--b)"/></g><g class="sh" style="--i:12"><path d="M0 800 V600 A200 200 0 0 1 200 800 Z" fill="var(--c)"/></g><g class="sh" style="--i:13"><path d="M200 800 V600 A200 200 0 0 1 400 800 Z" fill="var(--a)"/></g><g class="sh" style="--i:14"><path d="M600 800 H400 A200 200 0 0 1 600 600 Z" fill="var(--a)"/></g><g class="sh" style="--i:15"><path d="M800 800 H600 A200 200 0 0 1 800 600 Z" fill="var(--b)"/></g></svg><p class="idx">1</p></div><div class="words"><h2>The harness is the saddle</h2><p class="lead">The harness is everything you need around a model to use it, and it is pulled two ways: old scaffolding gets deleted while new abilities need new ways in.</p><div class="src"><a href="https://www.youtube.com/watch?v=r4QuwMhPzg4" target="_blank" rel="noopener">Lex Clips &middot; How Claude Code works | Anthropic Engineering Team and Lex &middot; 20:22 &#8599;</a><a href="https://lexfridman.com/boris-cherny-katelyn-lesse-transcript" target="_blank" rel="noopener">Lex Fridman &middot; Boris Cherny and Katelyn Lesse — full transcript &middot; article &#8599;</a></div></div></div><div class="folio"><span>Build less around the model, and build it well</span><s>3 / 21</s></div></section>
+<section class="slide k-bullets"><div class="in"><div class="side"><h2>The harness is the saddle</h2><svg class="art" viewBox="0 0 420 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><path d="M200 200 H0 A200 200 0 0 1 200 0 Z" fill="var(--a)"/></g><g class="sh" style="--i:1"><path d="M200 200 V0 A200 200 0 0 1 400 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:2"><path d="M600 0 V200 A200 200 0 0 1 400 0 Z" fill="var(--b)"/></g><g class="sh" style="--i:3"><path d="M800 200 H600 A200 200 0 0 1 800 0 Z" fill="var(--a)"/></g><g class="sh" style="--i:4"><path d="M200 200 V400 A200 200 0 0 1 0 200 Z" fill="var(--b)"/></g><g class="sh" style="--i:5"><path d="M400 200 V400 A200 200 0 0 1 200 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:6"><path d="M600 400 H400 A200 200 0 0 1 600 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:7"><path d="M800 400 H600 A200 200 0 0 1 800 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:8"><path d="M0 600 V400 A200 200 0 0 1 200 600 Z" fill="var(--b)"/></g><g class="sh" style="--i:9"><path d="M200 400 H400 A200 200 0 0 1 200 600 Z" fill="var(--a)"/></g><g class="sh" style="--i:10"><path d="M600 600 H400 A200 200 0 0 1 600 400 Z" fill="var(--a)"/></g><g class="sh" style="--i:11"><path d="M600 400 H800 A200 200 0 0 1 600 600 Z" fill="var(--b)"/></g><g class="sh" style="--i:12"><path d="M0 800 V600 A200 200 0 0 1 200 800 Z" fill="var(--c)"/></g><g class="sh" style="--i:13"><path d="M200 800 V600 A200 200 0 0 1 400 800 Z" fill="var(--a)"/></g><g class="sh" style="--i:14"><path d="M600 800 H400 A200 200 0 0 1 600 600 Z" fill="var(--a)"/></g><g class="sh" style="--i:15"><path d="M800 800 H600 A200 200 0 0 1 800 600 Z" fill="var(--b)"/></g></svg></div><ol class="bul" style="--fs:3"><li class="step"><span>The model is the horse. The harness is the saddle.</span></li><li class="step"><span>Better models let you delete prompts and special tools.</span></li><li class="step"><span>New model abilities need new tools to expose them.</span></li><li class="step"><span>Good harness parts let the model do what you want, your way.</span></li><li class="step"><span>Most of the magic is the model.</span></li></ol></div><div class="folio"><span>Build less around the model, and build it well</span><s>4 / 21</s></div></section>
+<section class="slide k-figs"><div class="in"><figure><figcaption><b>Two forces on one harness</b><span>The harness shrinks and grows at the same time.</span></figcaption><div class="plate"><svg viewBox="0 0 480 150" role="img"
+  aria-label="A harness box in the middle. A better model removes old prompts and special tools from it, and new model abilities add new tools to it.">
+  <rect x="170" y="50" width="140" height="44" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
+  <text x="240" y="76" class="d-node" text-anchor="middle">harness</text>
+  <text x="65" y="36" class="d-fix" style="fill:var(--interference)" text-anchor="middle">deleted</text>
+  <rect x="0" y="50" width="130" height="44" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
+  <text x="65" y="76" class="d-node" text-anchor="middle">old prompts</text>
+  <path d="M170 72 H136 M142 67 L136 72 L142 77" fill="none" stroke="var(--interference)" stroke-width="1.4"/>
+  <text x="415" y="36" class="d-fix" text-anchor="middle">added</text>
+  <rect x="350" y="50" width="130" height="44" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
+  <text x="415" y="76" class="d-node" text-anchor="middle">agent tools</text>
+  <path d="M350 72 H316 M322 67 L316 72 L322 77" fill="none" stroke="var(--signal)" stroke-width="1.4"/>
+  <text x="240" y="130" class="d-label" text-anchor="middle">driven by the same thing: a better model</text>
+</svg></div></figure></div><div class="folio"><span>Build less around the model, and build it well</span><s>5 / 21</s></div></section>
+<section class="slide k-nums"><div class="in"><div class="nums" style="--cols:1"><div class="step"><b style="--fs:15.0">80%</b><i></i><span>at least: the share Cherny credits to the model, by his own estimate</span></div></div></div><div class="folio"><span>Build less around the model, and build it well</span><s>6 / 21</s></div></section>
+<section class="slide k-quote"><div class="in"><svg class="mark" viewBox="0 0 70 52" aria-hidden="true"><path d="M0 52V26A26 26 0 0 1 26 0V14A12 12 0 0 0 14 26H30V52zM40 52V26A26 26 0 0 1 66 0V14A12 12 0 0 0 54 26H70V52z"/></svg><q style="--fs:5.4">If the model is like a horse, then the harness is like the saddle on the horse.</q><p>The thing you care about is the model. The harness is how you get hold of it.</p></div><div class="folio"><span>Build less around the model, and build it well</span><s>7 / 21</s></div></section>
+<section class="slide k-do"><div class="in"><h2>What to do</h2><ul class="acts" style="--fs:2.05"><li class="step"><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>At each model upgrade, list the prompts and special tools you can now delete.</li><li class="step"><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>When the model keeps improvising a workaround, consider giving it a tool for that.</li><li class="step"><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Ask of each harness feature: does it help the model do what you want, or block it?</li><li class="step"><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Spend effort on the harness, but expect the model to matter more.</li></ul></div><div class="folio"><span>Build less around the model, and build it well</span><s>8 / 21</s></div></section>
+<section class="slide k-section"><div class="in"><div class="frame"><svg class="art" viewBox="380 360 420 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><path d="M200 200 H0 A200 200 0 0 1 200 0 Z" fill="var(--a)"/></g><g class="sh" style="--i:1"><path d="M200 200 V0 A200 200 0 0 1 400 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:2"><path d="M600 0 V200 A200 200 0 0 1 400 0 Z" fill="var(--b)"/></g><g class="sh" style="--i:3"><path d="M800 200 H600 A200 200 0 0 1 800 0 Z" fill="var(--a)"/></g><g class="sh" style="--i:4"><path d="M200 200 V400 A200 200 0 0 1 0 200 Z" fill="var(--b)"/></g><g class="sh" style="--i:5"><path d="M400 200 V400 A200 200 0 0 1 200 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:6"><path d="M600 400 H400 A200 200 0 0 1 600 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:7"><path d="M800 400 H600 A200 200 0 0 1 800 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:8"><path d="M0 600 V400 A200 200 0 0 1 200 600 Z" fill="var(--b)"/></g><g class="sh" style="--i:9"><path d="M200 400 H400 A200 200 0 0 1 200 600 Z" fill="var(--a)"/></g><g class="sh" style="--i:10"><path d="M600 600 H400 A200 200 0 0 1 600 400 Z" fill="var(--a)"/></g><g class="sh" style="--i:11"><path d="M600 400 H800 A200 200 0 0 1 600 600 Z" fill="var(--b)"/></g><g class="sh" style="--i:12"><path d="M0 800 V600 A200 200 0 0 1 200 800 Z" fill="var(--c)"/></g><g class="sh" style="--i:13"><path d="M200 800 V600 A200 200 0 0 1 400 800 Z" fill="var(--a)"/></g><g class="sh" style="--i:14"><path d="M600 800 H400 A200 200 0 0 1 600 600 Z" fill="var(--a)"/></g><g class="sh" style="--i:15"><path d="M800 800 H600 A200 200 0 0 1 800 600 Z" fill="var(--b)"/></g></svg><p class="idx">2</p></div><div class="words"><h2>The simple thing wins</h2><p class="lead">With a capable model, the plain mechanism usually beats the elegant one you designed around it.</p><div class="src"><a href="https://www.youtube.com/watch?v=r4QuwMhPzg4" target="_blank" rel="noopener">Lex Clips &middot; How Claude Code works | Anthropic Engineering Team and Lex &middot; 20:22 &#8599;</a><a href="https://lexfridman.com/boris-cherny-katelyn-lesse-transcript" target="_blank" rel="noopener">Lex Fridman &middot; Boris Cherny and Katelyn Lesse — full transcript &middot; article &#8599;</a></div></div></div><div class="folio"><span>Build less around the model, and build it well</span><s>9 / 21</s></div></section>
+<section class="slide k-bullets"><div class="in"><div class="side"><h2>The simple thing wins</h2><svg class="art" viewBox="380 360 420 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><path d="M200 200 H0 A200 200 0 0 1 200 0 Z" fill="var(--a)"/></g><g class="sh" style="--i:1"><path d="M200 200 V0 A200 200 0 0 1 400 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:2"><path d="M600 0 V200 A200 200 0 0 1 400 0 Z" fill="var(--b)"/></g><g class="sh" style="--i:3"><path d="M800 200 H600 A200 200 0 0 1 800 0 Z" fill="var(--a)"/></g><g class="sh" style="--i:4"><path d="M200 200 V400 A200 200 0 0 1 0 200 Z" fill="var(--b)"/></g><g class="sh" style="--i:5"><path d="M400 200 V400 A200 200 0 0 1 200 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:6"><path d="M600 400 H400 A200 200 0 0 1 600 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:7"><path d="M800 400 H600 A200 200 0 0 1 800 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:8"><path d="M0 600 V400 A200 200 0 0 1 200 600 Z" fill="var(--b)"/></g><g class="sh" style="--i:9"><path d="M200 400 H400 A200 200 0 0 1 200 600 Z" fill="var(--a)"/></g><g class="sh" style="--i:10"><path d="M600 600 H400 A200 200 0 0 1 600 400 Z" fill="var(--a)"/></g><g class="sh" style="--i:11"><path d="M600 400 H800 A200 200 0 0 1 600 600 Z" fill="var(--b)"/></g><g class="sh" style="--i:12"><path d="M0 800 V600 A200 200 0 0 1 200 800 Z" fill="var(--c)"/></g><g class="sh" style="--i:13"><path d="M200 800 V600 A200 200 0 0 1 400 800 Z" fill="var(--a)"/></g><g class="sh" style="--i:14"><path d="M600 800 H400 A200 200 0 0 1 600 600 Z" fill="var(--a)"/></g><g class="sh" style="--i:15"><path d="M800 800 H600 A200 200 0 0 1 800 600 Z" fill="var(--b)"/></g></svg></div><ol class="bul" style="--fs:3"><li class="step"><span>The plain solution usually beats the elegant one.</span></li><li class="step"><span>A vector database for code search lost to grep.</span></li><li class="step"><span>Memory ended up as plain text files.</span></li><li class="step"><span>Strong engineers tend to over-build at first.</span></li></ol></div><div class="folio"><span>Build less around the model, and build it well</span><s>10 / 21</s></div></section>
+<section class="slide k-do"><div class="in"><h2>What to do</h2><ul class="acts" style="--fs:2.05"><li class="step"><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Build the dumb version first and measure it before adding machinery.</li><li class="step"><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Try files and grep before standing up a search index.</li><li class="step"><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Treat an elegant abstraction as a cost until it beats the plain one.</li></ul></div><div class="folio"><span>Build less around the model, and build it well</span><s>11 / 21</s></div></section>
+<section class="slide k-section"><div class="in"><div class="frame"><svg class="art" viewBox="190 180 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><path d="M200 200 H0 A200 200 0 0 1 200 0 Z" fill="var(--a)"/></g><g class="sh" style="--i:1"><path d="M200 200 V0 A200 200 0 0 1 400 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:2"><path d="M600 0 V200 A200 200 0 0 1 400 0 Z" fill="var(--b)"/></g><g class="sh" style="--i:3"><path d="M800 200 H600 A200 200 0 0 1 800 0 Z" fill="var(--a)"/></g><g class="sh" style="--i:4"><path d="M200 200 V400 A200 200 0 0 1 0 200 Z" fill="var(--b)"/></g><g class="sh" style="--i:5"><path d="M400 200 V400 A200 200 0 0 1 200 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:6"><path d="M600 400 H400 A200 200 0 0 1 600 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:7"><path d="M800 400 H600 A200 200 0 0 1 800 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:8"><path d="M0 600 V400 A200 200 0 0 1 200 600 Z" fill="var(--b)"/></g><g class="sh" style="--i:9"><path d="M200 400 H400 A200 200 0 0 1 200 600 Z" fill="var(--a)"/></g><g class="sh" style="--i:10"><path d="M600 600 H400 A200 200 0 0 1 600 400 Z" fill="var(--a)"/></g><g class="sh" style="--i:11"><path d="M600 400 H800 A200 200 0 0 1 600 600 Z" fill="var(--b)"/></g><g class="sh" style="--i:12"><path d="M0 800 V600 A200 200 0 0 1 200 800 Z" fill="var(--c)"/></g><g class="sh" style="--i:13"><path d="M200 800 V600 A200 200 0 0 1 400 800 Z" fill="var(--a)"/></g><g class="sh" style="--i:14"><path d="M600 800 H400 A200 200 0 0 1 600 600 Z" fill="var(--a)"/></g><g class="sh" style="--i:15"><path d="M800 800 H600 A200 200 0 0 1 800 600 Z" fill="var(--b)"/></g></svg><p class="idx">3</p></div><div class="words"><h2>Language is just a tool</h2><p class="lead">When a model can port and then optimise a codebase, rewriting in another language stops being a years-long bet.</p><div class="src"><a href="https://www.youtube.com/watch?v=r4QuwMhPzg4" target="_blank" rel="noopener">Lex Clips &middot; How Claude Code works | Anthropic Engineering Team and Lex &middot; 20:22 &#8599;</a><a href="https://lexfridman.com/boris-cherny-katelyn-lesse-transcript" target="_blank" rel="noopener">Lex Fridman &middot; Boris Cherny and Katelyn Lesse — full transcript &middot; article &#8599;</a></div></div></div><div class="folio"><span>Build less around the model, and build it well</span><s>12 / 21</s></div></section>
+<section class="slide k-bullets"><div class="in"><div class="side"><h2>Language is just a tool</h2><svg class="art" viewBox="190 180 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><path d="M200 200 H0 A200 200 0 0 1 200 0 Z" fill="var(--a)"/></g><g class="sh" style="--i:1"><path d="M200 200 V0 A200 200 0 0 1 400 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:2"><path d="M600 0 V200 A200 200 0 0 1 400 0 Z" fill="var(--b)"/></g><g class="sh" style="--i:3"><path d="M800 200 H600 A200 200 0 0 1 800 0 Z" fill="var(--a)"/></g><g class="sh" style="--i:4"><path d="M200 200 V400 A200 200 0 0 1 0 200 Z" fill="var(--b)"/></g><g class="sh" style="--i:5"><path d="M400 200 V400 A200 200 0 0 1 200 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:6"><path d="M600 400 H400 A200 200 0 0 1 600 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:7"><path d="M800 400 H600 A200 200 0 0 1 800 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:8"><path d="M0 600 V400 A200 200 0 0 1 200 600 Z" fill="var(--b)"/></g><g class="sh" style="--i:9"><path d="M200 400 H400 A200 200 0 0 1 200 600 Z" fill="var(--a)"/></g><g class="sh" style="--i:10"><path d="M600 600 H400 A200 200 0 0 1 600 400 Z" fill="var(--a)"/></g><g class="sh" style="--i:11"><path d="M600 400 H800 A200 200 0 0 1 600 600 Z" fill="var(--b)"/></g><g class="sh" style="--i:12"><path d="M0 800 V600 A200 200 0 0 1 200 800 Z" fill="var(--c)"/></g><g class="sh" style="--i:13"><path d="M200 800 V600 A200 200 0 0 1 400 800 Z" fill="var(--a)"/></g><g class="sh" style="--i:14"><path d="M600 800 H400 A200 200 0 0 1 600 600 Z" fill="var(--a)"/></g><g class="sh" style="--i:15"><path d="M800 800 H600 A200 200 0 0 1 800 600 Z" fill="var(--b)"/></g></svg></div><ol class="bul" style="--fs:3"><li class="step"><span>Rewrites used to take hundreds of engineers and years.</span></li><li class="step"><span>Now a model can port code both directions.</span></li><li class="step"><span>Set a measurable target: faster than the original.</span></li><li class="step"><span>Pick the language per problem.</span></li></ol></div><div class="folio"><span>Build less around the model, and build it well</span><s>13 / 21</s></div></section>
+<section class="slide k-figs"><div class="in"><figure><figcaption><b>Removing the boundary</b><span>The Rust code was fast. Getting data to it was not.</span></figcaption><div class="plate"><svg viewBox="0 0 480 176" role="img"
+  aria-label="Before: TypeScript calls Rust across a costly boundary. After: the search is rewritten in TypeScript and there is no boundary to cross.">
+  <text x="0" y="14" class="d-label">BEFORE</text>
+  <rect x="0" y="24" width="150" height="40" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
+  <text x="75" y="48" class="d-node" text-anchor="middle">TypeScript app</text>
+  <rect x="330" y="24" width="150" height="40" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
+  <text x="405" y="48" class="d-node" text-anchor="middle">Rust search</text>
+  <path d="M150 44 H330" fill="none" stroke="var(--interference)" stroke-width="1.4"/>
+  <text x="240" y="34" class="d-fix" style="fill:var(--interference)" text-anchor="middle">costly boundary</text>
+  <text x="0" y="102" class="d-label">AFTER</text>
+  <rect x="0" y="112" width="480" height="44" rx="4" fill="var(--surface-2)" stroke="var(--signal)"/>
+  <text x="240" y="138" class="d-node" text-anchor="middle">TypeScript app + TypeScript search</text>
+</svg></div></figure></div><div class="folio"><span>Build less around the model, and build it well</span><s>14 / 21</s></div></section>
+<section class="slide k-nums"><div class="in"><div class="nums" style="--cols:2"><div class="step"><b style="--fs:7.0">70%</b><i></i><span>CPU reduction after the API moved to Rust</span></div><div class="step"><b style="--fs:7.0">80%</b><i></i><span>memory reduction</span></div><div class="step"><b style="--fs:7.0">20%</b><i></i><span>latency reduction</span></div><div class="step"><b style="--fs:7.0">80-90%</b><i></i><span>faster @ file search after the port to TypeScript, as Cherny recalls it</span></div></div></div><div class="folio"><span>Build less around the model, and build it well</span><s>15 / 21</s></div></section>
+<section class="slide k-do"><div class="in"><h2>What to do</h2><ul class="acts" style="--fs:2.05"><li class="step"><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Give a port a measurable finish line, such as faster than the original.</li><li class="step"><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Have the model profile on real code, not synthetic cases.</li><li class="step"><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Look for costly boundaries between languages before blaming a language.</li><li class="step"><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Keep the code readable by people while people still need to read it.</li></ul></div><div class="folio"><span>Build less around the model, and build it well</span><s>16 / 21</s></div></section>
+<section class="slide k-section"><div class="in"><div class="frame"><svg class="art" viewBox="400 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><path d="M200 200 H0 A200 200 0 0 1 200 0 Z" fill="var(--a)"/></g><g class="sh" style="--i:1"><path d="M200 200 V0 A200 200 0 0 1 400 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:2"><path d="M600 0 V200 A200 200 0 0 1 400 0 Z" fill="var(--b)"/></g><g class="sh" style="--i:3"><path d="M800 200 H600 A200 200 0 0 1 800 0 Z" fill="var(--a)"/></g><g class="sh" style="--i:4"><path d="M200 200 V400 A200 200 0 0 1 0 200 Z" fill="var(--b)"/></g><g class="sh" style="--i:5"><path d="M400 200 V400 A200 200 0 0 1 200 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:6"><path d="M600 400 H400 A200 200 0 0 1 600 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:7"><path d="M800 400 H600 A200 200 0 0 1 800 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:8"><path d="M0 600 V400 A200 200 0 0 1 200 600 Z" fill="var(--b)"/></g><g class="sh" style="--i:9"><path d="M200 400 H400 A200 200 0 0 1 200 600 Z" fill="var(--a)"/></g><g class="sh" style="--i:10"><path d="M600 600 H400 A200 200 0 0 1 600 400 Z" fill="var(--a)"/></g><g class="sh" style="--i:11"><path d="M600 400 H800 A200 200 0 0 1 600 600 Z" fill="var(--b)"/></g><g class="sh" style="--i:12"><path d="M0 800 V600 A200 200 0 0 1 200 800 Z" fill="var(--c)"/></g><g class="sh" style="--i:13"><path d="M200 800 V600 A200 200 0 0 1 400 800 Z" fill="var(--a)"/></g><g class="sh" style="--i:14"><path d="M600 800 H400 A200 200 0 0 1 600 600 Z" fill="var(--a)"/></g><g class="sh" style="--i:15"><path d="M800 800 H600 A200 200 0 0 1 800 600 Z" fill="var(--b)"/></g></svg><p class="idx">4</p></div><div class="words"><h2>Secure by default: one choke point</h2><p class="lead">Route every dangerous operation through one place that checks the rules, instead of scanning for every place that forgot to.</p><div class="src"><a href="https://www.youtube.com/watch?v=r4QuwMhPzg4" target="_blank" rel="noopener">Lex Clips &middot; How Claude Code works | Anthropic Engineering Team and Lex &middot; 20:22 &#8599;</a><a href="https://lexfridman.com/boris-cherny-katelyn-lesse-transcript" target="_blank" rel="noopener">Lex Fridman &middot; Boris Cherny and Katelyn Lesse — full transcript &middot; article &#8599;</a></div></div></div><div class="folio"><span>Build less around the model, and build it well</span><s>17 / 21</s></div></section>
+<section class="slide k-bullets"><div class="in"><div class="side"><h2>Secure by default: one choke point</h2><svg class="art" viewBox="400 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><path d="M200 200 H0 A200 200 0 0 1 200 0 Z" fill="var(--a)"/></g><g class="sh" style="--i:1"><path d="M200 200 V0 A200 200 0 0 1 400 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:2"><path d="M600 0 V200 A200 200 0 0 1 400 0 Z" fill="var(--b)"/></g><g class="sh" style="--i:3"><path d="M800 200 H600 A200 200 0 0 1 800 0 Z" fill="var(--a)"/></g><g class="sh" style="--i:4"><path d="M200 200 V400 A200 200 0 0 1 0 200 Z" fill="var(--b)"/></g><g class="sh" style="--i:5"><path d="M400 200 V400 A200 200 0 0 1 200 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:6"><path d="M600 400 H400 A200 200 0 0 1 600 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:7"><path d="M800 400 H600 A200 200 0 0 1 800 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:8"><path d="M0 600 V400 A200 200 0 0 1 200 600 Z" fill="var(--b)"/></g><g class="sh" style="--i:9"><path d="M200 400 H400 A200 200 0 0 1 200 600 Z" fill="var(--a)"/></g><g class="sh" style="--i:10"><path d="M600 600 H400 A200 200 0 0 1 600 400 Z" fill="var(--a)"/></g><g class="sh" style="--i:11"><path d="M600 400 H800 A200 200 0 0 1 600 600 Z" fill="var(--b)"/></g><g class="sh" style="--i:12"><path d="M0 800 V600 A200 200 0 0 1 200 800 Z" fill="var(--c)"/></g><g class="sh" style="--i:13"><path d="M200 800 V600 A200 200 0 0 1 400 800 Z" fill="var(--a)"/></g><g class="sh" style="--i:14"><path d="M600 800 H400 A200 200 0 0 1 600 600 Z" fill="var(--a)"/></g><g class="sh" style="--i:15"><path d="M800 800 H600 A200 200 0 0 1 800 600 Z" fill="var(--b)"/></g></svg></div><ol class="bul" style="--fs:3"><li class="step"><span>Scanning and patching is whack-a-mole.</span></li><li class="step"><span>Route every database write through one place.</span></li><li class="step"><span>Check the critical rules there.</span></li><li class="step"><span>Fewer paths mean less to attack.</span></li></ol></div><div class="folio"><span>Build less around the model, and build it well</span><s>18 / 21</s></div></section>
+<section class="slide k-figs"><div class="in"><figure><figcaption><b>Many writers or one</b><span>The invariant is checked in one place, so no caller can forget it.</span></figcaption><div class="plate"><svg viewBox="0 0 480 200" role="img"
+  aria-label="Left: three parts of the code each write to the database directly, so each must check the rules itself. Right: the same three go through one write path that checks the rules before the database.">
+  <text x="0" y="14" class="d-label">SPREAD OUT</text>
+  <rect x="0" y="26" width="60" height="30" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
+  <text x="30" y="45" class="d-node" text-anchor="middle">a</text>
+  <rect x="70" y="26" width="60" height="30" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
+  <text x="100" y="45" class="d-node" text-anchor="middle">b</text>
+  <rect x="140" y="26" width="60" height="30" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
+  <text x="170" y="45" class="d-node" text-anchor="middle">c</text>
+  <path d="M30 56 L100 150 M100 56 V150 M170 56 L100 150" fill="none" stroke="var(--interference)" stroke-width="1.4"/>
+  <rect x="50" y="150" width="100" height="40" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
+  <text x="100" y="174" class="d-node" text-anchor="middle">database</text>
+  <text x="280" y="14" class="d-label">CHOKE POINT</text>
+  <rect x="280" y="26" width="60" height="30" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
+  <text x="310" y="45" class="d-node" text-anchor="middle">a</text>
+  <rect x="350" y="26" width="60" height="30" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
+  <text x="380" y="45" class="d-node" text-anchor="middle">b</text>
+  <rect x="420" y="26" width="60" height="30" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
+  <text x="450" y="45" class="d-node" text-anchor="middle">c</text>
+  <path d="M310 56 V72 H450 V56 M380 56 V88 M380 122 V150" fill="none" stroke="var(--signal)" stroke-width="1.4"/>
+  <rect x="325" y="88" width="110" height="34" rx="4" fill="var(--surface-2)" stroke="var(--signal)"/>
+  <text x="380" y="109" class="d-node" text-anchor="middle">check + write</text>
+  <rect x="330" y="150" width="100" height="40" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
+  <text x="380" y="174" class="d-node" text-anchor="middle">database</text>
+</svg></div></figure></div><div class="folio"><span>Build less around the model, and build it well</span><s>19 / 21</s></div></section>
+<section class="slide k-do"><div class="in"><h2>What to do</h2><ul class="acts" style="--fs:2.05"><li class="step"><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>List the operations that must never go wrong, starting with writes.</li><li class="step"><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Give each one a single function or service, and block the other routes.</li><li class="step"><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Put the checks inside that path, not in every caller.</li><li class="step"><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Keep scanning and patching as well.</li></ul></div><div class="folio"><span>Build less around the model, and build it well</span><s>20 / 21</s></div></section>
+<section class="slide k-close"><div class="in"><div class="words"><h2>Simple paths, hard checks</h2><p class="lead">Delete what the model no longer needs, try the plain version first, and put the rules that must hold in one place nothing can bypass.</p></div><div class="frame"><svg class="art" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><path d="M200 200 H0 A200 200 0 0 1 200 0 Z" fill="var(--a)"/></g><g class="sh" style="--i:1"><path d="M200 200 V0 A200 200 0 0 1 400 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:2"><path d="M600 0 V200 A200 200 0 0 1 400 0 Z" fill="var(--b)"/></g><g class="sh" style="--i:3"><path d="M800 200 H600 A200 200 0 0 1 800 0 Z" fill="var(--a)"/></g><g class="sh" style="--i:4"><path d="M200 200 V400 A200 200 0 0 1 0 200 Z" fill="var(--b)"/></g><g class="sh" style="--i:5"><path d="M400 200 V400 A200 200 0 0 1 200 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:6"><path d="M600 400 H400 A200 200 0 0 1 600 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:7"><path d="M800 400 H600 A200 200 0 0 1 800 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:8"><path d="M0 600 V400 A200 200 0 0 1 200 600 Z" fill="var(--b)"/></g><g class="sh" style="--i:9"><path d="M200 400 H400 A200 200 0 0 1 200 600 Z" fill="var(--a)"/></g><g class="sh" style="--i:10"><path d="M600 600 H400 A200 200 0 0 1 600 400 Z" fill="var(--a)"/></g><g class="sh" style="--i:11"><path d="M600 400 H800 A200 200 0 0 1 600 600 Z" fill="var(--b)"/></g><g class="sh" style="--i:12"><path d="M0 800 V600 A200 200 0 0 1 200 800 Z" fill="var(--c)"/></g><g class="sh" style="--i:13"><path d="M200 800 V600 A200 200 0 0 1 400 800 Z" fill="var(--a)"/></g><g class="sh" style="--i:14"><path d="M600 800 H400 A200 200 0 0 1 600 600 Z" fill="var(--a)"/></g><g class="sh" style="--i:15"><path d="M800 800 H600 A200 200 0 0 1 800 600 Z" fill="var(--b)"/></g></svg></div></div><div class="folio"><span>Build less around the model, and build it well</span><s>21 / 21</s></div></section>
+<script>
+(function(){
+  var slides=Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  function current(){
+    var y=scrollY+innerHeight/2;
+    for(var i=slides.length-1;i>=0;i--) if(slides[i].offsetTop<=y) return i;
+    return 0;
+  }
+  function steps(s){ return Array.prototype.slice.call(s.querySelectorAll('.step')) }
+  function mark(list,n){
+    Array.prototype.forEach.call(list,function(el,i){
+      el.classList.toggle('on', i<n); el.classList.toggle('now', i===n-1);
+    });
+  }
+  function reveal(s,n){ mark(steps(s),n); mark(s.querySelectorAll('.dots i'),n) }
+  function shown(s){ var c=0; steps(s).forEach(function(el){ if(el.classList.contains('on')) c++ }); return c }
+  var target=-1;  // slide an arrow key is scrolling toward, so the scroll handler leaves it alone
+  function go(i,full){
+    i=Math.max(0,Math.min(slides.length-1,i));
+    target=i;
+    reveal(slides[i], full?steps(slides[i]).length:0);
+    slides[i].scrollIntoView({behavior:'smooth'});
+  }
+  function next(){
+    var s=slides[current()], k=shown(s);
+    if(k<steps(s).length) reveal(s,k+1); else go(current()+1,false);
+  }
+  function prev(){
+    var s=slides[current()], k=shown(s);
+    if(k>0) reveal(s,k-1); else go(current()-1,true);
+  }
+  document.documentElement.classList.add('reveal');
+  // Step dots live in the bottom bar next to the counter, built from whatever steps the slide has,
+  // so a slide with none shows none and the renderer never has to know they exist.
+  slides.forEach(function(s){
+    var n=steps(s).length; if(!n) return;
+    var d=document.createElement('div'); d.className='dots';
+    for(var i=0;i<n;i++) d.appendChild(document.createElement('i'));
+    var tick=s.querySelector('.folio');
+    if(tick) tick.insertBefore(d, tick.lastElementChild);
+  });
+  // Arrival animations run once per slide, the first time it is actually on screen.
+  if(window.IntersectionObserver){
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(en){ if(en.isIntersecting) en.target.classList.add('seen') });
+    },{threshold:0.55});
+    slides.forEach(function(s){ io.observe(s) });
+  } else slides.forEach(function(s){ s.classList.add('seen') });
+  var theme='dark';
+  function setTheme(t){
+    theme=t;
+    document.documentElement.setAttribute('data-theme',t);
+    try{ localStorage.setItem('deck-theme',t) }catch(e){}
+  }
+  try{
+    var saved=localStorage.getItem('deck-theme');
+    if(saved) setTheme(saved);
+    else if(matchMedia('(prefers-color-scheme:light)').matches) theme='light';
+  }catch(e){}
+  function inOverview(){ return document.documentElement.classList.contains('overview') }
+  // In overview every slide is a button: focusable, named, and its own links out of the tab order.
+  function overview(on){
+    var i=current();
+    document.documentElement.classList.toggle('overview',on);
+    slides.forEach(function(s,n){
+      s.classList.toggle('here',on&&n===i);
+      Array.prototype.forEach.call(s.children,function(c){ c.inert=on });
+      if(on){
+        var h=s.querySelector('h1,h2,h3,figcaption b,q');
+        s.setAttribute('tabindex','0'); s.setAttribute('role','button');
+        s.setAttribute('aria-label','Slide '+(n+1)+(h?': '+h.textContent.trim():''));
+      } else ['tabindex','role','aria-label'].forEach(function(a){ s.removeAttribute(a) });
+    });
+    if(on) slides[i].focus(); else slides[i].scrollIntoView();
+  }
+  function open(s){
+    overview(false);
+    reveal(s, steps(s).length);
+    s.scrollIntoView();
+  }
+  slides.forEach(function(s){ s.addEventListener('click',function(){ if(inOverview()) open(s) }) });
+  var touch=document.createElement('div'); touch.className='touch';
+  [['overview','All slides',function(){ overview(!inOverview()) },
+    '<path fill="currentColor" d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/>'],
+   ['theme','Light or dark',function(){ setTheme(theme==='dark'?'light':'dark') },
+    '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path fill="currentColor" d="M12 4a8 8 0 0 1 0 16z"/>']
+  ].forEach(function(b){
+    var el=document.createElement('button');
+    el.type='button'; el.setAttribute('data-act',b[0]); el.setAttribute('aria-label',b[1]);
+    el.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+b[3]+'</svg>';
+    el.addEventListener('click',b[2]);
+    touch.appendChild(el);
+  });
+  document.body.appendChild(touch);
+  var lastY=scrollY;
+  addEventListener('scroll',function(){
+    if(Math.abs(scrollY-lastY)<8) return;
+    touch.classList.toggle('away', scrollY>lastY && scrollY>40);
+    lastY=scrollY;
+  },{passive:true});
+  var settled=current(), tid;
+  addEventListener('scroll',function(){
+    clearTimeout(tid);
+    tid=setTimeout(function(){
+      var i=current();
+      if(i!==settled){ if(i!==target) reveal(slides[i], steps(slides[i]).length); settled=i }
+    },140);
+  },{passive:true});
+  addEventListener('keydown',function(e){
+    if(e.metaKey||e.ctrlKey||e.altKey) return;
+    var k=e.key.toLowerCase();
+    if((k==='enter'||k===' ')&&e.target.closest){
+      if(e.target.closest('a,button')) return;  // let the control do its own job
+      if(inOverview()&&e.target.classList.contains('slide')){ e.preventDefault(); open(e.target); return }
+    }
+    if(k==='arrowright'||k==='pagedown'||k===' '){ e.preventDefault(); next() }
+    else if(k==='arrowleft'||k==='pageup'){ e.preventDefault(); prev() }
+    else if(k==='f'){
+      if(document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen()
+    }
+    else if(k==='d'){ setTheme(theme==='dark'?'light':'dark') }
+    else if(k==='o'){ overview(!inOverview()) }
+  });
+})();
+</script>
+<script>
+(function(){
+  function u(){
+    Array.prototype.forEach.call(document.querySelectorAll('.plate'),function(p){
+      if(p.scrollWidth>p.clientWidth+1){
+        p.setAttribute('tabindex','0'); p.setAttribute('role','group');
+        p.setAttribute('aria-label','Diagram, scrolls sideways');
+      } else ['tabindex','role','aria-label'].forEach(function(a){ p.removeAttribute(a) });
+    });
+  }
+  addEventListener('resize',u); addEventListener('load',u); u();
+})();
+</script>
+</body>
+</html>
