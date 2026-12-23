@@ -18,14 +18,14 @@ NOTE = {
         'The model is the horse. The harness is the saddle.',
         'Better models let you delete prompts and special tools.',
         'New model abilities need new tools to expose them.',
-        'Good harness parts let the model do what you want, your way.',
+        'Good harness parts let the model do what it wants, your way.',
         'Most of the magic is the model.',
     ],
 
     'mechanism': [
-        'Boris Cherny, who leads Claude Code, expects some harness to exist for a long time for a plain reason: a model sits behind an API, and something has to stand between that API and a person. He hopes it gets simpler, and says mods are one way to move more of it out of the product and into the hands of users. In Claude Code that something is the interface, the permission system (tiered admin configuration, static analysis, prompt-injection probes) and the tools.',
+        'Boris Cherny, who leads Claude Code, expects some harness to exist for a long time for a plain reason: a model sits behind an API, and something has to stand between that API and a person. Cherny hopes it gets simpler, and says mods are one way to move more of it out of the product and into the hands of users. In Claude Code that something is the interface, the permission system (tiered admin configuration, static analysis, prompt-injection probes) and the tools.',
         'Two forces act on it at once. As the model improves, prompting and special-purpose tools get deleted, because general tools and general prompts are enough. But the model also gains abilities, and each needs a way in. Sub-agents became the agent tool, then controls for their model, effort level and life cycle. Then Claude was seen writing text files for its agents to coordinate through, and that behaviour became the send-message tool.',
-        'His test for a harness feature: good ones let the model do what it wants to do in the way the human wants it, and bad ones get in the way. He hopes those two wants are the same thing, and calls making sure of it the general alignment problem.',
+        'Cherny’s test for a harness feature: good ones let the model do what it wants to do in the way the human wants it, and bad ones get in the way. The hope is that those two wants are the same thing, and Cherny calls making sure of it the general alignment problem.',
         'Katelyn Lesse, who leads Claude platform engineering, adds the part that stays. Compaction and memory are harness work, and so is computer use: the API returns instructions such as click and scroll, and something has to carry them out. That is why products for medicine or law build their own harness for their own problem. Both still give the model the larger share; Cherny puts it at 80% at least, as a judgment, not a measurement.',
     ],
 
@@ -33,7 +33,7 @@ NOTE = {
         {
             'value': '80',
             'unit': '%',
-            'label': 'at least: the share Cherny credits to the model, by his own estimate',
+            'label': 'at least: the share Cherny credits to the model, by Cherny’s own estimate',
         },
     ],
 
@@ -45,7 +45,7 @@ NOTE = {
     'practice': [
         'At each model upgrade, list the prompts and special tools you can now delete.',
         'When the model keeps improvising a workaround, consider giving it a tool for that.',
-        'Ask of each harness feature: does it help the model do what you want, or block it?',
+        'Ask of each harness feature: does it let the model do what it wants, the way you want?',
         'Spend effort on the harness, but expect the model to matter more.',
     ],
 

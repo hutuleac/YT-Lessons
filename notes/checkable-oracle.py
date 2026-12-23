@@ -58,7 +58,7 @@ NOTE = {
         " order after every refund or escalation raised cost per ticket about 23% with no"
         " performance gain ([[expiring-rules]]).",
 
-        "A stricter kind of check is a proof. Cherny says formal methods and type systems can state that something must always, or must never, happen and verify it deterministically, and that Claude is good at writing those proofs (Lean, for one) where he is not. He also expects this scaffolding to stop being needed once models write code well enough, with no date for that.",
+        "A stricter kind of check is a proof. Cherny says formal methods and type systems can state that something must always, or must never, happen and verify it deterministically, and that Claude is good at writing those proofs (Lean, for one) where Cherny is not. Cherny also expects this scaffolding to stop being needed once models write code well enough, with no date for that.",
     ],
 
     "numbers": [

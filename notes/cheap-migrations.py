@@ -15,16 +15,16 @@ NOTE = {
     ],
 
     'skeleton': [
-        'Rewrites used to take hundreds of engineers and years.',
+        'Big rewrites could take hundreds of engineers and years.',
         'Now a model can port code both directions.',
         'Set a measurable target: faster than the original.',
         'Pick the language per problem.',
     ],
 
     'mechanism': [
-        "Lesse's team moved the API that serves Claude to Rust while it stayed live, because at that scale efficiency mattered. Nobody on the team had done Rust work. They could take that on because experienced programmers pick up a language and Claude can explain any code they don't follow. She reports roughly 70% less CPU, 80% less memory and 20% lower latency.",
-        'Cherny went the other way. Claude Code is written in TypeScript and called some Rust dependencies, and passing data across that boundary was costly. He had Claude rewrite the Rust in TypeScript, then told it to keep optimising and profiling on real code until it beat the original. For the `@` file search he thinks it ended up 80 to 90% faster than the Rust version. The win came from removing the boundary and looping against a measured target, not from TypeScript being the faster language.',
-        'Cheap ports change how often you do them. Cherny expects Claude to profile a codebase and migrate parts by itself. Lesse says Rust was chosen partly because people still want to read the code; if models get good enough, the team may go down to assembly, an idea she says is becoming less of a joke.',
+        "Lesse's team moved the API that serves Claude to Rust while it stayed live, because at that scale efficiency mattered. Nobody on the team had done Rust work. They could take that on because experienced programmers pick up a language and Claude can explain any code they don't follow. Lesse reports roughly 70% less CPU, 80% less memory and 20% lower latency.",
+        'Cherny went the other way. Claude Code is written in TypeScript and called some Rust dependencies, and passing data across that boundary was costly. Cherny had Claude rewrite the Rust in TypeScript, then told it to keep optimising and profiling on real code until it beat the original. For the `@` file search Cherny thinks it ended up 80 to 90% faster than the Rust version. The win came from removing the boundary and looping against a measured target, not from TypeScript being the faster language.',
+        'The contrast is with the old cost: Cherny recalls a migration at a previous big company that took hundreds of engineers and was still going years later. Cheap ports change how often you do them. Cherny expects Claude to profile a codebase and migrate parts by itself. Lesse says Rust was chosen partly because people still want to read the code; if models get good enough, the team may go down to assembly, an idea Lesse says is becoming less of a joke.',
     ],
 
     'numbers': [

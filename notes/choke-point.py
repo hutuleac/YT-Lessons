@@ -21,9 +21,9 @@ NOTE = {
     ],
 
     'mechanism': [
-        "Lesse's team does scan continuously for vulnerabilities and patch them, and she says everyone should. The larger move is to change the framework so whole classes of mistake cannot happen: minimise the surface that can be attacked.",
-        'Her example is database writes. If they are spread across the codebase, every one of those places has to remember to check something, such as that encryption was applied correctly, and any single miss is a hole. With one place that knows how to write, the invariant is checked once and nothing can skip it.',
-        'She calls this beautiful code: the simplest code that solves the problem correctly, handles the edge cases and is secure. She wants Claude to find the choke point beautiful too. This is a cousin of [[one-door]], which uses a single entry point to cut what an agent has to read; here the point is enforcement.',
+        "Lesse's team does scan continuously for vulnerabilities and patch them, and Lesse says everyone should. The larger move is to change the framework so whole classes of mistake cannot happen: minimise the surface that can be attacked.",
+        'The example given is database writes. If they are spread across the codebase, every one of those places has to remember to check something, such as that encryption was applied correctly, and any single miss is a hole. With one place that knows how to write, the invariant is checked once and nothing can skip it.',
+        'Lesse calls this beautiful code: the simplest code that solves the problem correctly, handles the edge cases and is secure. The aim is for Claude to find the choke point beautiful too. This is a cousin of [[one-door]], which uses a single entry point to cut what an agent has to read; here the point is enforcement.',
     ],
 
     'numbers': [],

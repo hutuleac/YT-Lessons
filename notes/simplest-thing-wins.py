@@ -23,7 +23,7 @@ NOTE = {
 
     'mechanism': [
         "The evidence is Claude Code's own history, as Cherny tells it. Code search once ran on retrieval over a vector database; then the team found that text files and grep were enough. Memory went the same way: after several attempts it is files the model writes and searches like any other file, helped by model training and a little tool design (the harder story is in [[agent-memory]]).",
-        'His explanation is that the model likes simple things and works well with them. An abstraction carried over from older software works only okay on top of a model, while the dumb version almost always works better. He offers this as maybe a corollary of the bitter lesson, the idea that general methods beat hand-built cleverness over time.',
+        'Cherny’s explanation is that the model likes simple things and works well with them. An abstraction carried over from older software works only okay on top of a model, while the dumb version almost always works better. Cherny offers this as maybe a corollary of the bitter lesson, the idea that general methods beat hand-built cleverness over time.',
         'The people most at risk are good ones. Senior engineers who have built complex systems tend to over-engineer when they join, and learn quickly that the design that is beautiful from an engineering point of view is not the one that works.',
     ],
 

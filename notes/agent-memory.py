@@ -12,7 +12,7 @@ NOTE = {
         "It is too eager: a one-off preference leaks into every later conversation.",
         "Stateless means a consistent base, so behaviour is predictable.",
         "Write preferences yourself, in a file you control.",
-        "Anthropic calls its memory pretty good, not perfect.",
+        "Cherny calls Claude memory pretty good, not perfect.",
     ],
 
     "mechanism": [
@@ -33,7 +33,7 @@ NOTE = {
         " Edit your CLAUDE.md, add a doc in the repo. You stay in control of the steering, and the"
         " preference exists because you decided it should, not because the agent inferred it.",
 
-        "Boris Cherny, who leads Claude Code, confirms the failure from the inside. Early versions were given a read tool and a write tool and told to remember what mattered. Asked to turn one blue button red, Claude saved that the button should always be red: it could not tell what generalises and what does not. Fixing that took years of work, mostly model training plus a little tool design, and memory is now plain text files the model writes and searches. In late 2026 he calls it pretty good, not perfect. So Pocock's switch-it-off advice is a trade of convenience for predictability, and the case for it is weaker than when the failure was routine. If you leave memory on, read what it saved.",
+        "Boris Cherny, who leads Claude Code, confirms the failure from the inside. Early versions were given a read tool and a write tool and told to remember what mattered. Asked to turn one blue button red, Claude saved that the button should always be red: it could not tell what generalises and what does not. Fixing that took years of work, mostly model training plus a little tool design, and memory is now plain text files the model writes and searches. In late 2026 Cherny calls it pretty good, not perfect. So Pocock's switch-it-off advice is a trade of convenience for predictability. If you leave memory on, read what it saved.",
     ],
 
     "numbers": [],
