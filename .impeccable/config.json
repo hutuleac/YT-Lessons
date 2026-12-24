@@ -22,5 +22,12 @@
         "reason": "User chose the illustrated editorial direction with large drawn graphics; covers are flat geometry from art.py"
       }
     ]
+  },
+  "hook": {
+    "enabled": false,
+    "limits": {
+      "maxFindings": 5,
+      "maxChars": 8000
+    }
   }
 }
