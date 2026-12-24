@@ -20,16 +20,14 @@ NOTE = {'id': 'project-coordinator',
                'app, a screenshot of what changed and the results. A thread that comes back '
                'without these gets sent back. Yang also asks long tasks to post progress '
                'screenshots, and waiting threads to repeat their question in the coordinator '
-               'conversation.',
+               'conversation. Per the docs, those instructions can run to 16,000 characters.',
                'Per the Claude Code docs, the coordinator sees what threads report back, not '
                'every step they take. That is why the report format matters: it is all the '
                'coordinator has. Yang runs Opus everywhere, and suggests Sonnet for the '
                'coordinator and Opus for workers if tokens are tight, because most of the work '
                'happens in the workers. This looks like the reverse of [[advisor-mode]], but '
                'here the coordinator only routes.'],
- 'numbers': [{'value': '16,000',
-              'unit': 'characters',
-              'label': 'limit on project instructions, per the docs'}],
+ 'numbers': [],
  'analogy': None,
  'practice': ['Be concise in project instructions, and spell out what done means.',
               'Ask for a link, a screenshot and test results in every final message.',

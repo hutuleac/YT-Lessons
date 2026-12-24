@@ -47,7 +47,7 @@ NOTE = {
         "Urging has a measured cost too. In Anthropic's support-desk test, \"be extra careful on"
         " every ticket\" didn't deepen the thinking; it added an extra check and about 11% to the"
         " cost, with no added benefit ([[visible-limits]]).",
-        "Peter Yang sits between the two on the default and goes further on hard work: medium or high for most tasks, then high, extra high or max when a loop is not getting there, especially on detailed animation.",
+        "Peter Yang starts higher than either: medium or high for most tasks, then extra high or max when a loop is not getting there, especially on detailed animation.",
     ],
 
     "numbers": [

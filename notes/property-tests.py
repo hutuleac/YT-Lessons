@@ -20,9 +20,7 @@ NOTE = {'id': 'property-tests',
                "You don't have to know all the rules in advance. Yang also suggests handing "
                'Claude the core flows, asking it to propose property and end-to-end tests, and '
                'reviewing which to keep.'],
- 'numbers': [{'value': '2',
-              'unit': 'rules',
-              'label': 'never negative; undo leaves the balance unchanged'}],
+ 'numbers': [],
  'analogy': None,
  'practice': ['Name the rules that would be damaging if broken: balances, permissions, totals.',
               'Ask for many combinations of actions against each rule.',
@@ -41,8 +39,8 @@ NOTE = {'id': 'property-tests',
                       'text-anchor="middle">task checked: +marks</text><text class="d-label" '
                       'x="265" y="115" text-anchor="middle">spent</text><text class="d-label" '
                       'x="300" y="182" text-anchor="end">task switched off</text><text '
-                      'class="d-label" style="fill:var(--interference)" x="365" y="232" text-anchor="middle">below '
-                      'zero</text></svg>'}],
+                      'class="d-label" style="fill:var(--interference)" x="365" y="232" '
+                      'text-anchor="middle">below zero</text></svg>'}],
  'source': {'url': 'https://www.youtube.com/watch?v=qH1I5qr3PD4',
             'channel': 'Peter Yang',
             'title': 'Learn 95% of Claude Code in 30 Minutes (Updated for Opus 5.6)',

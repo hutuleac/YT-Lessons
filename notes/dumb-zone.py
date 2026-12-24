@@ -57,7 +57,7 @@ NOTE = {
         "Treat arrival in the dumb zone as a signal to clear, compact, or hand off to a new session.",
         "Not every task needs the smart zone. Cheap, mechanical work can run in the dumb zone on purpose.",
         "Redesign workflows so tasks don't need that much context in the first place.",
-        "Leave the auto-compact window at its default unless you have a reason; compact or restart earlier when quality slips.",
+        "Leave the auto-compact window at its default unless you have a reason; compact or start fresh at each task boundary, and watch the context meter rather than waiting for a warning.",
     ],
 
     "diagrams": [
@@ -111,5 +111,5 @@ NOTE = {
         "title": "What is the dumb zone?",
         "duration": "1:47",
     },
-    "also": [{'url': 'https://www.youtube.com/watch?v=qH1I5qr3PD4', 'channel': 'Peter Yang', 'title': 'Learn 95% of Claude Code in 30 Minutes (Updated for Opus 5.6)', 'duration': '29:50'}],
+    "also": [{"url": "https://code.claude.com/docs/en/model-config", "channel": "Claude Code Docs", "title": "Model configuration", "duration": "article"}, {'url': 'https://www.youtube.com/watch?v=qH1I5qr3PD4', 'channel': 'Peter Yang', 'title': 'Learn 95% of Claude Code in 30 Minutes (Updated for Opus 5.6)', 'duration': '29:50'}],
 }
