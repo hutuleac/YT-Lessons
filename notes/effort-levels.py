@@ -47,6 +47,7 @@ NOTE = {
         "Urging has a measured cost too. In Anthropic's support-desk test, \"be extra careful on"
         " every ticket\" didn't deepen the thinking; it added an extra check and about 11% to the"
         " cost, with no added benefit ([[visible-limits]]).",
+        "Peter Yang sits between the two on the default and goes further on hard work: medium or high for most tasks, then high, extra high or max when a loop is not getting there, especially on detailed animation.",
     ],
 
     "numbers": [
@@ -68,7 +69,8 @@ NOTE = {
         "Improve the spec before raising the dial; information substitutes for thinking tokens.",
         "Keep some thinking tokens — chain of thought is worth its cost.",
         "Drop \"think hard\" / \"ultrathink\" from prompts — set effort in the setting instead.",
-        "If you don't want to tune it, leave it on the model's recommended level, never above.",
+        "If you don't want to tune it, leave it on the model's recommended level.",
+        "When a loop keeps missing on a hard task, raise the effort a step.",
     ],
 
     "diagrams": [],
@@ -93,5 +95,6 @@ NOTE = {
             "title": "Anthropic: \"Your CLAUDE.md Is Making Claude Worse\"",
             "duration": "11:27",
         },
+        {'url': 'https://www.youtube.com/watch?v=qH1I5qr3PD4', 'channel': 'Peter Yang', 'title': 'Learn 95% of Claude Code in 30 Minutes (Updated for Opus 5.6)', 'duration': '29:50'},
     ],
 }

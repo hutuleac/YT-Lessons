@@ -172,7 +172,17 @@ def traces():
     return out
 
 
+def relay():
+    """One hub, three lanes of work, each ending in a passed check."""
+    out = [rect(0, 560, 800, 260, "c"), circ(400, 170, 120, "a")]
+    for x in (140, 400, 660):
+        out += [line(f"M400 290 L{x} 470", "c", 22), rect(x - 100, 470, 200, 200, "b", 36),
+                line(f"M{x-46} 572 L{x-12} 606 L{x+52} 536", "c", 26)]
+    return out
+
+
 COVERS = {
+    "claude-code-projects": ("marigold", relay),
     "agent-evals": ("cobalt", traces),
     "expired-rules": ("tomato", bumpers),
     "where-ai-pays-off": ("sky", payoff),

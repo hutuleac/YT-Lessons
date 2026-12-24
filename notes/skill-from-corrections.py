@@ -45,6 +45,7 @@ NOTE = {
         " model is out of its depth (Blender, by his account) he does load a third-party pack of"
         " 26 Blender skills and lets the model pick from it per job. So how much a borrowed skill"
         " is worth depends on how weak the model is in that area.",
+        "Peter Yang runs the same idea as a team retro: ask Claude to review every thread in a project and suggest skills. Of the three it proposed, Yang leaned toward keeping the test harness, which gets reused often, and maybe the design-to-build one, and passed on the one for drawing pets, which doesn't.",
     ],
 
     "numbers": [
@@ -65,6 +66,7 @@ NOTE = {
         "Treat an installed skill pack as unproven until it beats no skill on your task.",
         "Reach for a third-party pack where the model is weak, not where it is already good.",
         "Avoid skills that only produce one style unless that style is all you want.",
+        "After a project, ask Claude to review the threads and propose skills; keep only those you will reuse often.",
     ],
 
     "diagrams": [
@@ -110,5 +112,6 @@ NOTE = {
             "title": "Give Me 13 Minutes, I'll Make You Disgustingly Good at Motion Design",
             "duration": "12:57",
         },
+        {'url': 'https://www.youtube.com/watch?v=qH1I5qr3PD4', 'channel': 'Peter Yang', 'title': 'Learn 95% of Claude Code in 30 Minutes (Updated for Opus 5.6)', 'duration': '29:50'},
     ],
 }

@@ -42,6 +42,7 @@ NOTE = {
         " between runs. Simon Scrapes runs his whole social-content pipeline this way; his only"
         " step is approving the output. The low-stakes-first rule still applies — what changes"
         " is how much of the loop can run before it reaches you.",
+        "How such a project is organised is its own idea: [[project-coordinator]].",
     ],
 
     "numbers": [

@@ -18,6 +18,7 @@ NOTE = {
         "Add a token and the model tracks every relationship it has to every other token.",
         "Performance sinks gradually — there is no cliff, so nothing warns you.",
         "Rule of thumb: the dumb zone starts around 150k tokens.",
+        "An auto-compact default is not proof that quality holds.",
     ],
 
     # Page prose: the mechanism, in full.
@@ -39,6 +40,7 @@ NOTE = {
         "Where the dumb zone begins is genuinely contested, and it differs per model and probably"
         " per task. Pocock's working rule of thumb is around 150,000 tokens — up from about 100k"
         " six months earlier, and he expects it to keep creeping upward.",
+        "By December 2026 Peter Yang advised the opposite habit: leave Claude Code's context window at its default, let auto-compaction work and don't compact by hand, because a much larger window invites confusion and wasted tokens. Yang thinks the default compacts at 400K, and the Claude Code docs give 400K as the automatic window on current 1M-token models. That is well past Pocock's 150K. The two agree that the full million is not worth using; they differ on when to step in, and neither offers a measurement here.",
     ],
 
     "numbers": [
@@ -55,6 +57,7 @@ NOTE = {
         "Treat arrival in the dumb zone as a signal to clear, compact, or hand off to a new session.",
         "Not every task needs the smart zone. Cheap, mechanical work can run in the dumb zone on purpose.",
         "Redesign workflows so tasks don't need that much context in the first place.",
+        "Leave the auto-compact window at its default unless you have a reason; compact or restart earlier when quality slips.",
     ],
 
     "diagrams": [
@@ -108,4 +111,5 @@ NOTE = {
         "title": "What is the dumb zone?",
         "duration": "1:47",
     },
+    "also": [{'url': 'https://www.youtube.com/watch?v=qH1I5qr3PD4', 'channel': 'Peter Yang', 'title': 'Learn 95% of Claude Code in 30 Minutes (Updated for Opus 5.6)', 'duration': '29:50'}],
 }

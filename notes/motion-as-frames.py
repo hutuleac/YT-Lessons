@@ -33,6 +33,7 @@ NOTE = {
         " and the agent can check any frame on the timeline during the build"
         " ([[agent-eyes]]). The speaker presents the same workflow at all three levels, including"
         " `Three.js` and Blender ([[motion-design-levels]]).",
+        "The same holds for illustration. Peter Yang has Claude draw app pets in code from a child's sketches, then publish a draft artifact showing every move (idle, hop, wave, sleep, dance) to review before they go into the app.",
     ],
 
     "numbers": [],
@@ -43,6 +44,7 @@ NOTE = {
         "Start motion work in plain code before reaching for a video generator.",
         "Install FFmpeg for stitching and Playwright so the agent can see frames.",
         "Ask the agent to check individual frames in the browser, not just the final file.",
+        "Ask for a draft artifact that shows every animation side by side before wiring it in.",
     ],
 
     "diagrams": [
@@ -81,4 +83,5 @@ NOTE = {
         "title": "Give Me 13 Minutes, I'll Make You Disgustingly Good at Motion Design",
         "duration": "12:57",
     },
+    "also": [{'url': 'https://www.youtube.com/watch?v=qH1I5qr3PD4', 'channel': 'Peter Yang', 'title': 'Learn 95% of Claude Code in 30 Minutes (Updated for Opus 5.6)', 'duration': '29:50'}],
 }

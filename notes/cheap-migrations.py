@@ -57,6 +57,7 @@ NOTE = {
         'Have the model profile on real code, not synthetic cases.',
         'Look for costly boundaries between languages before blaming a language.',
         'Keep the code readable by people while people still need to read it.',
+        "Compare old and new behaviour screen by screen (differential tests) to catch what a port broke.",
     ],
 
     'diagrams': [
@@ -93,6 +94,7 @@ NOTE = {
             'title': 'Boris Cherny and Katelyn Lesse — full transcript',
             'duration': 'article',
         },
+        {'url': 'https://www.youtube.com/watch?v=qH1I5qr3PD4', 'channel': 'Peter Yang', 'title': 'Learn 95% of Claude Code in 30 Minutes (Updated for Opus 5.6)', 'duration': '29:50'},
     ],
 
 }
